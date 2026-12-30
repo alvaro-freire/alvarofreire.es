@@ -29,9 +29,12 @@
 
 /* After dark — the last places of the day are seen at night in both themes,
    so the page around them goes dark too: same tokens, night values, scoped
-   to the element. Clinic wall first, the ría's water at the end. */
+   to the element. Clinic wall first, the ría's water at the end. The
+   header takes them while it is over one of those (MotionObserver). */
 .after-dark,
-.film:fullscreen {
+.film:fullscreen,
+header[data-night],
+body:has(.contact) {
   color-scheme: dark;
   --color-background-rgb: 21 27 41;
   --color-primary-rgb: 237 238 232;
@@ -41,7 +44,8 @@
   --color-surface-rgb: 30 38 57;
 }
 
-.after-dark-deep {
+.after-dark-deep,
+body:has(.contact) {
   --color-background-rgb: 18 25 48;
 }
 
@@ -163,6 +167,12 @@
 
   a {
     @apply transition-colors duration-200;
+  }
+
+  /* No double-tap zoom to wait for on a control, no grey flash over it */
+  a, button, summary, input {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Visible keyboard focus everywhere, without hover-focus noise */
@@ -507,7 +517,8 @@
   }
 
   .stage-art {
-    @apply absolute top-0 h-full;
+    @apply absolute bottom-0;
+    height: var(--art, 100%);
     aspect-ratio: var(--ratio);
     left: 50%;
     transform: translateX(calc(var(--focus) * -100%));
@@ -529,55 +540,27 @@
     color: inherit;
   }
 
+  .stage-fields { --ratio: 2160 / 1180; --focus: 0.585; --name: 29; --name-y: 32%; }
   .stage-pasture { --ratio: 2420 / 1100; --focus: 0.45; --name: 29; --name-y: 49%; }
-  .stage-kitchen { --ratio: 2160 / 1040; --focus: 0.765; --name: 23; --name-y: 0%; }
-  .stage-clinic { --ratio: 2100 / 1010; --focus: 0.7; --name: 21.6; --name-y: 0%; }
-  .stage-bench { --ratio: 2160 / 1070; --focus: 0.5; --name: 19; --name-y: 0%; }
-  .stage-service { --ratio: 2160 / 1040; --focus: 0.72; --name: 23; --name-y: 0%; }
-  .stage-reception { --ratio: 2100 / 1010; --focus: 0.768; --name: 21.6; --name-y: 0%; }
+  .stage-kitchen { --ratio: 2160 / 1180; --focus: 0.765; --name: 23.8; --name-y: 68%; }
+  .stage-clinic { --height: 115vw; --ratio: 2100 / 1150; --focus: 0.76; --name: 21; --name-y: 70%; }
+  .stage-bench { --height: 94vw; --art: 107vw; --ratio: 2160 / 1070; --focus: 0.5; --name: 19.9; --name-y: 28.5%; }
+  .stage-service { --ratio: 2160 / 1180; --focus: 0.72; --name: 23.8; --name-y: 70%; }
+  .stage-reception { --height: 115vw; --ratio: 2100 / 1150; --focus: 0.76; --name: 21; --name-y: 76%; }
   .stage-ares { --ratio: 2160 / 1070; --focus: 0.328; --name: 12.4; --name-y: 72%; }
   .stage-hall { --ratio: 2160 / 1040; --focus: 0.5; --name: 16; --name-y: 57%; }
   .stage-coast { --ratio: 2160 / 1080; --focus: 0.565; --name: 10.4; --name-y: 45%; }
 
-  /* Phones: in the rooms there is no wall left for the name beside
-     the subject, so it stands above the picture and sinks behind it. */
+  /* Phones see the rooms with the wall above them, where the name hangs */
   @media (max-width: 767px) {
-    :is(.stage-kitchen, .stage-clinic, .stage-bench, .stage-service, .stage-reception) {
-      --height: calc(104vw + var(--name) * 0.86vw);
-
-      .stage-art {
-        top: calc(var(--name) * 0.86vw);
-        height: 104vw;
-      }
-
-      .stage-name {
-        bottom: calc(100% - var(--name) * 0.16vw);
-      }
-
-      .stage-art > div:first-child {
-        @apply absolute inset-0;
-        z-index: 0;
-      }
-
-      .stage-name {
-        z-index: -1;
-      }
-    }
-
-    /* The board is empty where the name hangs on a wide screen */
-    .stage-bench {
-      --height: calc(72vw + var(--name) * 0.86vw);
-
-      .stage-art { top: calc(var(--name) * 0.86vw - 32vw); }
-      .stage-art > div:not(.stage-name) { @apply absolute inset-0; clip-path: inset(32vw 0 0); }
-      .stage-name { bottom: calc(100% - 32vw - var(--name) * 0.16vw); }
-    }
+    .stage-clinic .live-screen { transform: translate(-935px, -425px) scale(1.55); }
   }
 
   @media (min-width: 768px) {
     .stage {
       height: auto;
       aspect-ratio: var(--ratio);
+      --art: 100%;
       --focus: 0.5;
     }
 
@@ -586,6 +569,9 @@
     }
 
     .stage-pasture { --name: 24; --name-x: 7.4%; --name-y: 43.5%; }
+    .stage-fields { --name: 23; --name-x: 4.9%; --name-y: 31%; }
+    :is(.stage-fields, .stage-kitchen, .stage-service) { --ratio: 2160 / 1040; }
+    :is(.stage-clinic, .stage-reception) { --ratio: 2100 / 1010; }
     .stage-kitchen { --name: 15.2; --name-x: 4.9%; --name-y: 41%; }
     .stage-clinic { --name: 13.4; --name-x: 27.4%; --name-y: 43%; }
     .stage-bench { --name: 11.6; --name-x: 30%; --name-y: 58%; }
@@ -649,10 +635,10 @@
 
     > div {
       @apply relative w-[104%] -ml-[2%];
-      aspect-ratio: 2600 / 2700;
+      aspect-ratio: 2600 / 2760;
     }
 
-    > div:first-child { aspect-ratio: 6200 / 1200; }
+    > div:first-child { aspect-ratio: 6200 / 1260; }
   }
 
   /* The three who use it, one line through what each of them has at hand */
@@ -677,14 +663,27 @@
     @apply absolute inset-x-0 top-0 w-full pointer-events-none;
   }
 
-  /* The contact page already says it, larger */
-  body:has(.contact) .footer-write {
-    @apply hidden;
+  /* The contact page opens with the harbour and the address in its sky, so
+     what is left for the footer is its last line */
+  body:has(.contact) footer :is(.stage, .footer-top) {
+    /* A component can't outrank the utilities on the element */
+    @apply hidden!;
   }
 
-  body:has(.contact) .footer-where {
-    /* The span lives in a utility, which a component can't outrank */
-    @apply md:col-span-12!;
+  .contact .stage-ares {
+    --name: 18.4;
+    --name-y: 68.5%;
+
+    a {
+      @apply block underline decoration-accent/50 hover:decoration-accent decoration-2;
+      font-size: 0.375em;
+      letter-spacing: -0.015em;
+      margin-top: 0.5em;
+      padding-block: 0.2em;
+      text-underline-offset: 0.16em;
+    }
+
+    @media (min-width: 768px) { --name: 8.8; --name-y: 68.5%; }
   }
 
   .footer-mail {
@@ -879,7 +878,7 @@
 
   .film-played {
     @apply absolute inset-x-0 -top-0.5 h-[5px] bg-signal origin-left;
-    transform: scaleX(var(--played, 0));
+    transform: scaleX(0);
   }
 
   .film-axis input {
@@ -896,7 +895,7 @@
   }
 
   .film-chapters button {
-    @apply font-mono text-annotation text-secondary hover:text-primary aria-current:text-primary cursor-pointer py-2 whitespace-nowrap;
+    @apply font-mono text-annotation text-secondary hover:text-primary aria-[current=step]:text-primary cursor-pointer py-2 whitespace-nowrap;
     transition: color 200ms;
   }
 
@@ -960,8 +959,9 @@
     .film-still, .film-video { --w: min(100cqw, 80cqh); --cut-t: var(--cut-y); }
 
     .film-bar {
-      @apply absolute inset-x-0 bottom-0 max-w-none pt-16;
-      background: linear-gradient(transparent, --alpha(var(--color-code-bg) / 88%) 45%);
+      /* Solid behind the words: the film prints its own in this corner */
+      @apply absolute inset-x-0 bottom-0 max-w-none pt-14;
+      background: linear-gradient(transparent, var(--color-code-bg) 3.25rem);
     }
 
     .film-line { @apply w-fit px-3 py-1 bg-code-bg/75 empty:hidden; }
@@ -1169,6 +1169,7 @@
 
   /* Mobile menu: panel and links settle in (uses @starting-style, no JS) */
   .mobile-menu {
+    overscroll-behavior: contain;
     opacity: 1;
     transform: translateY(0);
     transition: opacity 200ms ease-out, transform 200ms ease-out;
@@ -1220,7 +1221,7 @@
   }
 
   ::view-transition-old(.vt-page) {
-    animation: vt-out 140ms ease-in both;
+    animation: vt-out 140ms ease-out both;
   }
 
   ::view-transition-new(.vt-page) {

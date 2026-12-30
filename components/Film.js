@@ -34,8 +34,9 @@ const Icon = ({ name, solid }) => (
  *
  * Nothing is downloaded until someone presses play. The timeline is the
  * day the film goes through: chapters are its hours, and the yellow line
- * is the playhead. Progress is written to a CSS variable each frame, not
- * to state, so playing re-renders nothing but the caption.
+ * is the playhead. Progress is written to its transform each frame, not to
+ * state, so playing re-renders nothing but the caption. Everything can be
+ * interrupted halfway: closed while it opens, reopened while it closes.
  */
 export default function Film({ children }) {
   const root = useRef(null)
@@ -43,7 +44,9 @@ export default function Film({ children }) {
   const range = useRef(null)
   const time = useRef(null)
   const key = useRef(null)
+  const played = useRef(null)
   const sleep = useRef(null)
+  const end = useRef(null)
   const [state, setState] = useState('idle') // idle · loading · playing · paused
   const [muted, setMuted] = useState(false)
   const [captions, setCaptions] = useState(true)
@@ -57,7 +60,7 @@ export default function Film({ children }) {
     let frame
     const tick = () => {
       const t = video.current.currentTime
-      root.current.style.setProperty('--played', t / film.seconds)
+      played.current.style.transform = `scaleX(${t / film.seconds})`
       if (document.activeElement !== range.current || state === 'playing') range.current.value = t
       time.current.textContent = clock(t)
       setChapter(film.chapters.findLastIndex((c) => t >= c.at)) // same value, no render
@@ -69,14 +72,17 @@ export default function Film({ children }) {
 
   const play = (from) => {
     const v = video.current
+    clearTimeout(end.current)
     const cut = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide'
     if (state === 'idle') {
-      const cow = root.current.querySelector('.hero-cow').getBoundingClientRect()
+      // From where she stands in the layout, not from where a close still has her
+      const cow = root.current.querySelector('.hero-cow')
+      const ground = cow.offsetParent.getBoundingClientRect()
       const picture = v.getBoundingClientRect()
       const [x, y, w] = CUTS[cut].map((n) => n * picture.width)
-      root.current.style.setProperty('--cow-x', `${picture.x + x - cow.x}px`)
-      root.current.style.setProperty('--cow-y', `${picture.y + y - cow.y}px`)
-      root.current.style.setProperty('--cow-s', w / cow.width)
+      root.current.style.setProperty('--cow-x', `${picture.x + x - ground.x - cow.offsetLeft + cow.offsetWidth / 2}px`)
+      root.current.style.setProperty('--cow-y', `${picture.y + y - ground.y - cow.offsetTop}px`)
+      root.current.style.setProperty('--cow-s', w / cow.offsetWidth)
     }
     if (!v.src) {
       v.src = `/film/${cut}.${v.canPlayType(AV1) === 'probably' ? 'webm' : 'mp4'}`
@@ -92,9 +98,10 @@ export default function Film({ children }) {
   }
 
   const close = () => {
+    clearTimeout(end.current)
     video.current.pause()
     video.current.currentTime = 0
-    root.current.style.setProperty('--played', 0)
+    played.current.style.transform = ''
     range.current.value = 0
     time.current.textContent = clock(0)
     if (document.fullscreenElement) document.exitFullscreen()
@@ -161,7 +168,7 @@ export default function Film({ children }) {
           onClick={toggle}
           onPlaying={() => setState('playing')}
           onPause={() => open && !video.current.ended && setState('paused')}
-          onEnded={() => setTimeout(close, 900)}
+          onEnded={() => { end.current = setTimeout(close, 900) }}
         >
           {open && <track ref={onTrack} kind="captions" src="/film/captions.vtt" srcLang="en" label="English" default />}
         </video>
@@ -170,7 +177,7 @@ export default function Film({ children }) {
       <div className="film-bar">
         <div className="film-axis">
           <div className="film-ticks" aria-hidden="true" />
-          <div className="film-played" aria-hidden="true" />
+          <div ref={played} className="film-played" aria-hidden="true" />
           <input
             ref={range}
             type="range"

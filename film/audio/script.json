@@ -1,12 +1,12 @@
 {
-  "note": "The film's narration. `at` is seconds from the start of the film, `say` is Kokoro phonemes, `text` is what captions and ElevenLabs read.",
+  "note": "The film's narration. `at` is seconds from the start of the film, `say` is Kokoro phonemes (the names in Spanish ones: a speech recognizer hears them right that way, see hear.py), `text` is what captions and ElevenLabs read.",
   "lines": [
     { "id": "user",    "at": 0.85,  "speed": 1.0,  "text": "This is one of my users.", "say": "ðˌɪs ɪz wˈʌn ʌv mI jˈuzəɹz." },
     { "id": "collar",  "at": 2.95,  "speed": 1.05, "text": "She wears a GPS collar. Nine of us write the software behind it.", "say": "ʃi wˈɛɹz ɐ ʤˌipˌiˈɛs kˈɑləɹ. nˈIn ʌv ˌʌs ɹˈIt ðə sˈɔftwˌɛɹ bəhˈInd ɪt." },
-    { "id": "name",    "at": 7.62,  "speed": 0.98, "text": "I’m Álvaro Freire.", "say": "ˌIm ˈɑlvəɾO fɹˈAɾA." },
-    { "id": "team",    "at": 9.12,  "speed": 1.0,  "text": "I run that team.", "say": "I ɹˈʌn ðˈæt tˈim." },
-    { "id": "trazea",  "at": 10.75, "speed": 1.06, "text": "I co-founded Trazea: a cook photographs a label, and the record fills itself.", "say": "I kˌOfˈWndᵻd tɹɑθˈAə. ɐ kˈʊk fˈOTəɡɹˌæfs ɐ lˈAbᵊl, ænd ðə ɹˈɛkəɹd fˈɪlz ɪtsˈɛlf." },
-    { "id": "aurasia", "at": 16.0,  "speed": 1.08, "text": "And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody there can.", "say": "ænd ˌIm bˈɪldɪŋ Wɹˈɑsiə. ɪt ˈænsəɹz ɐ dˈɛntᵊl klˈɪnɪks wˈʌtsˌæp wˌɛn nˈObˌɑdi ðˈɛɹ kˈæn." },
+    { "id": "name",    "at": 7.62,  "speed": 0.98, "text": "I’m Álvaro Freire.", "say": "ˌIm ˈalvaɾo fɾˈejɾe." },
+    { "id": "team",    "at": 9.12,  "speed": 1.0,  "text": "I run that team.", "say": "ˈI ɹˈʌn ðæt tˈim." },
+    { "id": "trazea",  "at": 10.75, "speed": 1.04, "text": "I co-founded Trazea: a cook photographs a label, and the record fills itself.", "say": "ˈI kˌOfˈWndᵻd tɾaθˈea. ɐ kˈʊk fˈOTəɡɹˌæfs ɐ lˈAbᵊl, ænd ðə ɹˈɛkəɹd fˈɪlz ɪtsˈɛlf." },
+    { "id": "aurasia", "at": 16.0,  "speed": 1.08, "text": "And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody there can.", "say": "ænd ˌIm bˈɪldɪŋ awɾˈasja. ɪt ˈænsəɹz ɐ dˈɛntᵊl klˈɪnɪks wˈʌtsˌæp wˌɛn nˈObˌɑdi ðˈɛɹ kˈæn." },
     { "id": "farmer",  "at": 21.36, "speed": 0.98, "text": "A farmer.", "say": "ɐ fˈɑɹməɹ." },
     { "id": "cook",    "at": 22.3,  "speed": 0.98, "text": "A cook.", "say": "ɐ kˈʊk." },
     { "id": "recep",   "at": 23.2,  "speed": 1.0,  "text": "A receptionist.", "say": "ɐ ɹəsˈɛpʃənɪst." },

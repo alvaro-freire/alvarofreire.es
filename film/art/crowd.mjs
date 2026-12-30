@@ -3,24 +3,34 @@
  * else in these drawings. Website only (home, The Atlantic Community). The
  * same hundred twice: twenty-five to a row, and ten to a row for phones.
  *
- * Flat shapes written once and `<use>`d, with the shade as a halftone
- * pattern: a hundred stippled people would cost a phone too much.
+ * Shapes written once and `<use>`d. The shade is the same loose stipple as
+ * everywhere else, but as two tiles of dots, close and sparse, instead of a
+ * mask per shape: a hundred masks would cost a phone too much.
  */
 import { rng, f } from './lib.mjs'
 import { CUTS, PEOPLE, flatHead, flatSkin, hairFor } from './heads.mjs'
 
 const CLOTHES = ['#4F6E86', '#3F8C86', '#B9503C', '#2F5A43', '#D9D3C2', '#39443E', '#C99F69', '#7B6A8C', '#8FA08F']
 // The side away from the light, over whatever hair or hat it falls on
-const SHADE = '<path d="M-54 -286C-57 -334 -42 -364 -22 -377C-34 -320 -30 -262 -14 -236L-35 -243C-46 -250 -54 -262 -54 -286Z" fill="url(#h_d)"/>'
-const BACK = 'M-30 -194C-70 -178 -122 -168 -140 -120C-152 -84 -154 -30 -154 150H154C154 -30 152 -84 140 -120C122 -168 70 -178 30 -194C14 -182 -14 -182 -30 -194Z'
-const LEFT = '<path d="M-140 -120C-134 -138 -122 -150 -106 -159C-116 -100 -84 0 10 150H-154C-154 -30 -152 -84 -140 -120Z" fill="url(#h_d)"/>'
+const HEAD = ['M-54 -286C-57 -334 -42 -364 -22 -377C-40 -330 -44 -280 -30 -241L-35 -243C-46 -250 -54 -262 -54 -286Z', 'M-22 -377C-14 -330 -14 -270 6 -236L-30 -241C-44 -280 -40 -330 -22 -377Z']
+// Each body goes on down behind the row in front, past the edge of the page
+const BACK = 'M-30 -194C-70 -178 -122 -168 -140 -120C-152 -84 -154 -30 -154 430H154C154 -30 152 -84 140 -120C122 -168 70 -178 30 -194C14 -182 -14 -182 -30 -194Z'
+const SIDE = ['M-140 -120C-134 -138 -122 -150 -106 -159C-122 -90 -112 60 -84 430H-154C-154 -30 -152 -84 -140 -120Z', 'M-106 -159C-94 -165 -82 -169 -70 -174C-74 -90 -50 60 0 430H-84C-112 60 -122 -90 -106 -159Z']
+const shade = ([near, far]) => `<path d="${near}" fill="#141814" fill-opacity=".2"/><path d="${near}" fill="url(#h_d)"/><path d="${far}" fill="url(#h_s)"/>`
 const BODIES = [
-  `<path d="${BACK}"/>${LEFT}<path d="M-36 -197C-20 -181 20 -181 36 -197L46 -177C22 -158 -22 -158 -46 -177Z" fill="#171B18" fill-opacity=".35"/>`,
-  `<path d="${BACK}"/>${LEFT}<path d="M-62 -186C-46 -150 46 -150 62 -186C72 -136 34 -92 0 -92C-34 -92 -72 -136 -62 -186Z" fill="#171B18" fill-opacity=".26"/>`,
+  `<path d="${BACK}"/>${shade(SIDE)}<path d="M-36 -197C-20 -181 20 -181 36 -197L46 -177C22 -158 -22 -158 -46 -177Z" fill="#171B18" fill-opacity=".35"/>`,
+  `<path d="${BACK}"/>${shade(SIDE)}<path d="M-62 -186C-46 -150 46 -150 62 -186C72 -136 34 -92 0 -92C-34 -92 -72 -136 -62 -186Z" fill="#171B18" fill-opacity=".26"/>`,
 ]
-const DEFS = `<defs><pattern id="h_d" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><circle cx="4.500" cy="4.500" r="3.900" fill="#141814" fill-opacity=".5"/><circle cx="13" cy="13" r="3.900" fill="#141814" fill-opacity=".5"/></pattern>
+const TILE = 173
+const dots = (id, seed, n) => {
+  const r = rng(seed)
+  let d = ''
+  for (let i = 0; i < n; i++) d += `M${Math.round(r() * TILE)} ${Math.round(r() * TILE)}h0`
+  return `<pattern id="${id}" width="${TILE}" height="${TILE}" patternUnits="userSpaceOnUse"><path d="${d}" stroke="#141814" stroke-opacity=".5" stroke-width="5.500" stroke-linecap="round"/></pattern>`
+}
+const DEFS = `<defs>${dots('h_d', 5, 420)}${dots('h_s', 9, 190)}
 <g id="s_n">${flatSkin}</g>
-${BODIES.map((d, i) => `<g id="b_${i}">${d}</g>`).join('')}${CUTS.map((c, i) => `<g id="e_${i}">${flatHead(c, i)}${SHADE}</g>`).join('')}</defs>`
+${BODIES.map((d, i) => `<g id="b_${i}">${d}</g>`).join('')}${CUTS.map((c, i) => `<g id="e_${i}">${flatHead(c, i)}${shade(HEAD)}</g>`).join('')}</defs>`
 
 const STEP = 240, ROW = 250
 export const crowdBox = (cols) => [0, -60, (cols + 0.5) * STEP + 80, (100 / cols) * ROW + 260]

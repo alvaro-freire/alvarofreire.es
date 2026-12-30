@@ -1,43 +1,48 @@
-import { profile, publicChannels } from '@/lib/profile'
+import Stage from '@/components/scenes/Stage'
+import { boxes } from '@/components/scenes/plates.mjs'
+import { ares } from '@/components/scenes/live'
+import { profile, publicChannels, email } from '@/lib/profile'
 
 export const metadata = {
   title: 'Contact',
   description: `Where to find Álvaro Freire: ${publicChannels.map((c) => c.label).join(', ')}.`,
 }
 
+/**
+ * The page is the end of the day itself: the harbour every other page
+ * closes with comes first here, with the address in its sky, and the
+ * footer under it is only the last line (see `.contact` in globals.css).
+ */
 export default function Contact() {
   return (
-    <section className="contact pt-16 md:pt-24 pb-20 md:pb-32">
-      <div className="container-wide">
-        <h1 className="heading-1">Contact</h1>
-        <p className="text-lead text-primary mt-6 max-w-[44ch]">
-          If you’re building something similar, or want to talk about anything on
-          this site, write to me. Email is the reliable channel.
-        </p>
-        <dl className="mt-14 md:mt-20 border-t border-border divide-y divide-border">
-          {publicChannels.map((c) => {
-            const external = c.href.startsWith('http')
-            return (
-              <div key={c.label} className="grid md:grid-cols-12 items-baseline gap-x-8 gap-y-1 py-6 md:py-8">
-                <dt className="mono-label md:col-span-3">{c.label}</dt>
-                <dd className="md:col-span-9">
-                  <a
-                    href={c.href}
-                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="channel-link"
-                  >
-                    {c.value}
-                    {external ? <span className="arrow-ext text-secondary"> ↗</span> : null}
-                  </a>
-                </dd>
-              </div>
-            )
-          })}
+    <div className="contact after-dark after-dark-deep bg-background">
+      <Stage place="ares" box={boxes.ares} hour="night" live={ares} first>
+        <h1 translate="yes">Contact</h1>
+        <a href={email.href}>{email.value}</a>
+      </Stage>
+      <section className="container-wide pt-10 md:pt-16 grid md:grid-cols-12 gap-x-8 gap-y-10">
+        <div className="md:col-span-5">
+          <p className="text-lead text-primary max-w-[34ch]">
+            If you’re building something similar, or want to talk about anything on
+            this site, write to me. Email is the reliable channel.
+          </p>
+          <p className="mono-label mt-6">
+            {profile.location.town}, {profile.location.region}, {profile.location.country}. {profile.location.tz}
+          </p>
+        </div>
+        <dl className="md:col-span-6 md:col-start-7 border-t border-border divide-y divide-border">
+          {publicChannels.filter((c) => c !== email).map((c) => (
+            <div key={c.label} className="grid grid-cols-[6rem_1fr] items-baseline py-4 md:py-5">
+              <dt className="mono-label">{c.label}</dt>
+              <dd>
+                <a href={c.href} target="_blank" rel="noopener noreferrer" className="channel-link">
+                  {c.value}<span className="arrow-ext text-secondary"> ↗</span>
+                </a>
+              </dd>
+            </div>
+          ))}
         </dl>
-        <p className="mono-label mt-8">
-          {profile.location.town}, {profile.location.region}, {profile.location.country}. {profile.location.tz}
-        </p>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

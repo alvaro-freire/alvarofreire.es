@@ -183,7 +183,7 @@ def whoosh(t, sec, g, lo=300, hi=2600, pan=(-.6, .6), seed=1):
 
 tone("A5 D6", T["collar"], .75)
 for i, t in enumerate(T["fixes"]): tone(["D5", "E5", "F#5", "A5", "B5", "D6", "E6", "F#6"][i], t, .30, -.6 + 1.2 * i / 8)
-whoosh(T["pullback"], 1.5, .10, 180, 1400, (0, 0), 2); whoosh(T["to_kitchen"], .8, .26, seed=3); whoosh(T["nightfall"], 1.1, .13, 160, 1200, seed=4); whoosh(T["to_ares"], .9, .16, 200, 1500, seed=5)
+whoosh(T["pullback"], 1.5, .10, 180, 1400, (0, 0), 2); whoosh(T["to_kitchen"], .8, .26, seed=3); whoosh(T["nightfall"], 1.1, .13, 160, 1200, seed=4); whoosh(T["to_ares"], .9, .16, 200, 1500, seed=5); whoosh(T["line_out"], .95, .07, 500, 3200, (.1, .8), 6)
 # shutter: two short clicks
 for dt, g in ((0, .5), (.055, .35)): x = noise(.018, 1500, 9000, 6) * np.exp(-np.arange(int(.018 * SR)) / (.004 * SR))[:, None]; put("fx", x / np.abs(x).max(), T["shutter"] + dt, g * .5)
 # the ticket prints: a rattle per row, and a fix on the last
@@ -195,7 +195,7 @@ for t0 in T["buzz"]:
     n = int(.26 * SR); t = np.arange(n) / SR; x = np.tanh(3 * np.sin(2 * np.pi * 158 * t)) * (0.7 + 0.3 * np.sin(2 * np.pi * 29 * t)) * np.minimum(1, np.minimum(t / .015, (.26 - t) / .03))
     x = signal.sosfilt(signal.butter(2, [110, 1500], "band", fs=SR, output="sos"), x); put("fx", np.repeat(x[:, None], 2, 1), t0, .13, .35)
 tone("F#5", T["ask"], .32, .3); tone("A5 D6", T["answer"], .5, .2); tone("F#5", T["reply"], .28, .3)
-for i, t in enumerate(T["people"]): tone(["B5", "C#6", "D6"][i], t + .02, .5, .15)
+for i, t in enumerate(T["people"]): tone(["B5", "C#6", "D6"][i], t + .2, .5, .15)
 tone("A5 D6 F#6", T["home"], .5, .1)
 # the sea at Ares, and a light switch
 sea = load(drum["sea"][0]); sea = signal.sosfilt(signal.butter(2, 2600, "low", fs=SR, output="sos"), sea[: int(4.6 * SR)], axis=0); u = np.linspace(0, 1, len(sea))

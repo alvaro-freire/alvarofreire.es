@@ -43,14 +43,14 @@ export const back = () => at(`
   <path d="M760 340H${R}" stroke="${K.steelDD}" stroke-width="12" stroke-linecap="round"/>
   ${[[1700, 'ladle'], [1790, 'pan'], [1930, 'whisk']].map(([x, k]) => k === 'pan' ? `<path d="M${x} 340v96" stroke="${K.steelDD}" stroke-width="10"/>${shape(`M${x - 58} 494a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z`, K.steelDD, [rad(K.steel, x + 20, 474, 46, 40, 0.9)])}` : k === 'ladle' ? `<path d="M${x} 340v130" stroke="${K.steelD}" stroke-width="8"/>${shape(`M${x - 30} 466h60c0 44 -60 44 -60 0Z`, K.steelD, [lin(K.steelDD, x - 30, 480, x + 30, 480, 0.9)])}` : `<path d="M${x} 340v70" stroke="${K.steelDD}" stroke-width="12"/><path d="M${x} 410c-44 50 -30 110 0 116c30 -6 44 -66 0 -116M${x} 410c-18 50 -14 100 0 116c14 -16 18 -66 0 -116" fill="none" stroke="${K.steelD}" stroke-width="5"/>`).join('')}`)
 
-/** Counter with everything on it except the tin. */
-export const counter = () => {
+/** Counter with everything on it except the tin. `doors`: where one ends and the next begins. */
+export const counter = ({ doors = [330, 960, 1590] } = {}) => {
   const tom = (x, y, r, k) => `${shape(`M${x - r} ${y}a${r} ${r * 0.9} 0 1 0 ${2 * r} 0a${r} ${r * 0.9} 0 1 0 ${-2 * r} 0Z`, K.tomato, [lin(K.tomatoD, x - r, y + r, x + r * 0.4, y - r * 0.3, 0.95), rad('#EE8C6B', x + r * 0.4, y - r * 0.45, r * 0.45, r * 0.3, 1)])}<path d="M${x - 14} ${y - r * 0.8}q14 -12 28 0q-14 8 -28 0M${x} ${y - r * 0.84}l${k} -16" fill="${K.leaf}" stroke="${K.leaf}" stroke-width="5" stroke-linecap="round"/>`
   return at(`
   ${shape(`M${L} 820H${R}V${B}H${L}Z`, K.steel, [lin(K.steelDD, 0, 1160, 0, 850, 0.9), lin(K.steelL, R, 820, 1100, 900, 0.7)])}
   ${shape(`M${L} 796H${R}V828H${L}Z`, K.steelL, [lin(K.steelD, L, 820, 700, 820, 0.8)])}
   <path d="M${L} 830H${R}" stroke="${K.steelDD}" stroke-width="4"/>
-  <path d="M330 860V${B}M960 860V${B}M1590 860V${B}" stroke="${K.steelD}" stroke-width="4"/>
+  <path d="${doors.map((x) => `M${x} 860V${B}`).join('')}" stroke="${K.steelD}" stroke-width="4"/>
   ${shape('M1330 560H2040V800H1330Z', K.wood, [lin(K.woodD, 1330, 800, 1700, 600, 0.9)])}
   <path d="M1330 640H2040M1330 720H2040" stroke="${K.woodD}" stroke-width="9"/><path d="M1372 560V800M1998 560V800" stroke="${K.woodD}" stroke-width="20" opacity="0.8"/>
   ${[[1420, 520, 34], [1500, 508, 38], [1590, 520, 36], [1680, 506, 40], [1780, 518, 36], [1870, 508, 38], [1950, 522, 34], [1460, 548, 34], [1640, 546, 36], [1830, 546, 36]].map(([x, y, r], i) => tom(x, y, r, i % 2 ? 6 : -6)).join('')}

@@ -38,7 +38,7 @@ export const plates = {
   'pa-fog': pasture(() => pa.fog(0.95)),
 
   'ki-noon': small(560, 400, () => ki.outside('noon')), 'ki-dusk': small(560, 400, () => ki.outside('dusk')), 'ki-night': small(560, 400, () => ki.outside('night')),
-  'ki-wall': room(ki, ki.wall), 'ki-shaft': room(ki, ki.shaft), 'ki-back': room(ki, ki.back), 'ki-counter': room(ki, ki.counter),
+  'ki-wall': room(ki, ki.wall), 'ki-shaft': room(ki, ki.shaft), 'ki-back': room(ki, ki.back), 'ki-counter': room(ki, () => ki.counter({ doors: [1590] })),
   'ki-tin': small(460, 670, ki.tin, 2), 'ki-label': small(320, 440, () => ki.label(0, 0), 3),
   'ki-hand': small(640, 1100, ki.handBack), 'ki-phone': small(640, 1100, ki.phone), 'ki-fingers': small(640, 1100, ki.fingers),
   'ki-ticket': small(560, 660, ki.ticket, 1.5),

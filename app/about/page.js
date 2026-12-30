@@ -96,41 +96,35 @@ function Rows({ children }) {
 export default function About() {
   return (
     <>
-      <section className="pt-16 md:pt-24 pb-20 md:pb-28">
-        <div className="container-wide grid gap-x-8 gap-y-10 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <h1 className="heading-1">About</h1>
-            <div className="mt-8 md:mt-12 max-w-[60ch] space-y-5">
-              <p className="text-lead text-primary">
-                I write software for a living, and I build products alongside that.
-              </p>
-              <p className="text-body">
-                Since July 2022 the day job has been Innogando, an agrotech company in
-                Abadín, Lugo, where I started as an engineer and have run the software
-                team since 2026. Outside that job I co-founded Trazea and I’m building Aurasia.
-              </p>
-              <p className="text-body">
-                I’m {profile.age}, based in {profile.location.town} on the Galician coast.
-                I studied Computer Engineering at Universidade da Coruña, spent an
-                Erasmus semester in Timișoara, and joined Innogando while still
-                in school, when the company was ten people.
-              </p>
-              <p className="text-body">
-                What keeps me at it is the gap between a demo and something a farmer, a
-                cook or a receptionist uses on a Tuesday without thinking about it.
-                Outside of work I help run tech events in A Coruña, and I mentor young
-                professionals in Galicia.
-              </p>
-            </div>
+      {/* The photo runs to the edge of the page, like every other picture here */}
+      <section className="relative mb-16 md:mb-24">
+        <div className="container-wide pt-10 md:pt-20">
+          <h1 className="heading-1">About</h1>
+        </div>
+        <Image src="/alvaro.jpg" alt="Álvaro Freire" width={1276} height={1280} sizes="(min-width: 768px) 42vw, 100vw" priority className="block w-full max-md:my-8 md:absolute md:inset-y-0 md:right-0 md:w-[42%] md:h-full object-cover" />
+        <div className="container-wide md:mt-12 md:pb-20">
+          <div className="md:w-1/2 max-w-[60ch] space-y-5">
+            <p className="text-lead text-primary">
+              I write software for a living, and I build products alongside that.
+            </p>
+            <p className="text-body">
+              Since July 2022 the day job has been Innogando, an agrotech company in
+              Abadín, Lugo, where I started as an engineer and have run the software
+              team since 2026. Outside that job I co-founded Trazea and I’m building Aurasia.
+            </p>
+            <p className="text-body">
+              I’m {profile.age}, based in {profile.location.town} on the Galician coast.
+              I studied Computer Engineering at Universidade da Coruña, spent an
+              Erasmus semester in Timișoara, and joined Innogando while still
+              in school, when the company was ten people.
+            </p>
+            <p className="text-body">
+              What keeps me at it is the gap between a demo and something a farmer, a
+              cook or a receptionist uses on a Tuesday without thinking about it.
+              Outside of work I help run tech events in A Coruña, and I mentor young
+              professionals in Galicia.
+            </p>
           </div>
-          <figure className="md:col-span-5 lg:col-span-4 lg:col-start-9">
-            <Image src="/alvaro.jpg" alt="Álvaro Freire" width={1276} height={1280} sizes="(min-width: 1024px) 400px, (min-width: 768px) 40vw, 90vw" priority className="block w-full h-auto" />
-            <figcaption className="mono-label mt-3">
-              {profile.location.coords}
-              <br />
-              {profile.location.town}, {profile.location.region}
-            </figcaption>
-          </figure>
         </div>
       </section>
 

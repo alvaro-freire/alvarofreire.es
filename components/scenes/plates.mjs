@@ -13,6 +13,7 @@ import * as wo from '../../film/art/workshop.mjs'
 import * as of from '../../film/art/office.mjs'
 import * as co from '../../film/art/coast.mjs'
 import * as cr from '../../film/art/crowd.mjs'
+import * as fi from '../../film/art/fields.mjs'
 import { rng, f } from '../../film/art/lib.mjs'
 import { sheet, night } from './print.mjs'
 
@@ -89,21 +90,26 @@ const pastureFront = (hour) => sheet({
     + (LIGHTS[hour] ?? '') + at(hour, HERD.slice(3).map(animal).join(''), COAT),
 })
 
+// ── The same land from above, with what moves on it ───────────────────
+const yard = '<radialGradient id="yl"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".75"/><stop offset=".4" stop-color="#F9DFA6" stop-opacity=".24"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></radialGradient><circle cx="1916" cy="300" r="330" fill="url(#yl)"/><circle cx="1916" cy="290" r="9" fill="#FCE3AC"/>'
+const fieldsBack = (hour) => sheet({ box: fi.FIELDS, body: at(hour, fi.ground(), LAND) })
+const fieldsFront = (hour) => sheet({ box: fi.FIELDS, body: at(hour, fi.standing(), { ...COAT, level: 0.56 }) + (hour === 'night' ? yard : '') })
+
 // ── Kitchen ───────────────────────────────────────────────────────────
-const KITCHEN_BOX = [-100, 60, 2160, 1040]
+const KITCHEN_BOX = [-100, -80, 2160, 1180]
 const STEEL = { tint: [112, 138, 168], hue: 0.42, level: 0.3, gamma: 1.7, floor: [10, 14, 20], keep: ['#F3C878'] }
 const TIN = [1160, 262, 0.9]
 const PHONE = [1500, 250, 0.88]
 const kitchenBack = (hour) => sheet({
   box: KITCHEN_BOX,
-  body: g(70, 40, 1, ki.outside(hour === 'night' ? 'night' : 'noon')) + at(hour, inFrame(240, 80, ki.wall()), STEEL) + (hour === 'night' ? '' : inFrame(240, 80, ki.shaft())),
+  body: g(70, 40, 1, ki.outside(hour === 'night' ? 'night' : 'noon')) + at(hour, inFrame(240, 80, ki.wall()), STEEL) + (hour === 'night' ? '' : inFrame(240, 80, ki.shaft())) + at(hour, inFrame(240, 80, ki.back()), STEEL),
 })
 const hood = '<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".5"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></linearGradient><filter id="soft" x="-.1" width="1.2"><feGaussianBlur stdDeviation="26 0"/></filter><path d="M1060 288H2060L2400 800H760Z" fill="url(#hood)" filter="url(#soft)"/><path d="M1100 284h860v8h-860z" fill="#FCE3AC"/>'
 const kitchenFront = (hour) => {
   const lit = { ...STEEL, level: 0.72, gamma: 1.4, hue: 0.8, tint: [190, 164, 120] }
   return sheet({
     box: KITCHEN_BOX,
-    body: at(hour, inFrame(240, 80, ki.back()), STEEL) + at(hour, inFrame(240, 80, ki.counter()), { ...lit, level: 0.42, hue: 0.6 }) + (hour === 'night' ? hood : '')
+    body: at(hour, inFrame(240, 80, ki.counter()), { ...lit, level: 0.42, hue: 0.6 }) + (hour === 'night' ? hood : '')
       + at(hour, g(...TIN, ki.tin()), { ...lit, level: 0.9 })
       + g(...PHONE, at(hour, ki.handBack(), lit) + `<clipPath id="scr"><path d="M116 66h408v640h-408z"/></clipPath><g clip-path="url(#scr)"><path d="M116 66h408v640h-408z" fill="#2F5A43"/>${g(118, 128, 1.27, ki.label(0, 0))}</g>` + at(hour, ki.phone() + ki.fingers(), lit)),
   })
@@ -112,11 +118,15 @@ const kitchenFront = (hour) => {
 export const READ = [140, 466, 462, 670].map((v, i) => Math.round(PHONE[i % 2] + v * PHONE[2]))
 
 // ── Clinic, 23:47. One hour only: it is when the phone gets answered ──
-const CLINIC_BOX = [-100, 0, 2100, 1010]
+const CLINIC_BOX = [-100, -140, 2100, 1150]
+// On a phone there is no room for the window beside the handset: it goes
+// behind it, and the handset comes closer. The file does it by itself, from
+// the shape it is shown in; CSS moves the live screen with it (.live-screen).
+const PORTRAIT = '<style>@media (max-aspect-ratio:19/10){.pw{transform:translate(990px,92px)}.pp{transform:translate(-935px,-425px) scale(1.55)}.pc{display:none}}</style>'
 export const CLINIC_PHONE = [1580, 352]
 const hands = '<g transform="translate(1000 210)"><path d="M0 8V-40" stroke="#141926" stroke-width="8" stroke-linecap="round" transform="rotate(353.5)"/><path d="M0 12V-62" stroke="#141926" stroke-width="5.5" stroke-linecap="round" transform="rotate(282)"/><circle r="6" fill="#141926"/></g>'
-const clinicBack = () => sheet({ box: CLINIC_BOX, body: inFrame(240, 80, cl.outside() + cl.wall()) })
-const clinicFront = () => sheet({ box: CLINIC_BOX, body: g(910, 120, 1, cl.clock()) + hands + inFrame(240, 80, cl.desk(undefined, 250)) + g(...CLINIC_PHONE, 1, cl.phone()) })
+const clinicBack = () => sheet({ box: CLINIC_BOX, defs: PORTRAIT, body: `<path d="M-100 -140h2100v1200h-2100z" fill="#2C3850"/><g class="pw">${inFrame(240, 80, cl.outside() + cl.wall())}</g>` })
+const clinicFront = () => sheet({ box: CLINIC_BOX, defs: PORTRAIT, body: `<g class="pc">${g(910, 120, 1, cl.clock()) + hands}</g>` + inFrame(240, 80, cl.desk(undefined, 250)) + `<g class="pp">${g(...CLINIC_PHONE, 1, cl.phone())}</g>` })
 
 // ── Ares, at night ────────────────────────────────────────────────────
 const ARES_BOX = [-100, 40, 2160, 1070]
@@ -171,7 +181,7 @@ const receptionist = (hour) => sheet({
 const RAIL = [1668, 292, 0.52]
 const service = (hour) => sheet({
   box: KITCHEN_BOX,
-  body: at(hour, inFrame(240, 80, ki.back() + ki.counter()), { ...STEEL, level: 0.4, hue: 0.55 }) + (hour === 'night' ? hood : '')
+  body: at(hour, inFrame(240, 80, ki.counter()), { ...STEEL, level: 0.4, hue: 0.55 }) + (hour === 'night' ? hood : '')
     + at(hour, g(...RAIL, ki.ticket() + filled) + g(560, 40, 1, pe.cook()), { ...STEEL, hue: 0.8, level: 0.8, gamma: 1.4, tint: [190, 164, 120] }),
 })
 // The morning after 23:47: she confirms what the agent left ready
@@ -206,7 +216,7 @@ const coastFront = (hour) => sheet({ box: COAST_BOX, body: at(hour, co.nearSea()
 const crowd = (cols) => both((hour) => sheet({ box: cr.crowdBox(cols), plain: true, body: at(hour, cr.crowd(cols), { tint: [150, 160, 176], hue: 0.8, level: 0.66, gamma: 1.35, floor: [26, 31, 31] }) }))
 
 /** viewBox of each stage, shared by its art and its live layer. */
-export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, service: KITCHEN_BOX, reception: CLINIC_BOX, ares: ARES_BOX, coast: COAST_BOX }
+export const boxes = { fields: fi.FIELDS, pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, service: KITCHEN_BOX, reception: CLINIC_BOX, ares: ARES_BOX, coast: COAST_BOX }
 
 /** Out of focus behind the hero. Blurring it would cost a phone more than
     drawing the page, so it ships already blurred: `backdrop.mjs` renders
@@ -216,6 +226,7 @@ export const backdrops = { valley: both(valley) }
 export const plates = {
   cow: { day: cowDay, night: cowNight },
   'pasture-back': both(pastureBack), 'pasture-front': both(pastureFront),
+  'fields-back': both(fieldsBack), 'fields-front': both(fieldsFront),
   'kitchen-back': both(kitchenBack), 'kitchen-front': both(kitchenFront),
   'service-back': both(kitchenBack), 'service-front': both(service),
   'reception-back': both(receptionBack), 'reception-front': both(receptionFront),

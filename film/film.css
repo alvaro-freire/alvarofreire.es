@@ -43,7 +43,8 @@ body { background: var(--fog); overflow: hidden }
 .say { width: 770px; color: var(--lamp) }
 .say .m { position: static !important; font-size: 30px; color: #A9B8DA; margin-bottom: 8px }
 .say p { font-family: Instrument; font-size: 58px; line-height: 1.14; letter-spacing: -.012em }
-.say.agent { padding-left: 34px; width: 700px }
+.say { padding-left: 34px }
+.say.agent { width: 700px }
 .say.agent::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 4px; width: 8px; background: var(--signal); transform: scaleY(var(--bar, 1)); transform-origin: top }
 
 /* The three plates on the wall */

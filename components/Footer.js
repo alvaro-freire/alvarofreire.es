@@ -17,12 +17,12 @@ export default function Footer({ links }) {
         <p>{profile.name}</p>
       </Stage>
       <div className="container-wide pt-10 pb-10 md:pt-14">
-        <div className="grid gap-x-8 gap-y-10 md:grid-cols-12 md:items-end">
-          <div className="footer-write md:col-span-8">
+        <div className="footer-top grid gap-x-8 gap-y-10 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
             <p className="text-body">Write to me. Email is the reliable channel.</p>
             <a href={email.href} className="footer-mail">{email.value}</a>
           </div>
-          <p className="footer-where mono-label md:col-span-4 md:text-right">
+          <p className="mono-label md:col-span-4 md:text-right">
             {profile.location.coords}
             <br />
             {profile.location.town}, {profile.location.region}

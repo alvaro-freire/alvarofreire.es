@@ -20,8 +20,8 @@ export const outside = (N = NIGHT) => at(`
 export const wall = (N = NIGHT) => {
   const win = 'M60 110H820V690H60Z'
   return at(`
-  <defs><mask id="nh"><rect x="${L}" y="${T}" width="2400" height="1240" fill="#fff"/><path d="${win}" fill="#000"/></mask></defs>
-  <g mask="url(#nh)"><rect x="${L}" y="${T}" width="2400" height="1240" fill="${N.wall}"/>${lin(N.wallD, 0, 1000, 0, 300, 0.75)}${lin(N.wallD, R, 0, 1500, 0, 0.8)}</g>
+  <defs><mask id="nh"><rect x="${L}" y="${T - 120}" width="2400" height="1360" fill="#fff"/><path d="${win}" fill="#000"/></mask></defs>
+  <g mask="url(#nh)"><rect x="${L}" y="${T - 120}" width="2400" height="1360" fill="${N.wall}"/>${lin(N.wallD, 0, 1000, 0, 300, 0.75)}${lin(N.wallD, R, 0, 1500, 0, 0.8)}</g>
   <path d="M30 80H850V720H30ZM60 110V690H820V110Z" fill="${N.frame}" fill-rule="evenodd"/><path d="M440 110V690" stroke="${N.frame}" stroke-width="18"/>
   <path d="M60 110H820M60 110V690" stroke="${N.wallD}" stroke-width="6"/>${shape('M10 716H870V748H10Z', '#6A7CA2', [lin(N.wallD, 0, 750, 0, 716, 0.9)])}
   <rect x="${L}" y="1010" width="2400" height="${B - 1010}" fill="${N.floor}"/><rect x="${L}" y="996" width="2400" height="16" fill="${N.deskD}"/>

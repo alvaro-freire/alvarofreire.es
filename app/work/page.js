@@ -34,10 +34,10 @@ function Marks({ title, items }) {
  * said about it today); `below` spans both. The home page shows the same
  * products in use; here the places are seen after the work is done.
  */
-function CaseStudy({ id, name, place, meta, context, built, tech, link, aside, below }) {
+function CaseStudy({ id, name, place, first, meta, context, built, tech, link, aside, below }) {
   return (
     <section id={id} className="scroll-mt-16">
-      <Stage place={place} box={boxes[place]} live={live[place]}>
+      <Stage place={place} box={boxes[place]} live={live[place]} first={first}>
         <h2>{name}</h2>
       </Stage>
       <div className="container-wide pt-10 pb-20 md:pt-14 md:pb-32 grid gap-x-8 gap-y-12 md:grid-cols-12">
@@ -86,8 +86,8 @@ const agents = [
 export default function Work() {
   return (
     <>
-      <section className="pt-16 md:pt-24 pb-14 md:pb-20">
-        <div className="container-wide grid gap-x-8 gap-y-6 md:grid-cols-12 md:items-end">
+      <section className="pt-10 md:pt-14 pb-9 md:pb-12">
+        <div className="container-wide grid gap-x-8 gap-y-5 md:grid-cols-12 md:items-end">
           <h1 className="heading-1 md:col-span-6">Work</h1>
           <p className="text-lead md:col-span-6 text-primary max-w-[40ch]">
             What was there before, what I built, and what changed. Numbers where
@@ -96,36 +96,26 @@ export default function Work() {
         </div>
       </section>
 
-      <section id="rumi" className="pb-20 md:pb-32 scroll-mt-24">
-        <div className="container-wide">
-          <SectionAxis label="RUMI" />
-          <div className="grid md:grid-cols-12 gap-x-8 gap-y-10">
-            <div className="md:col-span-7">
-              <p className="mono-label">Innogando, 2022 to present</p>
-              <p className="text-lead text-primary mt-3">
-                GPS collars used by thousands of farmers to monitor their cattle. I joined
-                as an engineer when the whole company was ten people, and since 2026 I
-                run the software team: nine people across product, data and
-                infrastructure.
-              </p>
-              <p className="text-body mt-6 max-w-[62ch]">
-                My part has been what the product stands on. A database migration in
-                phases (InfluxDB to MongoDB to PostgreSQL) with zero downtime, CI/CD on
-                GitHub Actions across every repo, and the move from SSH deploys to
-                Kubernetes on GKE, with GitOps via ArgoCD and monitoring with Grafana and
-                Prometheus.
-              </p>
-            </div>
-            <p className="md:col-span-4 md:col-start-9" data-reveal>
-              <span className="numeral block">
-                <s className="block text-[0.42em] leading-none text-secondary decoration-[0.06em] mb-[0.12em]">weekly</s>
-                daily
-              </span>
-              <span className="mono-label block mt-6 text-primary!">deploys: from once a week to<br />several times a day</span>
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* The farm as the collars see it */}
+      <CaseStudy
+        first
+        id="rumi"
+        name="RUMI"
+        place="fields"
+        meta="Innogando, 2022 to present"
+        context="GPS collars used by thousands of farmers to monitor their cattle. I joined as an engineer when the whole company was ten people, and since 2026 I run the software team: nine people across product, data and infrastructure."
+        built="What the product stands on. A database migration in phases (InfluxDB to MongoDB to PostgreSQL) with zero downtime, CI/CD on GitHub Actions across every repo, and the move from SSH deploys to Kubernetes on GKE, with GitOps via ArgoCD and monitoring with Grafana and Prometheus."
+        tech={['PostgreSQL', 'GitHub Actions', 'Kubernetes', 'ArgoCD', 'Grafana', 'Prometheus']}
+        aside={
+          <p data-reveal>
+            <span className="numeral block">
+              <s className="block text-[0.42em] leading-none text-secondary decoration-[0.06em] mb-[0.12em]">weekly</s>
+              daily
+            </span>
+            <span className="mono-label block mt-6 text-primary!">deploys: from once a week to<br />several times a day</span>
+          </p>
+        }
+      />
 
       {/* Morning at the bench */}
       <CaseStudy

@@ -24,9 +24,10 @@ const img = (name, attrs) => `<img class="art" src="${file(name)}" alt="" ${attr
 const LAZY = 'loading="lazy"'
 
 function layer(name, hour, eager) {
-  if (hour) return img(`${name}-${hour}`, LAZY)
+  const now = eager ? 'fetchpriority="high"' : LAZY
+  if (hour) return img(`${name}-${hour}`, now)
   return (
-    `<picture class="art-auto"><source srcset="${file(`${name}-night`)}" media="(prefers-color-scheme:dark)">${img(`${name}-day`, eager ? 'fetchpriority="high"' : LAZY)}</picture>` +
+    `<picture class="art-auto"><source srcset="${file(`${name}-night`)}" media="(prefers-color-scheme:dark)">${img(`${name}-day`, now)}</picture>` +
     img(`${name}-day`, LAZY) +
     img(`${name}-night`, LAZY)
   )

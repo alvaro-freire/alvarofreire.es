@@ -7,12 +7,12 @@ v, _ = sf.read(B / "voice.wav"); m, _ = sf.read(B / "music.wav"); x, _ = sf.read
 n = len(v); m, x = m[:n], x[:n]; meter = pyln.Meter(SR)
 db = lambda g: 10 ** (g / 20)
 m = m * db(-20.5 - meter.integrated_loudness(m)); x = x * db(-27 - meter.integrated_loudness(x))
-# Sidechain: looks 60 ms ahead, lets go over 350 ms
-env = np.abs(v); w = int(.03 * SR); env = np.sqrt(np.convolve(env ** 2, np.ones(w) / w, "same")); key = (env > .012).astype(float); key = np.roll(key, -int(.06 * SR))
+# Sidechain: looks 120 ms ahead, so a line's first word is never under the music; lets go over 350 ms
+env = np.abs(v); w = int(.03 * SR); env = np.sqrt(np.convolve(env ** 2, np.ones(w) / w, "same")); key = (env > .012).astype(float); key = np.roll(key, -int(.12 * SR))
 up, dn = np.exp(-1 / (.05 * SR)), np.exp(-1 / (.35 * SR)); g = np.zeros(n); s = 0.
 for i in range(n): c = up if key[i] > s else dn; s = c * s + (1 - c) * key[i]; g[i] = s
 sos = signal.butter(1, [900, 4200], "band", fs=SR, output="sos"); mid = signal.sosfiltfilt(sos, m, axis=0)
-m = (m - mid * (g * .45)[:, None]) * (10 ** (-5.5 * g / 20))[:, None]; x = x * (10 ** (-2.0 * g / 20))[:, None]
+m = (m - mid * (g * .45)[:, None]) * (10 ** (-7 * g / 20))[:, None]; x = x * (10 ** (-2.0 * g / 20))[:, None]
 # a breath of room on the voice so it sits in the picture
 r = np.random.default_rng(2); t = np.arange(int(.35 * SR)) / SR; ir = r.standard_normal((len(t), 2)) * np.exp(-6.9 * t / .35)[:, None]; ir = signal.sosfilt(signal.butter(1, 3500, "low", fs=SR, output="sos"), ir, axis=0); ir /= np.sqrt((ir ** 2).sum(0)).mean()
 vs = np.repeat(v[:, None], 2, 1); vs = vs + np.stack([signal.fftconvolve(v, ir[:, c])[:n] for c in (0, 1)], 1) * .055

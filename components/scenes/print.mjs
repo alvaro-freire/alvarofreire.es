@@ -26,11 +26,15 @@ const stipple = (size) =>
   `<pattern id="dots" width="${TILE}" height="${TILE}" patternUnits="userSpaceOnUse"><path d="${dots(3, 866)}" stroke="#fff" stroke-width="${size}" stroke-linecap="round"/></pattern>` +
   `<mask id="print" maskUnits="userSpaceOnUse" x="-500" y="-500" width="4200" height="3200"><path d="M-500-500h4200v3200h-4200z" fill="#737373"/><path d="M-500-500h4200v3200h-4200z" fill="url(#dots)"/></mask>`
 
-/** One scene file. `dot` is the stipple's dot size in viewBox units. */
+/**
+ * One scene file. `dot` is the stipple's dot size in viewBox units. A box
+ * wider than the drawing is cropped from the top: that is how the rooms
+ * keep some wall for phones, which show them whole.
+ */
 export function sheet({ box, body, dot = 2.6, defs = '', plain = false }) {
   const [, , w, h] = box
   const inked = body.replace(/ filter="url\(#grain\)"/g, plain ? '' : ' mask="url(#print)"')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${w}" height="${h}"><defs>${plain ? '' : stipple(dot)}${defs}</defs>${shared(compact(outlined(inked)))}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax slice"><defs>${plain ? '' : stipple(dot)}${defs}</defs>${shared(compact(outlined(inked)))}</svg>`
 }
 
 const outlined = (s) =>

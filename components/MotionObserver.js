@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 
 /**
- * The one piece of motion JavaScript on the site.
+ * The one piece of scroll and motion JavaScript on the site.
  *
  * Elements marked `data-reveal` start hidden (CSS, only under `html.js`
  * and `prefers-reduced-motion: no-preference`) and get `data-revealed`
@@ -69,6 +69,21 @@ export default function MotionObserver() {
     })
 
     return () => io.disconnect()
+  }, [pathname])
+
+  // The header is lit by whatever passes under it: night over a night section
+  useEffect(() => {
+    const header = document.querySelector('header')
+    const under = new Set()
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) under[e.isIntersecting ? 'add' : 'delete'](e.target)
+      header.toggleAttribute('data-night', under.size > 0)
+    }, { rootMargin: '-4% 0px -95%' })
+    document.querySelectorAll('.after-dark').forEach((el) => io.observe(el))
+    return () => {
+      io.disconnect()
+      header.removeAttribute('data-night')
+    }
   }, [pathname])
 
   return null

@@ -5,6 +5,7 @@
  * `--i` is the order in which marks acquire.
  */
 import { spline } from '@/film/art/lib.mjs'
+import { COWS, collarAt } from '@/film/art/fields.mjs'
 import { boxes, HERD, collarOf, READ, CLINIC_PHONE, COLLARS, READY } from '@/components/scenes/plates.mjs'
 
 const Fix = ({ x, y, k = 1, i = 0, now }) => (
@@ -31,6 +32,24 @@ export const pasture = (
     ))}
   </>
 )
+
+// From above: where each of them has been since the milking, and where she is
+const DAYS = [
+  [[1890, 420], [1700, 330], [1606, 420], [1560, 640], [1420, 560], [1250, 640], [1120, 520], [1060, 430], [960, 500], [930, 570]],
+  [[-60, 520], [60, 470], [180, 420], [300, 480], [330, 600], [470, 680], [560, 740], [480, 760]],
+  [[1604, 300], [1540, 420], [1470, 560], [1400, 620], [1370, 560]],
+  [[-60, 760], [40, 800], [120, 720], [60, 620], [90, 520], [180, 510]],
+  [[1652, 60], [1560, 120], [1470, 60], [1400, 150], [1330, 90], [1290, 116]],
+]
+export const fields = DAYS.map((day, i) => {
+  const [x, y] = collarAt(COWS[i])
+  return (
+    <g key={x}>
+      <path d={spline([...day, [x, y]], false, 0.9).replace(/\.\d+/g, '')} className="live-track thin" pathLength="100" />
+      <Fix x={x} y={y} k={0.75} i={i + 2} now={!i} />
+    </g>
+  )
+})
 
 // The scanner closing on the two lines it is reading
 const [x0, y0, x1, y1] = READ

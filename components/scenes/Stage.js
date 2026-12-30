@@ -8,18 +8,21 @@ import { markup } from '@/components/scenes/markup'
  * oil, a phone. A fourth, `live`, holds the data marks in signal yellow,
  * drawn in the art's own coordinates and animated by the page's CSS.
  *
+ * `first` is for a stage on the first screen: it is there from the start,
+ * with nothing to reveal, and its art doesn't wait to be scrolled to.
+ *
  * Proportions, crop and type size of each place live in globals.css
  * (`.stage-<place>`); drawings in plates.mjs.
  */
-export default function Stage({ place, box, hour, live, children }) {
+export default function Stage({ place, box, hour, live, first, children }) {
   return (
-    <div className={`stage stage-${place}`} data-reveal>
+    <div className={`stage stage-${place}`} data-reveal={first ? undefined : ''}>
       <div className="stage-art">
-        <Art name={`${place}-back`} hour={hour} />
-        <div className="stage-name">{children}</div>
-        <Art name={`${place}-front`} hour={hour} />
+        <Art name={`${place}-back`} hour={hour} eager={first} />
+        <div className="stage-name" translate="no">{children}</div>
+        <Art name={`${place}-front`} hour={hour} eager={first} />
         {live && (
-          <svg viewBox={box.join(' ')} className="art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live) }} />
+          <svg viewBox={box.join(' ')} preserveAspectRatio="xMidYMax slice" className="art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live) }} />
         )}
       </div>
     </div>
