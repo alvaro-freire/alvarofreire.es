@@ -949,7 +949,7 @@ body:has(.contact) {
     .film-line { @apply order-none flex-1 w-auto min-w-0 text-center; }
   }
 
-  .film[data-state='idle'] .film-line {
+  .film:is([data-state='idle'], [data-state='closing']) .film-line {
     @apply text-secondary md:text-right;
   }
 

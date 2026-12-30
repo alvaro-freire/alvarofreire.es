@@ -201,10 +201,10 @@
   const [f0, f1, f2] = [at(0), at(1), at(2)]
   // It hangs from what each of them has at hand. Behind them, in front of their place.
   const hang = ([ax, ay], [bx, by], d) => `C${ax + 40} ${ay + d * 1.05} ${ax + d} ${ay + d} ${(ax + bx) / 2} ${ay + d}C${bx - d} ${by + d} ${bx - 26} ${by + d * 1.1} ${bx} ${by}`
-  /** The end of the wall's line: down from the diary, then level with the line in Ares. */
+  /** The end of the wall's line: down beside the diary, clear of its hours, then level with the line in Ares. */
   const tail = (t) => {
-    const { y, m } = gate(t), [x0, y0] = f2, end = `${GATE - 90} ${y - m * 90} ${GATE + 16} ${y + m * 16}`
-    return TALL ? `C${x0 + 8} ${y0 + 60} ${x0 - 6} ${y - 6} ${x0 + 90} ${y}C${x0 + 200} ${y + 6} ${end}` : `C${x0 + 4} ${lerp(y0, y, 1.04)} ${end}`
+    const { y, m } = gate(t), [x0, y0] = f2, low = Math.max(y, y0 + 121), end = `${GATE - 90} ${y - m * 90} ${GATE + 16} ${y + m * 16}`
+    return TALL ? `C${x0 + 8} ${y0 + 60} ${x0 - 6} ${y - 6} ${x0 + 90} ${y}C${x0 + 200} ${y + 6} ${end}` : `C${x0 - 12} ${y0 + 34} ${x0 - 18} ${low} ${x0 + 34} ${low}C${x0 + 80} ${low} ${end}`
   }
   const RUN = pick([
     `M-30 ${f0[1] + 188}C150 ${f0[1] + 214} ${f0[0] - 26} ${f0[1] + 216} ${f0}`, hang(f0, f1, 194), hang(f1, f2, 194),
@@ -407,7 +407,7 @@
     const look = 1 - seg(t, 27.56, 0.9, move); myHead.style.transform = `translate(${(look * 5).toFixed(2)}px,${(look * 12).toFixed(2)}px) rotate(${(look * 10 - (1 - look) * 1.5).toFixed(3)}deg)`
     put(cam, me); me.n.style.filter = dark ? `brightness(${1 - 0.52 * dark})` : ''; op(night, dark); show(night, dark > 0)
     put(cam, home); draw(home.n, lerp(gate(t).k, 1, seg(t, GATE_AT, 1.58, bez(0.35, 0.1, 0.3, 1)))); put(cam, homeFix); ping(homeFix.n, t, 27.48, 1.2); if (t < 27.48) show(homeFix.n, false)
-    rise(endName, ...pick([742, 262], [540, 96]), 140, t, 27.0, 99, 0.7); rise(endUrl, ...pick([748, 414], [545, 240]), 60, t, 27.35, 99); rise(endAt, ...pick([722, 1022], [545, 1088]), 60, t, 27.7, 99)
+    rise(endName, ...pick([742, 262], [540, 96]), 140, t, 27.38, 99, 0.7); rise(endUrl, ...pick([748, 414], [545, 240]), 60, t, 27.7, 99); rise(endAt, ...pick([722, 1022], [545, 1088]), 60, t, 27.95, 99)
   }
 
   function drawType(t) {

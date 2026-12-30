@@ -113,6 +113,13 @@ it as it was. No blockers; eight smaller things, all done:
   fades into the still, and then she goes back. (The first version of this left
   the clock at 0:30: closing has to stop the playhead before resetting it.)
 
+The same reviewer, on the new render: picture 9, storytelling 9, craft 8.5,
+sound 8.5, **8.8**, "a 9 would be kindness", and a yes without conditions. The
+five small things left are done too: the line passes beside the hours of the
+diary instead of through them, his name waits for the end of the sentence, two
+loose hairs follow the neck when she turns, more bits for the dark in the MP4s,
+and the credit under the player no longer jumps on the way out.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.
