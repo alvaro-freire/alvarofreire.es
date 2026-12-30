@@ -41,8 +41,10 @@ export const hill = () => {
   const r = rng(9)
   let rocks = ''
   for (const [x, y, w, h] of [[1000, 900, 130, 80], [1076, 846, 104, 66], [930, 948, 150, 70], [1130, 800, 74, 40]]) rocks += shape(`M${x} ${y + h}L${x + w * 0.1} ${y + h * 0.3}L${x + w * 0.42} ${y}L${x + w * 0.8} ${y + h * 0.18}L${x + w} ${y + h}Z`, '#8A8F88', [lin('#4A524E', x, y + h, x + w * 0.8, y, 0.95)])
+  // Left and right edge of the path at a height, so that nothing grows on it
+  const way = (y) => { const at = (pts) => { const i = Math.max(1, pts.findIndex(([v]) => v >= y)), [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) }; return [at([[780, 1540], [820, 1460], [850, 1370], [880, 1285], [930, 1240]]), at([[780, 1640], [820, 1590], [850, 1555], [880, 1520], [930, 1470]])] }
   let tufts = ''
-  for (let i = 0; i < 60; i++) { const x = 1180 + r() * 960, y = 790 + r() * 120; tufts += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 8)} -${f(9 + r() * 9)}` }
+  for (let i = 0; i < 60; i++) { const x = 1180 + r() * 960, y = 790 + r() * 120, d = `M${f(x)} ${f(y)}l${f((r() - 0.5) * 8)} -${f(9 + r() * 9)}`, [a, b] = way(y); if (x < a - 12 || x > b + 12) tufts += d }
   return `${rocks}${shape(HILL, GRASS.a, [lin(GRASS.d, 1010, 1040, 1420, 720, 0.95), rad(GRASS.l, 1700, 730, 330, 60, 0.95)])}
   ${shape('M1548 690C1520 730 1580 760 1520 800C1450 846 1296 868 1254 926C1244 940 1240 956 1240 1100H1424C1418 960 1430 944 1480 908C1560 854 1640 830 1624 780C1612 744 1586 726 1592 690Z', '#E5D8B8')}
   <path d="${tufts}" stroke="${GRASS.d}" stroke-width="4" stroke-linecap="round" opacity=".7"/>`
@@ -73,15 +75,15 @@ export const LAMP = [1560, 80]
 export const slope = () => {
   const r = rng(28)
   let blades = ''
-  for (let i = 0; i < 150; i++) { const x = r() * 2160, y = 948 + r() * 120; if (x < 1130 || x > 1510) blades += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 12)} -${f(14 + r() * 16)}` }
-  return `${shape('M-20 884C160 862 420 868 640 888C860 908 1000 936 1240 952C1500 968 1800 950 2180 920V1100H-20Z', GRASS.near, [lin(GRASS.nearD, 0, 1090, 0, 890, 0.95), rad(GRASS.a, 420, 890, 420, 40, 0.8)])}
-  ${shape('M1246 940C1236 1000 1196 1050 1176 1110H1476C1440 1060 1420 1000 1426 950Z', '#E5D8B8', [lin('#A8936A', 1200, 1110, 1330, 1000, 0.8)])}
+  for (let i = 0; i < 150; i++) { const x = r() * 2160, y = 948 + r() * 120; if (x < 1130 || x > 1500) blades += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 12)} -${f(14 + r() * 16)}` }
+  return `<path d="M1257 921C1236 950 1190 1010 1150 1110H1500C1470 1050 1430 990 1458 925Z" fill="#E5D8B8"/>${lin('#A8936A', 1200, 1110, 1330, 980, 0.8, [1100, 900, 460, 200])}
+  ${shape('M-20 884C160 862 420 868 640 888C820 904 960 920 1080 936C1190 950 1246 974 1236 1024C1230 1056 1200 1080 1180 1110H-20Z', GRASS.near, [lin(GRASS.nearD, 0, 1090, 0, 890, 0.95), rad(GRASS.a, 420, 890, 420, 40, 0.8)])}${shape('M1470 1110C1440 1070 1424 1040 1436 1006C1452 968 1520 960 1620 956C1820 950 2000 938 2180 920V1110Z', GRASS.near, [lin(GRASS.nearD, 0, 1100, 0, 930, 0.95)])}
   <path d="${blades}" stroke="${GRASS.a}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`
 }
 
 /** Who is sitting on it. */
 export const people = () => {
-  const r = rng(52)
+  const r = rng(7)
   // Each lit from the side the sun is on
   const at = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${x > SUN + 60 ? -k : k} ${k})">${person(r)}</g>`
   const back = [[226, 0.5], [364, 0.52], [566, 0.5], [700, 0.53], [842, 0.5]].map(([x, k], i) => at(x, 960 + (i % 2) * 6, k)).join('')

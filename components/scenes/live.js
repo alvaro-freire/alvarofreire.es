@@ -79,13 +79,13 @@ export const ares = (
   </>
 )
 
-// From three of the people on the grass, up the hill as one line
+// From the people beside the path, and from you, up the hill as one line
 const door = 'C1470 850 1590 800 1586 750C1584 722 1560 716 1562 684'
 export const coast = (
   <>
-    <path d={`M1226 1036C1240 980 1280 926 1340 890${door}`} className="live-track" pathLength="100" />
-    <path d={`M1520 1036C1470 1000 1330 960 1340 890${door}`} className="live-track" pathLength="100" />
-    <path d={`M1790 1030C1720 950 1440 960 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1229 1040C1240 980 1280 926 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1360 1100C1366 1030 1330 960 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1517 1040C1490 980 1370 960 1340 890${door}`} className="live-track" pathLength="100" />
     <Fix x={1562} y={672} i={5} now />
   </>
 )
@@ -102,7 +102,7 @@ export const three = (
 // The same line on a phone, where the three plates are stacked
 export const threeTall = (
   <>
-    <path d="M-80 604C260 640 700 660 744 557C800 680 1010 760 744 940C520 1080 540 1220 744 1367C1010 1470 960 1610 744 1750C520 1890 540 2030 744 2177C770 2250 700 2362 860 2374C960 2380 1040 2372 1100 2372" className="live-track thin" pathLength="100" />
-    {tall.map((cy, i) => <Fix key={cy} x={744} y={cy} k={0.9} i={i * 2} />)}
+    <path d="M-80 604C260 640 700 660 744 557C800 680 1010 760 744 940C520 1080 540 1220 744 1367C1010 1470 960 1610 744 1750C520 1890 540 2030 744 2177C770 2250 700 2362 860 2374C960 2380 1040 2372 1100 2372" className="live-track" pathLength="100" />
+    {tall.map((cy, i) => <Fix key={cy} x={744} y={cy} k={1.3} i={i * 2} />)}
   </>
 )

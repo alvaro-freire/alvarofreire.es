@@ -33,7 +33,7 @@ export const plates = {
   'herd-stand': herd('stand', 0), 'herd-graze': herd('graze', 1), 'herd-lie': herd('lie', 2),
   'pa-sky': pasture(pa.sky, '#F1ECDD'),
   'pa-sun': () => ({ w: 420, h: 420, scale: 1, svg: svg(420, 420, pa.sun(), G8) }),
-  'pa-far': pasture(pa.far), 'pa-ridge': pasture(() => pa.ridgePlate()), 'pa-clear': pasture(() => pa.ridgePlate(pa.CLEAR)), 'pa-rotors': pasture(pa.rotorPlate), 'pa-mid': pasture(pa.midPlate),
+  'pa-far': pasture(pa.far), 'pa-ridge': pasture(() => pa.ridgePlate()), 'pa-clear': pasture(() => pa.ridgePlate(pa.CLEAR)), 'pa-rotors': pasture(pa.rotorPlate), 'pa-mid': pasture(() => pa.midPlate()), 'pa-back': pasture(() => pa.midPlate({ granary: false })),
   'pa-near': pasture(pa.nearPlate), 'pa-ground': pasture(pa.groundPlate), 'pa-turf': pasture(pa.turf), 'pa-lens': pasture(pa.lensGrass),
   'pa-fog': pasture(() => pa.fog(0.95)),
 
@@ -53,7 +53,7 @@ export const plates = {
 
   // Backgrounds of the three match cuts, flattened from the plates above.
   // The fix sits at (1240, 560) in every one of them.
-  'sh-farmer': { w: 1920, h: 1240, layers: ['pa-sky', 'pa-far', 'pa-ridge', 'pa-rotors', 'pa-fog', 'pa-mid', 'pa-near', 'pa-ground'].map((n) => [n, -1750, -496, 1.745 * 2800]) },
+  'sh-farmer': { w: 1920, h: 1240, layers: ['pa-sky', 'pa-far', 'pa-ridge', 'pa-rotors', 'pa-fog', 'pa-back', 'pa-near', 'pa-ground'].map((n) => [n, -1750, -496, 1.745 * 2800]) },
   'sh-cook': { w: 1920, h: 1240, layers: [['ki-noon', 70, 120, 560], ...['ki-wall', 'ki-shaft', 'ki-back', 'ki-counter'].map((n) => [n, -240, 0, 2400])] },
   'sh-receptionist': { w: 1920, h: 1240, layers: ['cd-outside', 'cd-wall', 'cd-desk'].map((n) => [n, -240, 0, 2400]) },
 }

@@ -150,7 +150,7 @@ const PERSON_BOX = [520, 0, 900, 1080]
 const figure = (make) => g(0, 0, 1, make())
 const farmer = (hour) => sheet({
   box: PERSON_BOX,
-  body: (hour === 'night' ? nightSky(...PERSON_BOX, 21, 70) : '') + at(hour, `<g transform="translate(-1750 -576) scale(1.745)">${hour === 'night' ? '' : pa.sky()}${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(0.8)}${pa.midPlate()}${pa.nearPlate({ bare: true })}</g>`, LAND)
+  body: (hour === 'night' ? nightSky(...PERSON_BOX, 21, 70) : '') + at(hour, `<g transform="translate(-1750 -576) scale(1.745)">${hour === 'night' ? '' : pa.sky()}${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(0.8)}${pa.midPlate({ granary: false })}${pa.nearPlate({ bare: true })}</g>`, LAND)
     + at(hour, `<g transform="translate(1759 347) scale(-1.12 1.12)">${sideCow('stand')}</g>` + figure(pe.farmer), COAT),
 })
 // What the scan wrote on the ticket, as in the film
@@ -176,9 +176,9 @@ const service = (hour) => sheet({
 })
 // The morning after 23:47: she confirms what the agent left ready
 const MORNING = { tint: [128, 146, 184], hue: 0.72, level: 0.74, gamma: 1.55, keep: ['#F3C878'] }
-const AGENDA = [1690, 262, 0.72]
+const AGENDA = [1690, 412, 0.72] // standing on the counter
 const receptionBack = (hour) => sheet({ box: CLINIC_BOX, body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING)), { ...MORNING, level: 0.5, hue: 0.6 }) })
-const receptionFront = (hour) => sheet({ box: CLINIC_BOX, body: at(hour, inFrame(240, 80, cl.desk(cl.MORNING)) + g(...AGENDA, cl.agenda()) + g(560, -20, 1, pe.receptionist()), MORNING) })
+const receptionFront = (hour) => sheet({ box: CLINIC_BOX, body: at(hour, inFrame(240, 80, cl.desk(cl.MORNING, -420)) + g(...AGENDA, cl.agenda()) + g(560, -20, 1, pe.receptionist()), MORNING) })
 
 /** What each of them has been left ready: the lot on the ticket, the slot in the diary. */
 export const READY = [[RAIL, 70, 569], [AGENDA, 8, 212]].map(([[x, y, k], u, v]) => [Math.round(x + u * k), Math.round(y + v * k)])

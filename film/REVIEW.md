@@ -45,6 +45,20 @@ Someone who had not seen it before, asked only for what is wrong.
 - Phones: her ear tag slid out of frame, the grass ended in a flat green slab
   behind the captions, and the lamp at Ares had no post.
 
+## 4. A second critic, who had seen none of it
+- **The people from behind read as fronts without a face.** Heads were ovals of
+  hair on a neck. They are drawn from the skin out now: nape, a ragged hairline
+  above it, and hair that grows from a crown or a parting, in eleven cuts
+  (`art/heads.mjs`), shared by the film and the site.
+- **Day to night was a tint over the whole frame and then a dissolve**, with a
+  cow and a crane on top of each other. The last sun now crosses the tiles in
+  the shape of the window, it gets dark outside before it does inside, and the
+  cut goes from one window to the other without a dissolve.
+- **"On a Tuesday, without thinking about it" had no verb.** "They use it on a
+  Tuesday, without thinking about it."
+- A granary on the hill stuck out of the farmer's cow. Gone from that plate.
+- Chapters started in the middle of a sentence. They start on a breath.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

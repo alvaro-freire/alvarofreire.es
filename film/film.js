@@ -108,6 +108,8 @@
   const valleyCam = flight([[0, 3.25, 736, 640], [1.7, 3.4, 742, 642, linear], [2.6, 3.5, 756, 690, soft], [5.05, 1, 960, 540, move], [7.1, 1.025, 966, 540, linear], [8.3, 1.03, 966, 512, soft], [10.2, 1.05, 990, 508, linear], [30, 1.05, 990, 508]].map(([t, w, x, y, e]) => (TALL ? [t, w * (t < 3 ? 0.8 : 1), t < 3 ? 806 : 960, t < 3 ? y - 12 : 604, e] : [t, w, x, y, e])))
 
   // ══ World 2 · the kitchen ══════════════════════════════════════════════
+  // Evening and night fall on the valley first, then on the room
+  const skies = ['linear-gradient(#8E8FB4,#F2B27C 34%,#D98E62 52%,#7E6A5C)', 'linear-gradient(#33477C,#4F6BA8 40%,#33466F 58%,#1C2747)'].map((c) => { const n = el('div', '', stage); n.style.cssText = `left:-500px;top:-200px;width:3000px;height:1500px;mix-blend-mode:multiply;background:${c}`; return n })
   const kitchen = group(stage, 'kitchen')
   const K = (n, D) => ({ n: img(n, 2400, kitchen), D, x: -240, y: -80 })
   const kWall = K('ki-wall', 1), kShaft = K('ki-shaft', 1), kBack = K('ki-back', 0.97)
@@ -126,9 +128,13 @@
 
   const PANE = [490, 140], WP = 7.8
   const kitchenCam = flight(pick(
-    [[9.9, WP, ...PANE], [11.15, 1, 1010, 540, pull], [13.2, 1.38, 1412, 604, soft], [13.56, 1.4, 1412, 604, linear], [14.2, 1.84, 1062, 556, move], [15.3, 1.88, 1058, 556, linear], [16.02, WP, ...PANE, dive]],
-    [[9.9, WP, ...PANE], [11.15, 1, 980, 540, pull], [13.2, 1.2, 1580, 600, soft], [13.56, 1.21, 1580, 600, linear], [14.2, 1.72, 1010, 590, move], [15.3, 1.76, 1008, 590, linear], [16.02, WP, ...PANE, dive]]))
-  const shade = el('div', '', stage); shade.style.cssText = 'left:-500px;top:-200px;width:3000px;height:1500px;mix-blend-mode:multiply'
+    [[9.9, WP, ...PANE], [11.15, 1, 1010, 540, pull], [13.2, 1.38, 1412, 604, soft], [13.56, 1.4, 1412, 604, linear], [14.2, 1.84, 1062, 556, move], [15.3, 1.88, 1058, 556, linear], [15.97, WP, ...PANE, dive]],
+    [[9.9, WP, ...PANE], [11.15, 1, 980, 540, pull], [13.2, 1.2, 1580, 600, soft], [13.56, 1.21, 1580, 600, linear], [14.2, 1.72, 1010, 590, move], [15.3, 1.76, 1008, 590, linear], [15.97, WP, ...PANE, dive]]))
+  // The room's own dark, with the four panes left out of it, and the last sun: the window's shape crossing the wall
+  const shade = { n: el('div', '', kitchen), D: 1, x: -240, y: -80 }
+  shade.n.style.cssText = 'width:2400px;height:1240px;mix-blend-mode:multiply;clip-path:path(evenodd,"M0 0H2400V1240H0ZM310 120H583V313H310ZM597 120H870V313H597ZM310 327H583V520H310ZM597 327H870V520H597Z")'
+  const lastSun = { n: svgEl(kitchen, 620, 460, '<path d="M0 60L262 34V214L0 240ZM280 32L560 4V186L280 212ZM0 258L262 232V412L0 438ZM280 230L560 204V386L280 410Z" fill="#6B2C0A"/>'), D: 0.97, x: 0, y: 0 }
+  lastSun.n.style.mixBlendMode = 'color-dodge'; lastSun.n.style.filter = 'blur(3px)'
 
   // ══ World 3 · the clinic ═══════════════════════════════════════════════
   const clinic = group(stage, 'clinic')
@@ -153,7 +159,7 @@
   const glow = { n: el('div', '', clinic), D: 0.92, x: pick(638, 400), y: -30 }
   glow.n.style.cssText = 'width:1200px;height:1200px;background:radial-gradient(closest-side,rgba(170,195,245,.42),rgba(140,170,230,.13) 45%,rgba(140,170,230,0));mix-blend-mode:screen'
   const chairs = L('cl-chairs', 0.8)
-  const clinicCam = flight([[15.94, 5.4, 640, 360], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.08, 1.02), pick(1236, 1312), pick(500, 540), soft]])
+  const clinicCam = flight([[15.97, 5.4, 640, 330], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.08, 1.02), pick(1236, 1312), pick(500, 540), soft]])
 
   // ══ The three · match cuts, then a wall ════════════════════════════════
   const wall = group(stage, 'wall'), paper = el('div', '', wall); paper.id = 'paper'
@@ -222,7 +228,7 @@
   const ROWS = [13.72, 13.98, 14.24, 14.5]
 
   function drawValley(t) {
-    const on = t < 16.06; show(valley, on); if (!on) return
+    const on = t < 16; show(valley, on); if (!on) return
     const cam = valleyCam(t), kc = kitchenCam(t)
     // Through the kitchen window: the same valley, seen from further and further in
     if (t < 9.9) valley.style.transform = ''
@@ -266,9 +272,10 @@
   }
 
   function drawKitchen(t) {
-    const on = between(t, 9.9, 16.06); show(kitchen, on); show(shade, on && t > 15.15); if (!on) return
+    const on = between(t, 9.9, 16), eve = seg(t, 14.8, 0.6, soft), nox = seg(t, 15.3, 0.5, soft); show(kitchen, on)
+    skies.forEach((n, i) => { const k = [eve * (1 - nox), nox][i]; show(n, on && k > 0); op(n, k) }); if (!on) return
     const cam = kitchenCam(t)
-    put(cam, kWall); put(cam, kShaft); op(kShaft.n, 1 - seg(t, 15.2, 0.45, soft)); put(cam, kBack); put(cam, ticket); put(cam, kCounter); put(cam, tin)
+    put(cam, kWall); put(cam, kShaft); op(kShaft.n, 1 - eve); put(cam, kBack); put(cam, ticket); put(cam, kCounter); put(cam, tin)
     const arrive = seg(t, 11.15, 1.15, out), go = seg(t, 13.6, 0.58, leave), hold = Math.sin(t * 2.3) * 3, press = clamp(Math.min((t - 13.3) / 0.1, (13.62 - t) / 0.16))
     put(cam, phone, (1 - arrive) * 330 + go * 380 + hold, (1 - arrive) * 900 + go * 900 + Math.cos(t * 1.7) * 3 + press * 5, 1, (1 - arrive) * 9 + go * 10); if (go >= 1 || arrive <= 0) show(phone.n, false)
     // The viewfinder searches, then settles on the label
@@ -278,14 +285,14 @@
     br.innerHTML = t > 11.7 && t < 13.75 ? `<path class="br" style="opacity:${lerp(0.55, 1, lock)}" d="M${m} ${top + a}V${top}H${m + a}M${408 - m - a} ${top}H${408 - m}V${top + a}M${408 - m} ${640 - top - a}V${640 - top}H${408 - m - a}M${m + a} ${640 - top}H${m}V${640 - top - a}"/>` : ''
     op(flash, t < 13.44 ? 0 : (1 - seg(t, 13.44, 0.34, soft)) * 0.96); show(flash, t >= 13.42 && t < 13.8)
     VALUES.forEach((n, i) => { const k = clamp(Math.ceil(((t - ROWS[i]) / 0.24) * n.len) / n.len); show(n, k > 0); n.style.clipPath = `inset(-6px ${((1 - k) * 100).toFixed(2)}% -6px -6px)` })
-    // The day runs out
-    const d1 = seg(t, 15.2, 0.42, soft), d2 = seg(t, 15.48, 0.46, soft), mix = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)))
-    shade.style.background = `rgb(${mix(mix([255, 255, 255], [240, 176, 122], d1), [56, 70, 126], d2)})`
+    // The day runs out: low sun slides along the tiles and is gone
+    const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], k)))})`, room = (day, dusk, dark) => mix(day.map((v, i) => lerp(v, dusk[i], eve)), dark, nox), W = [255, 255, 255]
+    show(shade.n, eve > 0); put(cam, shade); shade.n.style.background = `linear-gradient(97deg,${room(W, [236, 206, 186], [84, 98, 150])} 14%,${room(W, [206, 186, 186], [48, 58, 104])} 52%,${room(W, [176, 162, 176], [28, 36, 72])})`
+    const sun = seg(t, 14.88, 0.88, linear); show(lastSun.n, sun > 0 && sun < 1); put(cam, lastSun, lerp(pick(560, 520), pick(1240, 1140), sun), lerp(470, 330, sun)); op(lastSun.n, Math.min(1, sun * 4, (1 - sun) * 2.6))
   }
 
   function drawClinic(t) {
-    const on = between(t, 15.9, 21.25); show(clinic, on); if (!on) return
-    op(clinic, seg(t, 15.9, 0.16, linear))
+    const on = between(t, 16, 21.25); show(clinic, on); if (!on) return
     const cam = clinicCam(t); put(cam, cOut); put(cam, cWall); put(cam, clock); put(cam, cDesk)
     const buzz = between(t, 16.5, 16.76) || between(t, 16.86, 17.12) ? Math.sin(t * 190) * 2.6 : 0; put(cam, cPhone, buzz)
     const wake = seg(t, 16.52, 0.3, soft), on2 = wake * (1 + 0.16 * (between(t, 17.6, 18.1) ? 1 - seg(t, 17.65, 0.4) : 0)); op(lit, wake); show(lit, wake > 0)

@@ -10,7 +10,7 @@
     { "id": "farmer",  "at": 21.36, "speed": 0.98, "text": "A farmer.", "say": "ɐ fˈɑɹməɹ." },
     { "id": "cook",    "at": 22.3,  "speed": 0.98, "text": "A cook.", "say": "ɐ kˈʊk." },
     { "id": "recep",   "at": 23.2,  "speed": 1.0,  "text": "A receptionist.", "say": "ɐ ɹəsˈɛpʃənɪst." },
-    { "id": "tuesday", "at": 24.42, "speed": 1.0,  "text": "On a Tuesday, without thinking about it.", "say": "ˌɔn ɐ tˈuzdˌA, wɪðˌWt θˈɪŋkɪŋ əbˈWt ɪt." },
-    { "id": "test",    "at": 26.95, "speed": 0.95, "text": "That’s the test.", "say": "ðˈæts ðə tˈɛst." }
+    { "id": "tuesday", "at": 24.4,  "speed": 1.06, "text": "They use it on a Tuesday, without thinking about it.", "say": "ðA jˈuz ɪt ˌɔn ɐ tˈuzdˌA, wɪðˌWt θˈɪŋkɪŋ əbˈWt ɪt." },
+    { "id": "test",    "at": 27.05, "speed": 0.95, "text": "That’s the test.", "say": "ðˈæts ðə tˈɛst." }
   ]
 }

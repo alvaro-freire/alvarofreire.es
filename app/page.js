@@ -31,7 +31,7 @@ const production = [
   {
     art: 'mugs',
     label: 'Team tooling',
-    body: 'Shared Claude Code setup: context files, skills, hooks, subagents.',
+    body: 'The Claude Code setup we share at Innogando: context files, skills, hooks, subagents.',
     result: '9',
     count: 9,
     detail: 'engineers using it daily',
@@ -48,14 +48,14 @@ const production = [
   {
     art: 'clock',
     label: 'Slack agent',
-    body: 'Plain-language questions over internal databases, answered in Slack.',
+    body: 'Innogando’s databases, asked in plain language from Slack.',
     result: 'minutes',
     detail: 'per answered question. It was hours',
   },
   {
     art: 'phone',
     label: 'WhatsApp agent',
-    body: 'Customer support after hours. Hands over to a person when it isn’t sure.',
+    body: 'Innogando’s customer support after hours. Hands over to a person when it isn’t sure.',
     result: 'live',
     detail: 'with real customers',
   },
@@ -131,6 +131,7 @@ export default function Home() {
               <g className="hero-lids">
                 <path d="M428 270C450 244 504 246 524 278C530 312 498 336 468 334C440 330 424 304 428 270Z" />
                 <path d="M772 270C750 244 696 246 676 278C670 312 702 336 732 334C760 330 776 304 772 270Z" />
+                <path d="M430 306C450 332 496 334 522 304M770 306C750 332 704 334 678 304" className="hero-lash" />
               </g>
               <g className="hero-fix">
                 <circle cx="600" cy="884" r="62" className="live-halo" />
@@ -171,13 +172,14 @@ export default function Home() {
         <div className="container-wide pt-12 pb-16 md:pt-16 md:pb-24 grid gap-x-8 gap-y-10 md:grid-cols-12">
           <div className="md:col-span-7">
             <p className="text-lead text-primary">
-              GPS collars for cattle, made by Innogando in Abadín, Lugo. Nine of us
-              build the software, and I run that team.
+              GPS collars for cattle, used by thousands of farmers and made by
+              Innogando in Abadín, Lugo. Nine of us build the software, and I run
+              that team.
             </p>
             <p className="text-body mt-6 max-w-[58ch]">
-              On my own time: Trazea, food traceability for kitchens, not yet making
-              money, and Aurasia, an AI WhatsApp receptionist I’m testing with dental
-              clinics.
+              When I joined we deployed once a week. Now it’s several times a day, and
+              the database has been replaced twice without stopping the service.{' '}
+              <Link href="/work#rumi" className="link-primary">How we got there</Link>
             </p>
           </div>
           <div className="md:col-span-5 lg:col-span-4 lg:col-start-9 flex gap-5 items-start">
@@ -189,7 +191,8 @@ export default function Home() {
                 <a href={profile.company.url} target="_blank" rel="noopener noreferrer" className="link-primary">
                   {profile.company.name}
                 </a>
-                . I live in {profile.location.town}, on the Galician coast.{' '}
+                . On my own time, Trazea and Aurasia. I live in {profile.location.town},
+                on the Galician coast.{' '}
                 <Link href="/about" className="link-primary">More about me</Link>
               </p>
             </div>
@@ -271,15 +274,15 @@ export default function Home() {
         </Stage>
         <div className="container-wide pt-10 md:pt-16 grid gap-x-8 gap-y-6 md:grid-cols-12">
           <p className="text-lead text-primary md:col-span-6">
-            An association in A Coruña that wants the city to be the reference for
-            technology on the Atlantic. I’m one of its founding members.
+            An association in A Coruña that connects talent, companies and research.
+            I’m one of its founding members.
           </p>
           <div className="md:col-span-5 md:col-start-8">
             <p className="text-body">
-              We put people who build, companies and researchers in the same room and
-              give them something to make together. The team has been building
-              communities and running events for more than 20 years. My part of that is
-              three editions of HackUDC.
+              What we do is organize events: we put those people in the same room and
+              give them something to make together. The team has more than 20 years of
+              communities and events behind it. What I bring is three editions of
+              HackUDC, the student hackathon I’ve organized with GPUL.
             </p>
             <p className="mt-6"><Out href={community.url}>atlantic.community</Out></p>
           </div>
@@ -289,8 +292,9 @@ export default function Home() {
           <div className="md:col-span-6">
             <h3 className="heading-display">{community.event.name}</h3>
             <p className="text-lead text-primary mt-4 md:mt-6">
-              A weekend to build a product with AI. You can come if you write code, and
-              also if you design, sell or run a business.
+              A weekend to build a product with AI. We organized it in November 2026,
+              for people who write code and also for people who design, sell or run a
+              business.
             </p>
           </div>
           <div className="md:col-span-5 md:col-start-8 md:pt-4">
@@ -317,7 +321,7 @@ export default function Home() {
       </section>
 
       {/* 23:47, a clinic: night in both themes */}
-      <section id="aurasia" className="after-dark bg-background scroll-mt-16">
+      <section id="aurasia" className="after-dark bg-background scroll-mt-16 max-md:pt-16">
         <Stage place="clinic" box={boxes.clinic} hour="night" live={live.clinic}>
           <h2>{aurasia.name}</h2>
         </Stage>
@@ -328,9 +332,8 @@ export default function Home() {
               or on a Saturday.
             </p>
             <p className="text-body mt-6">
-              It offers real slots and prepares the appointment, and the staff
-              confirm it in the morning. It says it’s an AI. I’m building it now,
-              and it’s {aurasia.status}.
+              It offers the slots that are really free and leaves the appointment
+              ready. I’m building it now, and it’s {aurasia.status}.
             </p>
             <div className="mt-8">
               <Facts items={['Only for clinics in A Coruña and Ferrol', 'Public comparison against 7 competitors', 'EU-only data, messages deleted after 30 days']} />

@@ -43,6 +43,7 @@ export default function Film({ children }) {
   const range = useRef(null)
   const time = useRef(null)
   const key = useRef(null)
+  const sleep = useRef(null)
   const [state, setState] = useState('idle') // idle · loading · playing · paused
   const [muted, setMuted] = useState(false)
   const [captions, setCaptions] = useState(true)
@@ -116,6 +117,14 @@ export default function Film({ children }) {
     else video.current.webkitEnterFullscreen?.()
   }
 
+  // In full screen the controls leave when the pointer rests, the captions stay
+  const wake = () => {
+    if (!document.fullscreenElement) return
+    root.current.dataset.awake = ''
+    clearTimeout(sleep.current)
+    sleep.current = setTimeout(() => delete root.current?.dataset.awake, 2200)
+  }
+
   const onStill = (e) => {
     if (!e.target.closest('[data-film-play]')) return
     e.preventDefault()
@@ -135,7 +144,11 @@ export default function Film({ children }) {
       className="film"
       data-state={state}
       aria-label={`Film: ${film.title}`}
-      onKeyDown={(e) => open && e.key === 'Escape' && !document.fullscreenElement && close()}
+      onPointerMove={wake}
+      onKeyDown={(e) => {
+        wake()
+        if (open && e.key === 'Escape' && !document.fullscreenElement) close()
+      }}
     >
       <div className="film-frame">
         <div className="film-still" inert={open} onClick={onStill}>{children}</div>

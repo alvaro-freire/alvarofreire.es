@@ -60,7 +60,7 @@ app/
                        the three users, [Writing]
   not-found.js         404: the same cow, collar off
   about/page.js        /about: bio, experience, how I work, community, education
-  work/page.js         /work: CoWtrol, agents and automation, infrastructure, Trazea, Aurasia, side projects
+  work/page.js         /work: RUMI (the team, the platform), CoWtrol, agents and automation, Trazea, Aurasia, side projects
   blog/page.js         /blog: post listing (minimal placeholder while there are no posts)
   blog/[slug]/page.js  Blog post: generateStaticParams + MDXRemote + JSON-LD BlogPosting
   contact/page.js      /contact: channels from lib/profile.js (no form)
@@ -292,13 +292,15 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 - Thirty seconds, two cuts: `wide` (16:9) and `tall` (4:5, chosen under 768px). Source, how to change it and how to swap the voice: `film/README.md`.
 - `components/Film.js` renders no `<video>` source until play: nothing of the film is downloaded before the click. Without JS the play link opens the MP4.
 - On play the still closes to the picture's edges (`--cut-x`, `--cut-y`) and she walks to where the film's first frame has her (`CUTS` in `Film.js`: left, top and width of her drawing as fractions of the picture), so the video comes in over the same drawing. If the first frame of the film changes, measure those again: the box of `cow-body.png` after `renderAt(0)`, over the width of the composition.
-- The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still.
+- The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still. In full screen the picture fills the screen and the controls lie over its foot; they leave when the pointer rests (`data-awake`), the captions stay.
 - The transcript (`<details>`) and the VideoObject JSON-LD come from `lib/film.js`. Keep them in step with the narration (`film/audio/script.json`).
 - The page says the voice is synthetic. Keep saying it as long as it is.
 
 ### Scenes — the film's places on the page
 
 The film's drawings are the site's illustrations, so there is one source for both (`film/art/*.mjs`, functions that return SVG strings). Three files are the site's own: `office.mjs` (the shelf, the hackathon hall, the generator of people seen from behind), `coast.mjs` and `crowd.mjs`. Atmospheric planes, stipple, silhouettes, never faces.
+
+**People are always seen from behind, and it has to be obvious**: a head is skin first, then hair that ends in a ragged line above a visible nape and grows from a crown or a parting (`film/art/heads.mjs`: eleven cuts, skin and hair combinations that keep their contrast). An oval of hair on a neck reads as a face with nothing on it.
 
 | Place (`plates.mjs`) | Day (light theme) | Night (dark theme) | Data marks | Used on |
 |---|---|---|---|---|

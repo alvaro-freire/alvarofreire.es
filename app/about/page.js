@@ -16,7 +16,7 @@ const experience = [
     role: profile.role,
     org: profile.company.name,
     period: `${profile.roleSince} to present`,
-    body: 'Innogando makes RUMI, GPS collars used by thousands of farmers, from Abadín, Lugo. I run the software team: nine people across product, data and infrastructure. The agents, the evals and the shared Claude Code setup on the Work page come from this period.',
+    body: 'Innogando makes RUMI, GPS collars used by thousands of farmers, from Abadín, Lugo. I run the software team: nine people across product, data and infrastructure, all working from one shared Claude Code setup.',
   },
   {
     role: 'Engineer',
@@ -64,8 +64,8 @@ const community = [
     label: profile.community.name,
     body: (
       <>
-        {profile.community.role}. An association in A Coruña for people who build,
-        companies and researchers. In November 2026 we organized 1hack, a weekend of
+        {profile.community.role}. An association in A Coruña that connects
+        talent, companies and research. In November 2026 we organized 1hack, a weekend of
         building with AI. <Link href="/#community" className="link-primary">What we do</Link>
       </>
     ),
@@ -158,14 +158,20 @@ export default function About() {
         <Stage place="hall">
           <h2>HackUDC</h2>
         </Stage>
-        <div className="container-wide pt-10 pb-20 md:pt-16 md:pb-28 grid gap-x-8 gap-y-14 md:grid-cols-12">
-          <p className="text-lead text-primary md:col-span-5 max-w-[34ch]">
+        <div className="container-wide pt-10 pb-20 md:pt-16 md:pb-28">
+          <p className="text-lead text-primary max-w-[46ch]">
             The student hackathon in A Coruña. I’ve organized three editions with
             GPUL: sponsors, logistics and 200+ participants.
           </p>
-          <ul className="md:col-span-6 md:col-start-7 divide-y divide-border">
+        </div>
+      </section>
+
+      <section className="pb-20 md:pb-28">
+        <div className="container-wide">
+          <SectionAxis label="Community" />
+          <ul className="grid gap-x-8 gap-y-10 md:grid-cols-2">
             {community.map((c, i) => (
-              <li key={c.label} className="py-5 first:pt-0" data-reveal style={{ '--i': i }}>
+              <li key={c.label} data-reveal style={{ '--i': i % 2 }}>
                 <h3 className="heading-3">{c.label}</h3>
                 <p className="text-body mt-1 max-w-[56ch]">{c.body}</p>
               </li>

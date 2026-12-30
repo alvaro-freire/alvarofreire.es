@@ -30,7 +30,8 @@
 /* After dark — the last places of the day are seen at night in both themes,
    so the page around them goes dark too: same tokens, night values, scoped
    to the element. Clinic wall first, the ría's water at the end. */
-.after-dark {
+.after-dark,
+.film:fullscreen {
   color-scheme: dark;
   --color-background-rgb: 21 27 41;
   --color-primary-rgb: 237 238 232;
@@ -533,7 +534,7 @@
   .stage-clinic { --ratio: 2100 / 1010; --focus: 0.7; --name: 21.6; --name-y: 0%; }
   .stage-bench { --ratio: 2160 / 1070; --focus: 0.5; --name: 19; --name-y: 0%; }
   .stage-service { --ratio: 2160 / 1040; --focus: 0.72; --name: 23; --name-y: 0%; }
-  .stage-reception { --ratio: 2100 / 1010; --focus: 0.74; --name: 21.6; --name-y: 0%; }
+  .stage-reception { --ratio: 2100 / 1010; --focus: 0.768; --name: 21.6; --name-y: 0%; }
   .stage-ares { --ratio: 2160 / 1070; --focus: 0.328; --name: 12.4; --name-y: 72%; }
   .stage-hall { --ratio: 2160 / 1040; --focus: 0.5; --name: 16; --name-y: 57%; }
   .stage-coast { --ratio: 2160 / 1080; --focus: 0.565; --name: 10.4; --name-y: 45%; }
@@ -561,6 +562,15 @@
       .stage-name {
         z-index: -1;
       }
+    }
+
+    /* The board is empty where the name hangs on a wide screen */
+    .stage-bench {
+      --height: calc(72vw + var(--name) * 0.86vw);
+
+      .stage-art { top: calc(var(--name) * 0.86vw - 32vw); }
+      .stage-art > div:not(.stage-name) { @apply absolute inset-0; clip-path: inset(32vw 0 0); }
+      .stage-name { bottom: calc(100% - 32vw - var(--name) * 0.16vw); }
     }
   }
 
@@ -732,6 +742,7 @@
   .film-still,
   .film-video {
     --w: min(100cqw, 80cqh);
+    --cut-t: var(--cut-y);
     --cut-x: calc((100cqw - var(--w)) / 2);
     --cut-y: calc((100cqh - var(--w) * 1.25) / 2);
 
@@ -749,7 +760,8 @@
 
   .film-video {
     @apply absolute opacity-0 pointer-events-none;
-    inset: var(--cut-y) var(--cut-x);
+    top: var(--cut-t);
+    left: var(--cut-x);
     width: var(--w);
     height: calc(100cqh - 2 * var(--cut-y));
     transition: opacity 260ms ease-out;
@@ -762,7 +774,7 @@
      walks to where the film's first frame has her (--cow-*, from Film.js),
      so what comes in over it is the same drawing, now moving. */
   .film:not([data-state='idle']) {
-    .film-still { clip-path: inset(var(--cut-y) var(--cut-x)); }
+    .film-still { clip-path: inset(var(--cut-t) var(--cut-x) calc(2 * var(--cut-y) - var(--cut-t))); }
     .hero-words { @apply opacity-0; transition-delay: 0ms; }
     .hero-cow { transform: translate(calc(var(--cow-x) - 50%), var(--cow-y)) scale(var(--cow-s)); }
   }
@@ -841,6 +853,8 @@
     transform-box: fill-box;
     opacity: 0;
   }
+
+  .hero-lash { fill: none; stroke: light-dark(rgb(107 58 32), rgb(38 34 30)); stroke-width: 9; stroke-linecap: round; }
 
   .hero-play {
     @apply inline-flex items-center gap-3 md:gap-4 bg-primary text-background mt-5 md:mt-9 pl-4 pr-5 py-2.5 md:pl-5 md:pr-7 md:py-3.5 whitespace-nowrap hover:bg-accent;
@@ -930,11 +944,47 @@
     @apply flex shrink-0 -mr-2.5 ml-auto;
   }
 
-  .film:fullscreen {
-    @apply flex flex-col;
+  /* A phone on its side: the picture as tall as the screen, from the top */
+  @media (min-width: 768px) and (max-height: 32rem) {
+    :is(.film-still, .film-video) {
+      --w: calc((100svh - 4.5rem) * 16 / 9);
+      --cut-t: 0px;
+    }
+  }
 
-    .film-frame {
-      @apply flex-1 h-auto max-h-none min-h-0;
+  /* Full screen: the whole picture, with the controls over its foot */
+  .film:fullscreen {
+    @apply bg-code-bg;
+
+    .film-frame { @apply absolute inset-0 h-auto max-h-none min-h-0 bg-code-bg; }
+    .film-still, .film-video { --w: min(100cqw, 80cqh); --cut-t: var(--cut-y); }
+
+    .film-bar {
+      @apply absolute inset-x-0 bottom-0 max-w-none pt-16;
+      background: linear-gradient(transparent, --alpha(var(--color-code-bg) / 88%) 45%);
+    }
+
+    .film-line { @apply w-fit px-3 py-1 bg-code-bg/75 empty:hidden; }
+
+    .film-axis, .film-row > * { transition: opacity 260ms ease-out; }
+
+    &:not([data-awake], [data-state='paused']):not(:has(.film-bar :focus-visible)) {
+      cursor: none;
+
+      .film-bar { @apply bg-none; }
+      .film-axis, .film-row > :not(.film-line) { @apply opacity-0; }
+    }
+
+    @media (min-width: 768px) {
+      .film-still, .film-video { --w: min(100cqw, 100cqh * 16 / 9); }
+
+      /* At the right end: the film writes in its left corner */
+      .film-line {
+        @apply order-last flex-none ml-auto max-w-[42vw] text-left;
+        font-size: clamp(0.875rem, 1.25vw, 1.75rem);
+      }
+
+      .film-keys { @apply ml-0; }
     }
   }
 

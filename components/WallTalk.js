@@ -5,7 +5,7 @@
  * The agent's lines carry the signal bar; `gloss` says in English what a
  * Spanish exchange is about.
  */
-export default function WallTalk({ label, source, lines, gloss, footer, className = '' }) {
+export default function WallTalk({ label, source, lines, gloss, className = '' }) {
   return (
     <figure className={className} data-reveal>
       <figcaption>
@@ -22,7 +22,6 @@ export default function WallTalk({ label, source, lines, gloss, footer, classNam
           </li>
         ))}
       </ol>
-      <p className="mono-label mt-8">{footer}</p>
     </figure>
   )
 }

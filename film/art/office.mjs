@@ -4,6 +4,7 @@
  * a hackathon seen from the back row (about, HackUDC).
  */
 import { shape, lin, rad, f, rng } from './lib.mjs'
+import { CUTS, PEOPLE, hairFor, head } from './heads.mjs'
 
 const WOOD = { a: '#C79A66', d: '#7E5833', l: '#E6C595' }
 /** One stretch of shelf, 608 wide: four of them side by side are one board. */
@@ -85,34 +86,16 @@ export const hallBack = () => {
 }
 
 const HOODS = [['#4F6E86', '#2C4356', '#86A3B4'], ['#3F8C86', '#245A57', '#83BDB5'], ['#B9503C', '#7A2D20', '#DE8E77'], ['#2F5A43', '#1B3A2A', '#7BA187'], ['#E9E3D2', '#ABA48E', '#FFFFFF'], ['#39443E', '#1A211C', '#6B7A70'], ['#C99F69', '#8D683A', '#EBCFA0'], ['#7B6A8C', '#483A57', '#AC9CBB'], ['#8FA08F', '#5B6B5C', '#C2CEC0']]
-const HAIR = [['#2A211C', '#110C09', '#5B4A3E'], ['#6E3C22', '#3E1F10', '#A9683F'], ['#C79A5B', '#8A6330', '#E8C88F'], ['#1D1A1C', '#0B090A', '#4A4548'], ['#8A4A2A', '#552A14', '#BC7A50'], ['#4A3226', '#281911', '#7D5C49']]
-const SKIN = [['#D39A74', '#9C6243'], ['#B97E58', '#7C4A2E'], ['#E6B793', '#AE7A58'], ['#8A5A3E', '#553322']]
-
 // Someone from behind, seated: 300 wide, base at y = 0, head top about -395
 export const person = (r) => {
   const pick = (a) => a[Math.floor(r() * a.length)]
-  const [c, cd, cl] = pick(HOODS), [h, hd, hl] = pick(HAIR), [s, sd] = pick(SKIN), style = Math.floor(r() * 6)
-  const head = 'M-54 -286C-58 -352 -30 -384 0 -384C30 -384 58 -352 54 -286C54 -248 42 -222 26 -212Q0 -202 -26 -212C-42 -222 -54 -248 -54 -286Z'
-  const hair = [
-    shape(head, h, [lin(hd, -54, -230, 30, -330, 0.95), rad(hl, 30, -340, 26, 30, 0.9)]),
-    // Bun
-    shape(head, h, [lin(hd, -54, -230, 30, -330, 0.95)]) + shape('M-30 -376C-36 -424 36 -424 30 -376C16 -364 -16 -364 -30 -376Z', h, [lin(hd, -30, -370, 14, -400, 0.95), rad(hl, 14, -402, 14, 10, 0.9)]),
-    // Long
-    shape('M-58 -290C-64 -360 -32 -388 0 -388C32 -388 64 -360 58 -290C60 -230 66 -170 54 -130C20 -116 -20 -116 -54 -130C-66 -170 -60 -230 -58 -290Z', h, [lin(hd, -60, -150, 30, -300, 0.95), rad(hl, 30, -340, 24, 40, 0.9)]) + `<path d="M-26 -330C-34 -250 -30 -180 -26 -132M22 -330C30 -250 28 -180 26 -132" stroke="${hd}" stroke-width="4" fill="none" opacity="0.7"/>`,
-    // Curls
-    shape(`M-62 -300${[[-74, -338], [-52, -374], [-18, -398], [22, -398], [56, -372], [74, -336], [64, -298], [58, -262], [36, -232], [0, -222], [-36, -232], [-58, -262]].map(([x, y], i, a) => { const [px, py] = i ? a[i - 1] : [-62, -300]; return `Q${f((px + x) / 2 + (y - py) * 0.32)} ${f((py + y) / 2 - (x - px) * 0.32)} ${x} ${y}` }).join('')}Z`, h, [lin(hd, -60, -230, 30, -330, 0.95), rad(hl, 34, -350, 28, 26, 0.9)]),
-    // Cap, worn forwards
-    shape(head, h, [lin(hd, -54, -230, 30, -310, 0.95)]) + shape('M-58 -292C-62 -360 -30 -390 0 -390C30 -390 62 -360 58 -292C30 -280 -30 -280 -58 -292Z', cd, [rad(cl, 30, -350, 28, 24, 0.8)]) + `<path d="M-22 -290a22 16 0 0 1 44 0z" fill="${h}"/>`,
-    // Headphones
-    shape(head, h, [lin(hd, -54, -230, 30, -330, 0.95), rad(hl, 30, -340, 26, 30, 0.9)]) + `<path d="M-60 -296C-62 -404 62 -404 60 -296" stroke="#262B26" stroke-width="12" fill="none"/>` + shape('M-74 -312h22v52h-22a10 10 0 0 1 -8 -10v-32a10 10 0 0 1 8 -10ZM74 -312h-22v52h22a10 10 0 0 0 8 -10v-32a10 10 0 0 0 -8 -10Z', '#262B26', []),
-  ][style]
+  const [c, cd, cl] = pick(HOODS), { skin, hair } = pick(PEOPLE), cut = CUTS[Math.floor(r() * CUTS.length)]
+  const [under, over] = head(cut, skin, pick(hairFor(cut, hair)), pick(HOODS))
   const hood = r() > 0.45
-  const ears = `<path d="M-54 -302c-14 -4 -16 16 -8 28c6 8 12 6 14 0ZM54 -302c14 -4 16 16 8 28c-6 8 -12 6 -14 0Z" fill="${s}"/>`
-  const neck = shape('M-30 -236H30V-160H-30Z', s, [lin(sd, -30, -180, 20, -210, 0.9)])
   const body = shape('M-30 -194C-70 -178 -122 -168 -140 -120C-152 -84 -154 -30 -154 30H154C154 -30 152 -84 140 -120C122 -168 70 -178 30 -194C14 -182 -14 -182 -30 -194Z', c, [lin(cd, -154, 0, 60, -80, 0.95), rad(cl, 92, -136, 60, 34, 0.9)])
   const back = hood ? shape('M-58 -184C-44 -150 44 -150 58 -184C66 -140 34 -96 0 -96C-34 -96 -66 -140 -58 -184Z', c, [lin(cd, -50, -100, 40, -170, 0.95)]) : shape('M-34 -196C-20 -180 20 -180 34 -196L42 -178C20 -160 -20 -160 -42 -178Z', cd)
   const seams = `<path d="M-104 -110C-112 -60 -112 -10 -112 30M104 -110C112 -60 112 -10 112 30" stroke="${cd}" stroke-width="4" fill="none" opacity="0.7"/>`
-  return `${neck}${style === 2 ? '' : ears}${body}${back}${seams}${hair}`
+  return `${under}${body}${back}${seams}${over}`
 }
 // A laptop from behind its owner: the screen is what you see over a shoulder
 const laptop = (r) => {

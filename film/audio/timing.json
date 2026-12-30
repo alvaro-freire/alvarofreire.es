@@ -57,14 +57,14 @@
     },
     {
       "id": "tuesday",
-      "start": 24.42,
-      "end": 26.238,
-      "text": "On a Tuesday, without thinking about it."
+      "start": 24.4,
+      "end": 26.799,
+      "text": "They use it on a Tuesday, without thinking about it."
     },
     {
       "id": "test",
-      "start": 26.95,
-      "end": 27.928,
+      "start": 27.05,
+      "end": 28.028,
       "text": "That’s the test."
     }
   ]
