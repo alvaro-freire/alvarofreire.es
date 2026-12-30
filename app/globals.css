@@ -482,116 +482,54 @@
 /* Evidence figures, readouts and schematics                             */
 /* ------------------------------------------------------------------ */
 @layer components {
-  /* Readout — theme-invariant dark instrument panel (same voice as code blocks) */
-  .readout-panel {
-    @apply bg-code-bg text-code-text font-mono text-[0.8125rem] leading-relaxed p-5 border border-code-text/12;
+  /* Readout: one published record, key by key */
+  .readout-row {
+    @apply grid gap-x-6 items-baseline py-3 border-b border-border;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 
-  .readout-panel .reg-marks::before,
-  .readout-panel .reg-marks::after {
-    border-color: --alpha(var(--color-code-text) / 35%);
+  /* Schematic: labels are text, lines stretch between them */
+  .schematic {
+    @apply grid items-stretch text-[0.8125rem] leading-tight text-primary md:text-h3 md:font-display md:font-bold;
+    grid-template-columns: auto minmax(1rem, 1fr) auto minmax(1rem, 1fr) auto;
+    --row: 3rem;
   }
 
-  .readout-chat {
-    @apply flex flex-col gap-3.5;
+  @media (min-width: 768px) {
+    .schematic { --row: 4.25rem; }
   }
 
-  .readout-line {
-    @apply grid gap-x-4 gap-y-1;
-    grid-template-columns: 4.25rem 1fr;
+  .schematic-list > li {
+    @apply flex items-center px-2 md:px-4;
+    height: var(--row);
   }
 
-  .readout-meta {
-    @apply flex flex-col gap-0.5 pt-px;
+  .schematic-list:first-child > li {
+    @apply justify-end pl-0;
   }
 
-  .readout-time {
-    @apply text-code-text/55 tabular-nums;
+  .schematic-list:last-child > li {
+    @apply pr-0;
   }
 
-  .readout-who {
-    @apply text-annotation text-code-text/55;
-  }
-
-  .readout-agent .readout-who {
-    @apply text-signal;
-  }
-
-  .readout-text {
-    @apply font-mono text-[0.8125rem] leading-relaxed text-code-text m-0 max-w-[46ch];
-  }
-
-  .readout-agent .readout-text {
-    @apply border-l-2 border-signal pl-3;
-  }
-
-  .readout-system .readout-text {
-    @apply text-code-text/60 italic;
-  }
-
-  .readout-fields {
-    @apply grid gap-y-2.5;
-  }
-
-  .readout-field {
-    @apply grid gap-x-4 items-baseline;
-    grid-template-columns: 8.5rem 1fr;
-  }
-
-  .readout-key {
-    @apply text-annotation text-code-text/55;
-  }
-
-  .readout-value {
-    @apply text-code-text m-0;
-  }
-
-  .readout-ok .readout-value {
-    @apply relative pl-4;
-  }
-
-  .readout-ok .readout-value::before {
-    content: '';
-    @apply absolute left-0 top-[0.3em] block h-[0.55em] w-1.5 bg-signal;
-  }
-
-  .readout-note {
-    @apply block text-code-text/55 mt-0.5;
-  }
-
-  .readout-footer {
-    @apply font-mono text-annotation tracking-[0.08em] text-code-text/55 mt-5 pt-3 border-t border-code-text/15;
-  }
-
-  /* Schematic — integration diagram */
-  .schematic-box {
-    fill: var(--color-surface);
-    stroke: var(--color-border);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .schematic-box-hub {
-    stroke: var(--color-primary);
-  }
-
-  .schematic-label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    fill: var(--color-secondary);
-  }
-
-  .schematic-label-hub {
-    fill: var(--color-primary);
-    font-weight: 500;
+  /* No height of its own, or the drawing would stretch the labels' rows */
+  .schematic-lines {
+    @apply w-full h-0 min-h-full overflow-visible;
   }
 
   .schematic-line {
     fill: none;
     stroke: var(--color-signal);
-    stroke-width: 1.5;
-    stroke-linecap: round;
+    stroke-width: 2;
     vector-effect: non-scaling-stroke;
+  }
+
+  @media (min-width: 768px) {
+    .schematic-line { stroke-width: 3; }
+  }
+
+  .schematic-hub {
+    @apply self-center bg-primary text-background font-display font-bold text-[0.875rem] leading-none px-2.5 py-4 md:text-h2 md:px-9 md:py-9;
   }
 }
 
@@ -656,8 +594,8 @@
 
   .stage-pasture { --ratio: 2420 / 1100; --focus: 0.45; --name: 29; --name-y: 49%; }
   .stage-kitchen { --ratio: 2160 / 1040; --focus: 0.765; --name: 23; --name-y: 0%; }
-  .stage-clinic { --ratio: 2100 / 1010; --focus: 0.735; --name: 21.6; --name-y: 0%; }
-  .stage-bench { --ratio: 2160 / 1040; --focus: 0.5; --name: 19; --name-y: 0%; }
+  .stage-clinic { --ratio: 2100 / 1010; --focus: 0.7; --name: 21.6; --name-y: 0%; }
+  .stage-bench { --ratio: 2160 / 1070; --focus: 0.5; --name: 19; --name-y: 0%; }
   .stage-ares { --ratio: 2160 / 1070; --focus: 0.36; --name: 12.4; --name-y: 72%; }
 
   /* Phones: in the three rooms there is no wall left for the name beside
@@ -739,7 +677,11 @@
 
   /* The contact page already says it, larger */
   body:has(.contact) .footer-write {
-    @apply invisible;
+    @apply hidden;
+  }
+
+  body:has(.contact) .footer-where {
+    @apply md:col-span-12;
   }
 
   .footer-mail {
@@ -821,9 +763,9 @@
   .hero-cow {
     @apply absolute;
     aspect-ratio: 1200 / 1300;
-    height: 72%;
+    height: 67%;
     left: 50%;
-    top: 40%;
+    top: 44%;
     transform: translateX(-50%);
   }
 
@@ -847,7 +789,7 @@
   }
 
   .hero-play {
-    @apply inline-flex items-center gap-4 bg-primary text-background pl-5 pr-7 py-3.5 hover:bg-accent;
+    @apply inline-flex items-center gap-4 bg-primary text-background pl-4 pr-5 py-2.5 md:pl-5 md:pr-7 md:py-3.5 hover:bg-accent;
   }
 
   .film-bar {
@@ -945,10 +887,10 @@
   /* Paper ticket: a record as the kitchen would pin it up */
   .ticket {
     /* Paper is paper: at night it only gets less light */
-    --color-surface-rgb: 252 251 246;
     --color-primary-rgb: 23 27 24;
-    --color-secondary-rgb: 91 97 89;
-    @apply relative bg-surface text-primary px-7 pt-9 pb-10;
+    --color-secondary-rgb: 84 90 82;
+    @apply relative text-primary px-7 pt-9 pb-10;
+    background-color: light-dark(rgb(252 251 246), rgb(222 218 206));
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
   }
 
@@ -1011,35 +953,32 @@
     transition: none;
   }
 
-  /* Schematic lines draw from the source once revealed */
-  html.js .schematic[data-reveal] .schematic-line {
-    stroke-dasharray: 100;
-    transition: stroke-dashoffset 640ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(120ms + var(--i, 0) * 70ms);
+  /* Schematic: lines come in from the left, then go out to the right */
+  html.js [data-reveal] .schematic-lines {
+    transition: clip-path 640ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms;
   }
 
-  html.js .schematic[data-reveal]:not([data-revealed]) .schematic-line {
-    stroke-dashoffset: 100;
+  html.js [data-reveal] .schematic-hub ~ .schematic-lines {
+    transition-delay: 620ms;
   }
 
-  html.js .schematic[data-revealed='instant'] .schematic-line {
+  html.js [data-reveal]:not([data-revealed]) .schematic-lines {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  html.js [data-revealed='instant'] .schematic-lines {
     transition: none;
   }
 
   /* Readout lines settle one by one when their figure is revealed */
-  html.js [data-reveal] .readout-line,
-  html.js [data-reveal] .readout-field,
   html.js [data-reveal] .settle {
     transition: opacity 260ms ease-out calc(160ms + var(--i, 0) * 90ms);
   }
 
-  html.js [data-reveal]:not([data-revealed]) .readout-line,
-  html.js [data-reveal]:not([data-revealed]) .readout-field,
   html.js [data-reveal]:not([data-revealed]) .settle {
     opacity: 0;
   }
 
-  html.js [data-revealed='instant'] .readout-line,
-  html.js [data-revealed='instant'] .readout-field,
   html.js [data-revealed='instant'] .settle {
     transition: none;
   }

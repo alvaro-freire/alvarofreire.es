@@ -54,7 +54,7 @@ const toHex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).
  */
 export function night(svg, { tint, hue = 0.4, level = 0.5, gamma = 1.4, floor = [8, 13, 20], keep = [] }) {
   const kept = new Set(keep.map((k) => k.toLowerCase()))
-  return svg.replace(/#[0-9a-fA-F]{6}/g, (hex) => {
+  return svg.replace(/(?<=")#[0-9a-fA-F]{6}(?=")/g, (hex) => {
     if (kept.has(hex.toLowerCase())) return hex
     const c = parse(hex)
     const l = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255

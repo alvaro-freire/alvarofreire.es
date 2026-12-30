@@ -119,7 +119,7 @@ const glints = () => {
   for (let i = 0; i < 46; i++) d += `M${Math.round(60 + r() * 1350)} ${Math.round(672 + r() * 150)}h${Math.round(26 + r() * 66)}`
   return `<path d="${d}" stroke="#A8B4DC" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>`
 }
-const aresBack = () => sheet({ box: ARES_BOX, body: inFrame(240, 80, ar.sky()) })
+const aresBack = () => sheet({ box: ARES_BOX, body: inFrame(240, 80, ar.sky(1090, 400)) })
 const aresFront = () => sheet({
   box: ARES_BOX,
   body: inFrame(240, 80, ar.shore() + ar.water()) + glints() + inFrame(240, 80, ar.pier())
@@ -128,7 +128,7 @@ const aresFront = () => sheet({
 })
 
 // ── The bench in Abadín ───────────────────────────────────────────────
-const BENCH_BOX = [-100, 20, 2160, 1040]
+const BENCH_BOX = [-100, -40, 2160, 1070]
 const SHED = { tint: [104, 128, 160], hue: 0.42, level: 0.34, gamma: 1.6, floor: [10, 13, 18], keep: ['#FCE3AC', '#F3C878'] }
 export const COLLARS = wo.COLLARS.map(([x, y, k]) => [x, y - 42 * k, k])
 const benchLight = '<radialGradient id="bl"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".62"/><stop offset=".45" stop-color="#F9DFA6" stop-opacity=".22"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></radialGradient><ellipse cx="1640" cy="640" rx="760" ry="470" fill="url(#bl)"/>'

@@ -18,12 +18,10 @@ export default async function Image() {
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: ink.background, color: ink.primary }}>
-        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- satori */}
-        <img src={uri(plates.valley.day())} width="1200" height="675" style={{ position: 'absolute', left: 0, top: -45 }} />
-        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- satori */}
-        <img src={uri(plates.cow.day())} width="640" height="693" style={{ position: 'absolute', left: 628, top: 26 }} />
-        <div style={{ position: 'absolute', left: 926, top: 475, width: 44, height: 44, borderRadius: 22, background: 'rgba(232, 185, 49, 0.35)' }} />
-        <div style={{ position: 'absolute', left: 938, top: 487, width: 20, height: 20, borderRadius: 10, background: ink.signal }} />
+        <img alt="" src={uri(plates.valley.day())} width={1312} height={738} style={{ position: 'absolute', left: -56, top: -54 }} />
+        <img alt="" src={uri(plates.cow.day())} width={640} height={693} style={{ position: 'absolute', left: 650, top: 26 }} />
+        <div style={{ position: 'absolute', left: 948, top: 475, width: 44, height: 44, borderRadius: 22, background: 'rgba(232, 185, 49, 0.35)' }} />
+        <div style={{ position: 'absolute', left: 960, top: 487, width: 20, height: 20, borderRadius: 10, background: ink.signal }} />
         <div style={{ display: 'flex', flexDirection: 'column', padding: '68px 0 0 64px', fontFamily: 'Archivo' }}>
           <div style={{ display: 'flex', flexDirection: 'column', fontSize: 63, lineHeight: 1.03, letterSpacing: -1 }}>
             {profile.headlineLines.map((line) => (

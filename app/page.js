@@ -124,10 +124,10 @@ export default function Home() {
             ))}
           </h1>
           <a href="/film/wide.mp4" data-film-play className="hero-play mt-6 md:mt-9">
-            <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
             <span className="leading-tight">
-              <span className="font-display font-bold text-h3 block">Play the film</span>
-              <span className="font-mono text-annotation">30 seconds, with sound</span>
+              <span className="font-display font-bold text-h3 md:block">Play the film</span>
+              <span className="font-mono text-annotation max-md:ml-3">30 s<span className="max-md:hidden">econds</span>, with sound</span>
             </span>
           </a>
         </div>
@@ -283,8 +283,9 @@ export default function Home() {
       {/* A Tuesday */}
       <section id="tuesday" className="pt-20 md:pt-32 pb-20 md:pb-32 scroll-mt-16">
         <div className="container-wide">
-          <h2 className="heading-1 max-w-[23ch]">
-            {profile.why[0]} <span className="block">{profile.why[1]}</span>
+          <h2 className="heading-1 max-w-[23ch] max-sm:text-[2.125rem]!">
+            <span className="block text-pretty">{profile.why[0]}</span>{' '}
+            <span className="block">{profile.why[1]}</span>
           </h2>
           <div className="three mt-12 md:mt-20 -mx-4 md:mx-0" data-reveal>
             {users.map((u) => (

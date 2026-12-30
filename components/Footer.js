@@ -22,7 +22,7 @@ export default function Footer({ links }) {
             <p className="text-body">Write to me. Email is the reliable channel.</p>
             <a href={email.href} className="footer-mail">{email.value}</a>
           </div>
-          <p className="mono-label md:col-span-4 md:text-right">
+          <p className="footer-where mono-label md:col-span-4 md:text-right">
             {profile.location.coords}
             <br />
             {profile.location.town}, {profile.location.region}

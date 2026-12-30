@@ -7,12 +7,12 @@ export const W = 2400, H = 1240, OX = 240, OY = 80
 const at = (s) => `<g transform="translate(${OX} ${OY})">${s}</g>`
 const L = -240, T = -80, R = 2160, B = 1160
 
-export const sky = () => at(`
+export const sky = (mx = 1650, my = 196) => at(`
   <linearGradient id="as" x1="0" y1="${T}" x2="0" y2="640" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0E1730"/><stop offset="0.5" stop-color="#1F2F55"/><stop offset="0.85" stop-color="#4A5480"/><stop offset="1" stop-color="#8A7390"/></linearGradient>
   <rect x="${L}" y="${T}" width="2400" height="1240" fill="url(#as)"/>
   ${lin('#C98F86', 0, 640, 0, 500, 0.55)}${lin('#0A1024', 0, -80, 0, 260, 0.6)}
   ${(() => { const r = rng(19); let s = ''; for (let i = 0; i < 130; i++) { const y = T + Math.pow(r(), 1.5) * 560; s += `<circle cx="${f(L + r() * 2400)}" cy="${f(y)}" r="${f(0.9 + r() * r() * 2.6)}" fill="#F2F0E4" opacity="${f(0.35 + r() * 0.65)}"/>` } return s })()}
-  <mask id="cr"><rect x="1500" y="60" width="300" height="300" fill="#000"/><circle cx="1650" cy="196" r="58" fill="#fff"/><circle cx="1624" cy="178" r="52" fill="#000"/></mask><g mask="url(#cr)"><circle cx="1650" cy="196" r="58" fill="#F6E9C8"/></g>`)
+  <mask id="cr"><rect x="${mx - 150}" y="${my - 136}" width="300" height="300" fill="#000"/><circle cx="${mx}" cy="${my}" r="58" fill="#fff"/><circle cx="${mx - 26}" cy="${my - 18}" r="52" fill="#000"/></mask><g mask="url(#cr)"><circle cx="${mx}" cy="${my}" r="58" fill="#F6E9C8"/></g>`)
 
 export const shore = () => at(`
   ${shape(`M${L} 566C-60 540 120 548 320 560C560 574 760 536 980 540C1240 546 1460 520 1700 530C1880 536 2020 552 ${R} 560V700H${L}Z`, '#2A3560', [lin('#6A6590', 0, 690, 0, 560, 0.8)])}

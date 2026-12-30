@@ -16,8 +16,10 @@ export function rng(seed) {
   }
 }
 
+// The underscore matters: `c123456` would read as a color to anything that
+// re-inks a drawing by its hex values (components/scenes/print.mjs)
 let uid = 0
-export const id = (p = 'i') => `${p}${++uid}`
+export const id = (p = 'i') => `${p}_${++uid}`
 
 /** The stipple filter. `size` is the noise frequency: higher = finer dots. */
 export const grainFilter = (name = 'grain', size = 0.85, seed = 4) => `
