@@ -72,16 +72,24 @@ export const bench = COLLARS.map(([cx, cy, k], i) => <Fix key={cx} x={cx} y={Mat
 // The track comes in from the day and stops next to him
 export const ares = (
   <>
-    <path d="M-120 750C20 756 130 770 250 754C390 736 470 716 560 728C640 740 668 800 676 880C682 950 660 990 690 1044" className="live-track" pathLength="100" />
-    <Fix x={690} y={1044} i={4} now />
+    <path d="M-120 750C0 754 40 756 98 800C190 846 180 1008 300 1040C410 1066 560 1060 700 1050" className="live-track" pathLength="100" />
+    <Fix x={700} y={1050} i={4} now />
   </>
 )
 
 // Across the three plates of the home page: the collar, the lot, the slot
-const reads = [277, 615, 953]
+const reads = [240, 579, 917]
+const tall = [557, 1367, 2177]
 export const three = (
   <>
-    <path d="M-60 238C20 262 180 170 277 201C400 240 480 250 615 201C740 156 830 172 953 201C985 208 1020 226 1060 236" className="live-track thin" pathLength="100" />
+    <path d="M-60 238C10 262 150 172 240 201C360 240 446 250 579 201C704 156 794 172 917 201C921 224 910 264 942 268C980 273 1020 266 1060 264" className="live-track thin" pathLength="100" />
     {reads.map((cx, i) => <Fix key={cx} x={cx} y={201} k={0.36} i={i * 2} />)}
+  </>
+)
+// The same line on a phone, where the three plates are stacked
+export const threeTall = (
+  <>
+    <path d="M-80 460C140 370 470 510 744 557C1010 660 960 800 744 940C520 1080 540 1220 744 1367C1010 1470 960 1610 744 1750C520 1890 540 2030 744 2177C770 2250 700 2362 860 2374C960 2380 1040 2372 1100 2372" className="live-track thin" pathLength="100" />
+    {tall.map((cy, i) => <Fix key={cy} x={744} y={cy} k={0.9} i={i * 2} />)}
   </>
 )

@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Stage from '@/components/scenes/Stage'
 import SectionAxis from '@/components/SectionAxis'
 import { profile, identityLine } from '@/lib/profile'
 
@@ -59,10 +60,6 @@ const practice = [
 
 const community = [
   {
-    label: 'HackUDC · GPUL',
-    body: 'Organized three editions of HackUDC, the student hackathon in A Coruña: sponsors, logistics, 200+ participants.',
-  },
-  {
     label: 'Xuventude Mentoring Galicia',
     body: 'Mentor in Galicia’s youth mentoring program.',
   },
@@ -71,7 +68,7 @@ const community = [
     body: 'Coordinated Erasmus+ mobility projects (2023 to 2025).',
   },
   {
-    label: 'HackUPC · FOSDEM',
+    label: 'HackUPC and FOSDEM',
     body: 'Recurring participant. Built Wordle League in a weekend at HackUPC 2022.',
   },
 ]
@@ -146,6 +143,26 @@ export default function About() {
         </div>
       </section>
 
+      <section>
+        <Stage place="hall">
+          <h2>HackUDC</h2>
+        </Stage>
+        <div className="container-wide pt-10 pb-20 md:pt-16 md:pb-28 grid gap-x-8 gap-y-14 md:grid-cols-12">
+          <p className="text-lead text-primary md:col-span-5 max-w-[34ch]">
+            The student hackathon in A Coruña. I’ve organized three editions with
+            GPUL: sponsors, logistics and 200+ participants.
+          </p>
+          <ul className="md:col-span-6 md:col-start-7 divide-y divide-border">
+            {community.map((c, i) => (
+              <li key={c.label} className="py-5 first:pt-0" data-reveal style={{ '--i': i }}>
+                <h3 className="heading-3">{c.label}</h3>
+                <p className="text-body mt-1 max-w-[56ch]">{c.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className="pb-20 md:pb-28">
         <div className="container-wide">
           <SectionAxis label="How I work" />
@@ -161,29 +178,16 @@ export default function About() {
       </section>
 
       <section className="pb-24 md:pb-36">
-        <div className="container-wide grid gap-x-8 gap-y-20 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <SectionAxis label="Community" />
-            <Rows>
-              {community.map((c, i) => (
-                <div key={c.label} className="py-5 first:pt-0" data-reveal style={{ '--i': i }}>
-                  <h3 className="heading-3">{c.label}</h3>
-                  <p className="text-body mt-1 max-w-[56ch]">{c.body}</p>
-                </div>
-              ))}
-            </Rows>
-          </div>
-          <div className="md:col-span-5">
-            <SectionAxis label="Education" />
-            <Rows>
-              {education.map((e, i) => (
-                <div key={e.title} className="py-5 first:pt-0" data-reveal style={{ '--i': i }}>
-                  <h3 className="heading-3">{e.title}</h3>
-                  <p className="text-body mt-1">{e.place}</p>
-                  <p className="mono-label mt-1">{e.period}</p>
-                </div>
-              ))}
-            </Rows>
+        <div className="container-wide">
+          <SectionAxis label="Education" />
+          <div className="grid gap-x-8 gap-y-8 md:grid-cols-3">
+            {education.map((e, i) => (
+              <div key={e.title} data-reveal style={{ '--i': i }}>
+                <h3 className="heading-3">{e.title}</h3>
+                <p className="text-body mt-1">{e.place}</p>
+                <p className="mono-label mt-1">{e.period}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

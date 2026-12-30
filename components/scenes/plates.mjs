@@ -10,6 +10,7 @@ import * as cl from '../../film/art/clinic.mjs'
 import * as ar from '../../film/art/ares.mjs'
 import * as pe from '../../film/art/people.mjs'
 import * as wo from '../../film/art/workshop.mjs'
+import * as of from '../../film/art/office.mjs'
 import { rng, f } from '../../film/art/lib.mjs'
 import { sheet, night } from './print.mjs'
 
@@ -119,7 +120,7 @@ const glints = () => {
   for (let i = 0; i < 46; i++) d += `M${Math.round(60 + r() * 1350)} ${Math.round(672 + r() * 150)}h${Math.round(26 + r() * 66)}`
   return `<path d="${d}" stroke="#A8B4DC" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>`
 }
-const aresBack = () => sheet({ box: ARES_BOX, body: inFrame(240, 80, ar.sky(1090, 400)) })
+const aresBack = () => sheet({ box: ARES_BOX, body: inFrame(240, 80, ar.sky(1056, 426)) })
 const aresFront = () => sheet({
   box: ARES_BOX,
   body: inFrame(240, 80, ar.shore() + ar.water()) + glints() + inFrame(240, 80, ar.pier())
@@ -139,22 +140,36 @@ const benchBack = (hour) => sheet({
 const benchFront = (hour) => sheet({ box: BENCH_BOX, body: at(hour, inFrame(240, 80, wo.tools() + wo.bench()), { ...SHED, hue: 0.8, level: 0.6, gamma: 1.45, tint: [180, 160, 120] }) })
 
 // ── The three who use it, from behind, each at work ───────────────────
-const PERSON_BOX = [420, 0, 900, 1080]
+const PERSON_BOX = [520, 0, 900, 1080]
 const figure = (make) => g(0, 0, 1, make())
 const farmer = (hour) => sheet({
   box: PERSON_BOX,
-  body: (hour === 'night' ? nightSky(...PERSON_BOX, 21, 70) : '') + at(hour, `<g transform="translate(-1640 -576) scale(1.745)">${hour === 'night' ? '' : pa.sky()}${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(0.8)}${pa.midPlate()}${pa.nearPlate({ bare: true })}</g>`, LAND)
+  body: (hour === 'night' ? nightSky(...PERSON_BOX, 21, 70) : '') + at(hour, `<g transform="translate(-1750 -576) scale(1.745)">${hour === 'night' ? '' : pa.sky()}${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(0.8)}${pa.midPlate()}${pa.nearPlate({ bare: true })}</g>`, LAND)
     + at(hour, g(620, 347, 1.12, sideCow('stand')) + figure(pe.farmer), COAT),
 })
+// What the scan wrote on the ticket, as in the film
+const filled = [['Aceite AOVE', 56, 246], ['L-2026-0847', 56, 358], ['15/03/2026', 56, 470], ['Lote detectado', 122, 582]]
+  .map(([t, x, y]) => `<text x="${x}" y="${y}" font-family="Spline" font-size="42" fill="#262B26">${t}</text>`).join('')
 const cook = (hour) => sheet({
   box: PERSON_BOX,
   body: g(70, 40, 1, ki.outside(hour === 'night' ? 'night' : 'noon')) + at(hour, inFrame(240, 80, ki.wall() + ki.back() + ki.counter()), STEEL) + (hour === 'night' ? hood : '')
-    + at(hour, g(1157, 293, 0.47, ki.ticket()) + figure(pe.cook), { ...STEEL, hue: 0.8, level: 0.8, gamma: 1.4, tint: [190, 164, 120] }),
+    + at(hour, g(1157, 293, 0.47, ki.ticket() + filled) + figure(pe.cook), { ...STEEL, hue: 0.8, level: 0.8, gamma: 1.4, tint: [190, 164, 120] }),
 })
 const receptionist = (hour) => sheet({
   box: PERSON_BOX,
-  body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING) + cl.desk(cl.MORNING)) + g(1185, 433, 0.6, cl.agenda()) + figure(pe.receptionist), { tint: [128, 146, 184], hue: 0.72, level: 0.74, gamma: 1.55, keep: ['#F3C878'] }),
+  body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING) + cl.desk(cl.MORNING)) + g(1185, 441, 0.56, cl.agenda()) + figure(pe.receptionist), { tint: [128, 146, 184], hue: 0.72, level: 0.74, gamma: 1.55, keep: ['#F3C878'] }),
 })
+
+// ── The shelf: what runs at Innogando, one thing per project ──────────
+const SHELF_BOX = [0, 0, 608, 400]
+const shelf = (thing, keep = []) => both((hour) => sheet({ box: SHELF_BOX, body: at(hour, thing(), { tint: [150, 146, 128], hue: 0.78, level: 0.84, gamma: 1.24, floor: [22, 27, 24], keep }) }))
+const SCREEN = ['#DFE7E0', '#FFFFFF', '#A9CDB4', '#BFD3C5']
+
+// ── The hall at HackUDC: by night the light comes from the laptops ────
+const HALL_BOX = [0, 0, 2160, 1040]
+const pools = `<radialGradient id="pl"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".42"/><stop offset=".5" stop-color="#F9DFA6" stop-opacity=".13"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></radialGradient>${[330, 830, 1330, 1830].map((x) => `<ellipse cx="${x}" cy="190" rx="330" ry="330" fill="url(#pl)"/>`).join('')}`
+const hallBack = (hour) => sheet({ box: HALL_BOX, body: at(hour, of.hallBack(), { tint: [96, 122, 160], hue: 0.36, level: 0.25, gamma: 1.7, keep: ['#FCE3AC'] }) + (hour === 'night' ? pools : '') })
+const hallFront = (hour) => sheet({ box: HALL_BOX, body: at(hour, of.hallFront(), { tint: [140, 146, 156], hue: 0.78, level: 0.66, gamma: 1.5, keep: ['#A9CDB4', '#8FB0C2', '#E0DCCB', '#D9A08C'] }) })
 
 /** viewBox of each stage, shared by its art and its live layer. */
 export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, ares: ARES_BOX }
@@ -167,6 +182,8 @@ export const plates = {
   'pasture-back': both(pastureBack), 'pasture-front': both(pastureFront),
   'kitchen-back': both(kitchenBack), 'kitchen-front': both(kitchenFront),
   'bench-back': both(benchBack), 'bench-front': both(benchFront),
+  'shelf-mugs': shelf(of.mugs), 'shelf-leads': shelf(of.leads), 'shelf-clock': shelf(of.clock), 'shelf-phone': shelf(of.phone, SCREEN),
+  'hall-back': both(hallBack), 'hall-front': both(hallFront),
   farmer: both(farmer), cook: both(cook), receptionist: both(receptionist),
   'clinic-back': { night: clinicBack }, 'clinic-front': { night: clinicFront },
   'ares-back': { night: aresBack }, 'ares-front': { night: aresFront },

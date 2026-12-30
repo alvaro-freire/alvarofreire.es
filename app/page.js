@@ -25,34 +25,38 @@ const milestones = [
   { year: 'Now', fact: profile.nowMilestone },
 ]
 
+// One thing on the shelf per project (film/art/office.mjs)
 const production = [
   {
+    art: 'mugs',
     label: 'Team tooling',
     body: 'Shared Claude Code setup: context files, skills, hooks, subagents.',
     result: '9',
     count: 9,
-    detail: ['engineers', 'using it daily'],
+    detail: 'engineers using it daily',
   },
   {
+    art: 'leads',
     label: 'n8n ops',
     body: 'Lead-classifying chatbot (Chatwoot + n8n) plus a nightly qualification job.',
     result: '1,000',
     suffix: '+',
     count: 1000,
-    detail: ['qualified', 'leads'],
+    detail: 'qualified leads',
   },
   {
+    art: 'clock',
     label: 'Slack agent',
     body: 'Plain-language questions over internal databases, answered in Slack.',
-    was: 'hours',
     result: 'minutes',
-    detail: ['per answered', 'question'],
+    detail: 'per answered question. It was hours',
   },
   {
+    art: 'phone',
     label: 'WhatsApp agent',
     body: 'Customer support after hours. Hands over to a person when it isn’t sure.',
     result: 'live',
-    detail: ['with real', 'customers'],
+    detail: 'with real customers',
   },
 ]
 
@@ -101,20 +105,7 @@ export default function Home() {
       {/* One of my users, looking at you. Press play and she starts the film. */}
       <Film>
         <Art className="hero-sky" name="valley" eager />
-        <div className="hero-cow" aria-hidden="true">
-          <Art name="cow" eager />
-          <svg viewBox="0 0 1200 1300" className="art">
-            <g className="hero-lids">
-              <path d="M428 270C450 244 504 246 524 278C530 312 498 336 468 334C440 330 424 304 428 270Z" />
-              <path d="M772 270C750 244 696 246 676 278C670 312 702 336 732 334C760 330 776 304 772 270Z" />
-            </g>
-            <g className="hero-fix">
-              <circle cx="600" cy="884" r="62" className="live-halo" />
-              <circle cx="600" cy="884" r="20" className="live-dot" />
-            </g>
-          </svg>
-        </div>
-        <div className="container-wide relative pt-9 md:pt-[min(9svh,5.5rem)]">
+        <div className="hero-words">
           <h1 className="heading-display">
             {profile.headlineLines.map((line, i) => (
               <span key={line} className="md:block">
@@ -123,13 +114,28 @@ export default function Home() {
               </span>
             ))}
           </h1>
-          <a href="/film/wide.mp4" data-film-play className="hero-play mt-6 md:mt-9">
+          <a href="/film/wide.mp4" data-film-play className="hero-play">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
             <span className="leading-tight">
               <span className="font-display font-bold text-h3 md:block">Play the film</span>
-              <span className="font-mono text-annotation max-md:ml-3">30 s<span className="max-md:hidden">econds</span>, with sound</span>
+              <span className="font-mono text-annotation max-md:ml-3">30 s<span className="max-md:hidden">econds</span><span className="max-[374px]:hidden">, with sound</span></span>
             </span>
           </a>
+        </div>
+        <div className="hero-ground" aria-hidden="true">
+          <div className="hero-cow">
+            <Art name="cow" eager />
+            <svg viewBox="0 0 1200 1300" className="art">
+              <g className="hero-lids">
+                <path d="M428 270C450 244 504 246 524 278C530 312 498 336 468 334C440 330 424 304 428 270Z" />
+                <path d="M772 270C750 244 696 246 676 278C670 312 702 336 732 334C760 330 776 304 772 270Z" />
+              </g>
+              <g className="hero-fix">
+                <circle cx="600" cy="884" r="62" className="live-halo" />
+                <circle cx="600" cy="884" r="20" className="live-dot" />
+              </g>
+            </svg>
+          </div>
         </div>
       </Film>
 
@@ -193,25 +199,25 @@ export default function Home() {
       <section id="in-production" className="pb-20 md:pb-28 scroll-mt-24">
         <div className="container-wide">
           <SectionAxis label="Built and running" />
-          <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 md:gap-y-20">
+          <div className="shelf">
             {production.map((item, i) => (
-              <article key={item.label} data-reveal style={{ '--i': i % 2 }}>
-                <p className="flex items-end gap-4">
-                  <span className="numeral">
-                    {item.was && <s className="block text-[0.42em] leading-none text-secondary decoration-[0.06em] mb-[0.12em]">{item.was}</s>}
-                    {item.count ? <span data-count={item.count}>{item.result}</span> : item.result}
-                    {item.suffix}
-                  </span>
-                  <span className="mono-label text-primary! pb-1">
-                    {item.detail[0]}<br />{item.detail[1]}
-                  </span>
-                </p>
-                <h3 className="heading-3 mt-5">{item.label}</h3>
-                <p className="text-body mt-1 max-w-[46ch]">{item.body}</p>
+              <article key={item.label} data-reveal style={{ '--i': i }}>
+                <Art className="shelf-art" name={`shelf-${item.art}`} />
+                <div className="shelf-text">
+                  <p>
+                    <span className="shelf-value">
+                      {item.count ? <span data-count={item.count}>{item.result}</span> : item.result}
+                      {item.suffix}
+                    </span>
+                    <span className="block text-body-sm text-primary mt-2">{item.detail}</span>
+                  </p>
+                  <h3 className="heading-3 mt-5">{item.label}</h3>
+                  <p className="text-body-sm mt-1">{item.body}</p>
+                </div>
               </article>
             ))}
           </div>
-          <p className="text-body text-primary mt-16 max-w-[68ch]" data-reveal>
+          <p className="text-lead text-primary mt-16 md:mt-20 max-w-[44ch]" data-reveal>
             The longest-running one is CoWtrol, since 2022: Innogando’s internal
             platform for stock, orders, assembly and support. It replaced five or
             more disconnected tools. <Link href="/work#cowtrol" className="link-primary">How it was built</Link>
@@ -287,16 +293,17 @@ export default function Home() {
             <span className="block text-pretty">{profile.why[0]}</span>{' '}
             <span className="block">{profile.why[1]}</span>
           </h2>
-          <div className="three mt-12 md:mt-20 -mx-4 md:mx-0" data-reveal>
+          <div className="three mt-12 md:mt-20" data-reveal>
             {users.map((u) => (
               <figure key={u.art}>
                 <Art className="three-plate" name={u.art} />
-                <figcaption className="mt-3">
+                <figcaption>
                   <a href={u.href} className="heading-3 hover:text-accent transition-colors">{u.name}</a>
                 </figcaption>
               </figure>
             ))}
-            <svg viewBox="0 0 1000 388" className="three-thread" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live.three) }} />
+            <svg viewBox="0 0 1000 388" className="three-thread max-md:hidden" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live.three) }} />
+            <svg viewBox="0 0 1000 2430" className="three-thread md:hidden" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live.threeTall) }} />
           </div>
         </div>
       </section>

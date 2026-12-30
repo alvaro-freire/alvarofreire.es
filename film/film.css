@@ -25,6 +25,7 @@ body { background: var(--fog); overflow: hidden }
 #name { white-space: nowrap; font-size: 206px; line-height: .92 }
 /* What you are looking at: always the same corner */
 .tag .d { font-size: 66px; white-space: nowrap }
+.tag.narrow .d { font-size: 52px }
 .tag .m { font-size: 33px; margin-top: 12px; white-space: nowrap }
 .tag, .place { overflow: hidden; padding: 6px 8px 8px 0 }
 .light { color: #F6F4EA }

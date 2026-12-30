@@ -3,8 +3,8 @@
   "collar": 2.5, "pullback": 2.55,
   "fixes": [4.78, 4.94, 5.1, 5.26, 5.42, 5.58, 5.74, 5.9],
   "name": 7.5,
-  "to_kitchen": 9.95, "shutter": 13.44, "rows": [13.9, 14.25, 14.6, 14.95],
-  "nightfall": 15.3, "buzz": [16.5, 16.86], "ask": 16.95, "answer": 17.95, "reply": 19.6,
+  "to_kitchen": 9.95, "shutter": 13.44, "rows": [13.72, 13.98, 14.24, 14.5],
+  "nightfall": 15.35, "buzz": [16.5, 16.86], "ask": 16.95, "answer": 17.65, "reply": 19.6,
   "people": [21.25, 22.1875, 23.125], "triptych": 24.375,
   "to_ares": 25.95, "home": 27.5, "lights_out": 29.35
 }

@@ -117,7 +117,7 @@ export const muzzle = () => {
   <g fill="${C.muzzleDeep}" opacity="0.8"><circle cx="484" cy="656" r="3.4"/><circle cx="504" cy="668" r="3.4"/><circle cx="526" cy="660" r="3.4"/><circle cx="716" cy="656" r="3.4"/><circle cx="696" cy="668" r="3.4"/><circle cx="674" cy="660" r="3.4"/></g>`
 }
 
-export const jaw = () => shape('M470 670C520 690 680 690 730 670C738 716 700 764 600 766C500 764 462 716 470 670Z', C.cream, [lin(C.muzzleDeep, 480, 760, 600, 690, 0.95), lin(C.dark, 600, 670, 600, 712, 0.95)])
+export const jaw = () => shape('M470 640C520 660 680 660 730 640C742 706 700 764 600 766C500 764 458 706 470 640Z', C.cream, [lin(C.muzzleDeep, 480, 760, 600, 690, 0.95), lin(C.muzzleDeep, 600, 690, 600, 736, 0.55)])
 
 export const lids = () => {
   const l = 'M428 270C450 244 504 246 524 278C530 312 498 336 468 334C440 330 424 304 428 270Z'

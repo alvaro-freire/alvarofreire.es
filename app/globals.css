@@ -95,7 +95,7 @@
 
   /* Fluid type scale */
   /* The home headline, set in the sky beside the cow */
-  --text-display: clamp(2.5rem, 1.35rem + 3.35vw, 5rem);
+  --text-display: min(9.9vw, clamp(2.5rem, 1.35rem + 3.35vw, 5rem));
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.015em;
   --text-display--font-weight: 800;
@@ -304,8 +304,8 @@
     content: '';
     @apply block flex-1 h-2 border-t border-border;
     background-image:
-      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-      linear-gradient(to right, var(--color-border) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--color-border-rgb)) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--color-border-rgb)) 1px, transparent 1px);
     background-size: 64px 8px, 16px 4px;
     background-repeat: repeat-x;
   }
@@ -538,6 +538,7 @@
   .stage-clinic { --ratio: 2100 / 1010; --focus: 0.7; --name: 21.6; --name-y: 0%; }
   .stage-bench { --ratio: 2160 / 1070; --focus: 0.5; --name: 19; --name-y: 0%; }
   .stage-ares { --ratio: 2160 / 1070; --focus: 0.36; --name: 12.4; --name-y: 72%; }
+  .stage-hall { --ratio: 2160 / 1040; --focus: 0.5; --name: 16; --name-y: 57%; }
 
   /* Phones: in the three rooms there is no wall left for the name beside
      the subject, so it stands above the picture and sinks behind it. */
@@ -577,10 +578,11 @@
     }
 
     .stage-pasture { --name: 24; --name-x: 7.4%; --name-y: 43.5%; }
-    .stage-kitchen { --name: 15.4; --name-x: 5.5%; --name-y: 41%; }
-    .stage-clinic { --name: 13.6; --name-x: 29.5%; --name-y: 43%; }
+    .stage-kitchen { --name: 15.2; --name-x: 4.9%; --name-y: 41%; }
+    .stage-clinic { --name: 13.4; --name-x: 27.4%; --name-y: 43%; }
     .stage-bench { --name: 11.6; --name-x: 30%; --name-y: 58%; }
-    .stage-ares { --name: 8.8; --name-x: 31.5%; --name-y: 70%; }
+    .stage-ares { --name: 8.2; --name-x: 32%; --name-y: 73%; }
+    .stage-hall { --name: 12.8; --name-x: 15%; --name-y: 45.5%; }
   }
 
   /* Live layer: the data marks, in the art's coordinates */
@@ -600,20 +602,55 @@
   .live-halo { fill: --alpha(var(--color-signal) / 26%); }
   .live-screen { mix-blend-mode: normal; }
 
+  /* What runs, on one shelf: four drawings side by side make one board.
+     Phones turn it into a bookcase, the text beside each shelf. */
+  .shelf {
+    @apply grid sm:max-lg:grid-cols-2 lg:grid-cols-4 sm:gap-y-14;
+
+    > article {
+      @apply grid items-end gap-x-5 pb-9 sm:block sm:pb-0;
+      /* The board comes in from the edge of the screen */
+      margin-left: -1.5rem;
+      grid-template-columns: 46% 1fr;
+
+      @media (min-width: 40rem) { margin-left: 0; }
+    }
+
+    .shelf-value {
+      @apply numeral block;
+      font-size: clamp(2.5rem, 1.9rem + 2.6vw, 4.5rem);
+    }
+  }
+
+  .shelf-art {
+    @apply relative w-full overflow-hidden self-start;
+    aspect-ratio: 608 / 400;
+  }
+
+  .shelf-text {
+    @apply self-start sm:pt-6 sm:pr-8;
+  }
+
   /* The three who use it, one line through what each of them has at hand */
   .three {
-    @apply relative grid grid-cols-3;
-    gap: 1.5%;
+    @apply relative grid md:grid-cols-3 md:gap-x-[1.5%];
+    container-type: inline-size;
+
+    /* Phones stack them, and everything is in cqw so the line still meets
+       each plate where its mark is */
+    figcaption { @apply h-[15cqw] pt-[2.6cqw] md:h-auto md:pt-3; }
   }
 
   .three-plate {
-    @apply relative block overflow-hidden;
-    aspect-ratio: 900 / 1080;
+    @apply relative block overflow-hidden h-[66cqw] md:h-auto;
+
+    .art { @apply object-cover; object-position: 50% 12%; }
+
+    @media (min-width: 768px) { aspect-ratio: 900 / 1080; }
   }
 
   .three-thread {
     @apply absolute inset-x-0 top-0 w-full pointer-events-none;
-    aspect-ratio: 1000 / 388;
   }
 
   /* The contact page already says it, larger */
@@ -673,17 +710,12 @@
     height: calc(100svh - 4rem - var(--bar, 0rem));
     min-height: 31rem;
     max-height: 62rem;
-    transition: background-color 500ms;
-  }
-
-  .film:not([data-state='idle']) .film-frame {
-    @apply bg-code-bg;
   }
 
   .film-still,
   .film-video {
     @apply absolute inset-0 w-full h-full;
-    transition: opacity 500ms ease-out;
+    transition: opacity 320ms ease-out 160ms;
   }
 
   .film-video {
@@ -695,42 +727,71 @@
     .film-still { @apply opacity-0 pointer-events-none; }
   }
 
+  /* One leaves before the other arrives: two cows at once is a double exposure */
+  .film:is([data-state='playing'], [data-state='paused']) .film-still,
+  .film[data-state='idle'] .film-video {
+    transition: opacity 160ms ease-in;
+  }
+
   .hero-sky .art {
     @apply object-cover;
     object-position: 50% 100%;
   }
 
-  /* She stands on the right, looking at you; phones put her under the words */
+  /* The words, then her in whatever room is left: she never stands behind
+     them, whatever the window. Portrait: below, cut at the collar at worst.
+     Landscape: beside them, as big as the space to the edge allows. */
+  .film-still {
+    @apply flex flex-col;
+  }
+
+  .hero-words {
+    @apply container-wide relative pt-8 pb-4 md:pt-14;
+  }
+
+  .hero-ground {
+    @apply relative flex-1 min-h-0;
+  }
+
   .hero-cow {
-    @apply absolute;
+    @apply absolute top-0;
     aspect-ratio: 1200 / 1300;
-    height: 67%;
     left: 50%;
-    top: 44%;
+    height: 132%;
     transform: translateX(-50%);
   }
 
-  @media (min-width: 768px) {
-    .hero-cow {
-      height: 118%;
-      left: auto;
-      right: -7%;
-      top: 4%;
-      transform: none;
+  @media (min-width: 768px) and (min-aspect-ratio: 1 / 1) {
+    .film-still {
+      @apply grid;
+      grid-template: 100% / max(0px, 50% - var(--container-content-wide) / 2) auto minmax(0, 1fr);
     }
-  }
 
-  @media (min-width: 1536px) {
-    .hero-cow { right: 0; }
+    .hero-words {
+      @apply col-start-2 pt-[min(9svh,5.5rem)] pr-0;
+    }
+
+    .hero-ground {
+      @apply col-start-3 min-w-0;
+      container-type: size;
+    }
+
+    .hero-cow {
+      --h: min(118cqh, 100cqw * 1.24);
+      top: max(4cqh, 100cqh - var(--h) * 0.86);
+      height: var(--h);
+      left: 51.5%;
+    }
   }
 
   .hero-lids {
     fill: light-dark(rgb(189 122 64), rgb(94 77 58));
+    transform-box: fill-box;
     opacity: 0;
   }
 
   .hero-play {
-    @apply inline-flex items-center gap-4 bg-primary text-background pl-4 pr-5 py-2.5 md:pl-5 md:pr-7 md:py-3.5 hover:bg-accent;
+    @apply inline-flex items-center gap-3 md:gap-4 bg-primary text-background mt-5 md:mt-9 pl-4 pr-5 py-2.5 md:pl-5 md:pr-7 md:py-3.5 whitespace-nowrap hover:bg-accent;
   }
 
   .film-bar {
@@ -769,7 +830,7 @@
   }
 
   .film-chapters button {
-    @apply font-mono text-annotation text-secondary hover:text-primary cursor-pointer py-2 whitespace-nowrap;
+    @apply font-mono text-annotation text-secondary hover:text-primary aria-current:text-primary aria-current:font-medium cursor-pointer py-2 whitespace-nowrap;
     transition: color 200ms;
   }
 
@@ -970,13 +1031,13 @@
   }
 
   /* The home still: her collar gets a fix, and she blinks */
-  .hero-fix {
+  html.js .hero-fix {
     opacity: 0;
     animation: fade-dot 400ms ease-out 700ms forwards;
   }
 
-  .hero-lids {
-    transform-origin: 50% 0;
+  html.js .hero-lids {
+    transform-origin: 50% 10%;
     animation: blink 200ms ease-in-out 1500ms 2 alternate;
   }
 

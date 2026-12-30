@@ -35,10 +35,12 @@ export default function Film({ children }) {
   const video = useRef(null)
   const range = useRef(null)
   const time = useRef(null)
+  const key = useRef(null)
   const [state, setState] = useState('idle') // idle · loading · playing · paused
   const [muted, setMuted] = useState(false)
   const [captions, setCaptions] = useState(true)
   const [cue, setCue] = useState('')
+  const [chapter, setChapter] = useState(-1)
   const open = state !== 'idle'
 
   // The playhead
@@ -50,6 +52,7 @@ export default function Film({ children }) {
       root.current.style.setProperty('--played', t / film.seconds)
       if (document.activeElement !== range.current || state === 'playing') range.current.value = t
       time.current.textContent = clock(t)
+      setChapter(film.chapters.findLastIndex((c) => t >= c.at)) // same value, no render
       frame = requestAnimationFrame(tick)
     }
     tick()
@@ -80,6 +83,7 @@ export default function Film({ children }) {
     if (document.fullscreenElement) document.exitFullscreen()
     setState('idle')
     setCue('')
+    setChapter(-1)
   }
 
   const toggle = () => (state === 'playing' ? video.current.pause() : play())
@@ -100,6 +104,7 @@ export default function Film({ children }) {
     if (!e.target.closest('[data-film-play]')) return
     e.preventDefault()
     play(0)
+    key.current.focus({ preventScroll: true }) // the still goes inert under it
   }
 
   const onTrack = (el) => {
@@ -114,7 +119,7 @@ export default function Film({ children }) {
       className="film"
       data-state={state}
       aria-label={`Film: ${film.title}`}
-      onKeyDown={(e) => open && e.key === 'Escape' && close()}
+      onKeyDown={(e) => open && e.key === 'Escape' && !document.fullscreenElement && close()}
     >
       <div className="film-frame">
         <div className="film-still" inert={open} onClick={onStill}>{children}</div>
@@ -148,11 +153,12 @@ export default function Film({ children }) {
             onChange={(e) => seek(Number(e.target.value))}
           />
           <ol className="film-chapters">
-            {film.chapters.map((c) => (
+            {film.chapters.map((c, i) => (
               <li key={c.at} style={{ left: `${(c.at / film.seconds) * 100}%` }}>
-                <button type="button" onClick={() => play(c.at)} aria-label={`Play from ${clock(c.at)}: ${c.label}`}>
-                  <span className="hidden lg:inline">{c.label}</span>
+                <button type="button" aria-current={i === chapter ? 'step' : undefined} onClick={() => play(c.at)}>
+                  <span className="max-lg:hidden">{c.label}</span>
                   <span className="lg:hidden">{c.short}</span>
+                  <span className="sr-only">, play from {clock(c.at)}</span>
                 </button>
               </li>
             ))}
@@ -160,7 +166,7 @@ export default function Film({ children }) {
         </div>
 
         <div className="film-row">
-          <button type="button" className="film-key" onClick={toggle} aria-label={state === 'playing' ? 'Pause' : 'Play the film'}>
+          <button ref={key} type="button" className="film-key" onClick={toggle} aria-label={state === 'playing' ? 'Pause' : 'Play the film'}>
             <Icon name={state === 'playing' ? 'pause' : 'play'} solid />
           </button>
           <p className="film-time"><span ref={time}>0:00</span> / {clock(film.seconds)}</p>

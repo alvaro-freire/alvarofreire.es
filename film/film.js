@@ -127,8 +127,8 @@
 
   const PANE = [490, 140], WP = 7.8
   const kitchenCam = flight(pick(
-    [[9.9, WP, ...PANE], [11.15, 1, 1010, 540, pull], [13.2, 1.38, 1412, 604, soft], [13.62, 1.4, 1412, 604, linear], [14.35, 1.84, 1062, 556, move], [15.2, 1.88, 1058, 556, linear], [16.02, WP, ...PANE, dive]],
-    [[9.9, WP, ...PANE], [11.15, 1, 980, 540, pull], [13.2, 1.2, 1580, 600, soft], [13.62, 1.21, 1580, 600, linear], [14.35, 1.72, 1010, 590, move], [15.2, 1.76, 1008, 590, linear], [16.02, WP, ...PANE, dive]]))
+    [[9.9, WP, ...PANE], [11.15, 1, 1010, 540, pull], [13.2, 1.38, 1412, 604, soft], [13.56, 1.4, 1412, 604, linear], [14.2, 1.84, 1062, 556, move], [15.3, 1.88, 1058, 556, linear], [16.02, WP, ...PANE, dive]],
+    [[9.9, WP, ...PANE], [11.15, 1, 980, 540, pull], [13.2, 1.2, 1580, 600, soft], [13.56, 1.21, 1580, 600, linear], [14.2, 1.72, 1010, 590, move], [15.3, 1.76, 1008, 590, linear], [16.02, WP, ...PANE, dive]]))
   const shade = el('div', '', stage); shade.style.cssText = 'left:-500px;top:-200px;width:3000px;height:1500px;mix-blend-mode:multiply'
 
   // ══ World 3 · the clinic ═══════════════════════════════════════════════
@@ -154,15 +154,15 @@
   const glow = { n: el('div', '', clinic), D: 0.92, x: pick(638, 400), y: -30 }
   glow.n.style.cssText = 'width:1200px;height:1200px;background:radial-gradient(closest-side,rgba(170,195,245,.42),rgba(140,170,230,.13) 45%,rgba(140,170,230,0));mix-blend-mode:screen'
   const chairs = L('cl-chairs', 0.8)
-  const clinicCam = flight([[15.94, 5.4, 640, 360], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.08, 1.02), pick(1262, 1318), pick(500, 540), soft]])
+  const clinicCam = flight([[15.94, 5.4, 640, 360], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.08, 1.02), pick(1236, 1312), pick(500, 540), soft]])
 
   // ══ The three · match cuts, then a wall ════════════════════════════════
   const wall = group(stage, 'wall'), paper = el('div', '', wall); paper.id = 'paper'
   const FX = [1190, 560], CUT = [21.25, 22.1875, 23.125, 24.3]
   const plates = [
     ['farmer', 'RUMI', (p) => { const n = img('herd-stand', 720, p); return { n, x: FX[0] - 548 * 1.12, y: FX[1] - 230 * 1.12, k: 1.12 } }],
-    ['cook', 'Trazea', (p) => { const n = el('div', '', p); img('ki-ticket', 560, n); VALUES.slice(0, 3).forEach((v) => n.append(v.cloneNode(true))); const ok = el('div', 'm val', n, 'Lote detectado'); ok.style.left = '96px'; ok.style.top = '542px'; return { n, x: FX[0] - 70 * 0.47, y: FX[1] - 569 * 0.47, k: 0.47 } }],
-    ['receptionist', 'Aurasia', (p) => { const n = img('cd-agenda', 420, p); return { n, x: FX[0] - 8 * 0.8, y: FX[1] - 212 * 0.8, k: 0.8 } }],
+    ['cook', 'Trazea', (p) => { const n = el('div', '', p); img('ki-ticket', 560, n); VALUES.slice(0, 3).forEach((v) => n.append(v.cloneNode(true))); const ok = el('div', 'm val', n, 'Lote detectado'); ok.style.left = '122px'; ok.style.top = '542px'; return { n, x: FX[0] - 70 * 0.47, y: FX[1] - 569 * 0.47, k: 0.47 } }],
+    ['receptionist', 'Aurasia', (p) => { const n = img('cd-agenda', 420, p); const k = pick(0.72, 0.6); return { n, x: FX[0] - 8 * k, y: FX[1] - 212 * k, k } }],
   ].map(([id, product, thing], i) => {
     const n = el('div', 'plate', wall), inner = el('div', '', n), bg = img(`sh-${id}`, 1920, inner), obj = thing(inner), who = img(`pe-${id}`, 1920, inner), f = fix(inner); bg.style.top = '-80px'
     f.style.transform = `translate(${FX[0]}px,${FX[1]}px)`
@@ -174,8 +174,8 @@
   const at = (i) => [REST(i)[0] + (FX[0] - CROP[0]) * SC, REST(i)[1] + (FX[1] - CROP[1]) * SC]
   const [f0, f1, f2] = [at(0), at(1), at(2)]
   const thread = line(wall, 2600, 1300, pick(
-    `M-30 ${f0[1] + 70}C120 ${f0[1] + 120} 300 ${f0[1] - 70} ${f0}C${f0[0] + 200} ${f0[1] + 58} ${f1[0] - 260} ${f1[1] + 110} ${f1}C${f1[0] + 210} ${f1[1] - 90} ${f2[0] - 240} ${f2[1] - 60} ${f2}C${f2[0] + 60} ${f2[1] + 30} 1850 ${f2[1] + 96} 1900 ${f2[1] + 116}`,
-    `M440 ${f0[1] + 60}C600 ${f0[1] + 110} 780 ${f0[1] - 60} ${f0}C${f0[0] + 220} ${f0[1] + 70} ${f1[0] - 420} ${f1[1] - 130} ${f1}C${f1[0] + 330} ${f1[1] + 100} ${f2[0] - 360} ${f2[1] - 120} ${f2}C${f2[0] + 120} ${f2[1] + 50} 1300 ${f2[1] - 30} 1500 ${f2[1] + 10}`), 8)
+    `M-30 ${f0[1] + 70}C120 ${f0[1] + 120} 300 ${f0[1] - 70} ${f0}C${f0[0] + 200} ${f0[1] + 58} ${f1[0] - 260} ${f1[1] + 110} ${f1}C${f1[0] + 210} ${f1[1] - 90} ${f2[0] - 240} ${f2[1] - 60} ${f2}C${f2[0] + 8} ${f2[1] + 70} ${f2[0] - 14} ${f2[1] + 150} ${f2[0] + 90} ${f2[1] + 160}C${f2[0] + 220} ${f2[1] + 170} 1840 ${f2[1] + 126} 1900 ${f2[1] + 116}`,
+    `M440 ${f0[1] - 30}C600 ${f0[1] + 34} 780 ${f0[1] - 70} ${f0}C${f0[0] + 230} ${f0[1] + 120} ${f1[0] - 210} ${f1[1] - 200} ${f1}C${f1[0] + 230} ${f1[1] + 190} ${f2[0] - 210} ${f2[1] - 200} ${f2}C${f2[0] + 8} ${f2[1] + 60} ${f2[0] - 6} ${f2[1] + 106} ${f2[0] + 90} ${f2[1] + 110}C${f2[0] + 220} ${f2[1] + 116} 1400 ${f2[1] + 90} 1500 ${f2[1] + 90}`), 8)
   if (TALL) thread.style.zIndex = 2
 
   // ══ World 4 · Ares ═════════════════════════════════════════════════════
@@ -188,9 +188,9 @@
   const aVillage = A('ar-village', 1.9), aGlow = A('ar-lampglow', 1), aProm = A('ar-promenade', 1), aRail = A('ar-rail', 1), aLamp = A('ar-lamp', 1)
   const lampOff = { n: svgEl(aIn, 200, 100, '<path d="M0 34h88l-14 16h-60z" fill="#3A4468"/>'), D: 1, x: 256, y: 380 }
   const night = el('div', '', aIn) // under the track: the light goes out, the track does not
-  const home = { n: line(aIn, 2400, 1240, `M0 830C120 836 240 850 360 834C500 816 620 786 740 800C850 812 884 870 892 950C898 1020 880 1060 910 1124`, 8), D: 1, x: -240, y: -80 }
+  const home = { n: line(aIn, 2400, 1240, `M0 830C120 834 250 836 338 880C430 926 420 1088 540 1120C650 1146 800 1140 940 1130`, 8), D: 1, x: -240, y: -80 }
   const ME = [520, 1044], me = { n: img('pe-me', 420, aIn), D: 0.96, x: ME[0] - 189, y: ME[1] - 684 * 1.02, k: 0.9 }
-  const homeFixAt = [ME[0] + 150, 1044]
+  const homeFixAt = [700, 1050]
   const homeFix = { n: fix(aIn), D: 1, x: homeFixAt[0], y: homeFixAt[1] }
   night.style.cssText = 'left:-300px;top:-200px;width:2600px;height:1600px;background:radial-gradient(circle at 780px 740px,rgba(10,15,34,.72),rgba(10,15,34,.5) 420px,rgba(10,15,34,0) 1050px)'
   const endName = el('div', 'd light', aIn, 'Álvaro Freire'); endName.id = 'endname'
@@ -201,8 +201,8 @@
   // ══ Type in the corner ═════════════════════════════════════════════════
   const tag = (name, sub, from, to, cls = 'light') => ({ n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
   const tags = [
-    tag('RUMI', 'GPS collars for cattle', 3.25, 7.0), tag('Head of Software', 'Innogando, makers of RUMI', 8.5, 9.98),
-    tag('Trazea', 'co-founder, food traceability', 11.0, 15.15, ''), tag('Aurasia', 'building it now, in tests with dental clinics', 16.9, 21.25),
+    tag('RUMI', 'GPS collars for cattle', 3.25, 7.0), tag('Head of Software', 'Innogando, makers of RUMI', 8.5, 9.98, 'light narrow'),
+    tag('Trazea', 'co-founder, food traceability', 11.0, 13.75, ''), tag('Aurasia', 'building it now, in tests with dental clinics', 16.9, 21.25),
   ]
   const place = el('div', 'place', type, '<div class="m">43.36° N · 7.47° W\nAbadín, Lugo</div>')
   const count = el('div', '', type, '9'), countL = el('div', 'm', type, 'people write\nthe software')
@@ -218,7 +218,7 @@
 
   // ═══════════════════════════════════════════════════════════════════════
   const FIXES = [4.78, 4.94, 5.1, 5.26, 5.42, 5.58, 5.74, 5.9]
-  const ROWS = [13.9, 14.25, 14.6, 14.95]
+  const ROWS = [13.72, 13.98, 14.24, 14.5]
 
   function drawValley(t) {
     const on = t < 16.06; show(valley, on); if (!on) return
@@ -236,7 +236,7 @@
     const up = seg(t, 7.2, 1.5, out); put(cam, sun, TALL ? 1010 : 1296, lerp(620, 246, up)); op(sun.n, 1 - noon)
     put(cam, far)
     const nm = seg(t, 7.42, 1.05, out); show(name.n, t > 7.4 && t < 10.9); op(name.n, 1 - seg(t, 10.5, 0.4, linear))
-    if (t > 7.4 && t < 10.9) put(cam, name, 0, lerp(620, TALL ? 18 : 214, nm))
+    if (t > 7.4 && t < 10.9) put(cam, name, 0, lerp(620, TALL ? 18 : 112, nm))
     put(cam, ridge); put(cam, rotors)
     for (const [i, g] of [...rotors.n.children].entries()) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) rotate(${(t * 58 + i * 47) % 360})`)
     put(cam, fog, Math.sin(t * 0.23) * 40 + t * 9 - 60); op(fog.n, 1 - noon * 0.8)
@@ -265,10 +265,10 @@
   }
 
   function drawKitchen(t) {
-    const on = between(t, 9.9, 16.06); show(kitchen, on); show(shade, on && t > 14.9); if (!on) return
+    const on = between(t, 9.9, 16.06); show(kitchen, on); show(shade, on && t > 15.15); if (!on) return
     const cam = kitchenCam(t)
-    put(cam, kWall); put(cam, kShaft); op(kShaft.n, 1 - seg(t, 15.0, 0.6, soft)); put(cam, kBack); put(cam, ticket); put(cam, kCounter); put(cam, tin)
-    const arrive = seg(t, 11.15, 1.15, out), go = seg(t, 13.72, 0.62, leave), hold = Math.sin(t * 2.3) * 3, press = clamp(Math.min((t - 13.3) / 0.1, (13.62 - t) / 0.16))
+    put(cam, kWall); put(cam, kShaft); op(kShaft.n, 1 - seg(t, 15.2, 0.45, soft)); put(cam, kBack); put(cam, ticket); put(cam, kCounter); put(cam, tin)
+    const arrive = seg(t, 11.15, 1.15, out), go = seg(t, 13.6, 0.58, leave), hold = Math.sin(t * 2.3) * 3, press = clamp(Math.min((t - 13.3) / 0.1, (13.62 - t) / 0.16))
     put(cam, phone, (1 - arrive) * 330 + go * 380 + hold, (1 - arrive) * 900 + go * 900 + Math.cos(t * 1.7) * 3 + press * 5, 1, (1 - arrive) * 9 + go * 10); if (go >= 1 || arrive <= 0) show(phone.n, false)
     // The viewfinder searches, then settles on the label
     const settle = seg(t, 12.0, 1.0, move), wob = 1 - seg(t, 12.7, 0.4, soft), vx = lerp(-90, 0, settle) + Math.sin(t * 5) * 5 * wob, vy = lerp(70, 0, settle) + Math.cos(t * 4.1) * 5 * wob, vs = lerp(0.86, 1.06, settle)
@@ -278,7 +278,7 @@
     op(flash, t < 13.44 ? 0 : (1 - seg(t, 13.44, 0.34, soft)) * 0.96); show(flash, t >= 13.42 && t < 13.8)
     VALUES.forEach((n, i) => { const k = clamp(Math.ceil(((t - ROWS[i]) / 0.24) * n.len) / n.len); show(n, k > 0); n.style.clipPath = `inset(-6px ${((1 - k) * 100).toFixed(2)}% -6px -6px)` })
     // The day runs out
-    const d1 = seg(t, 14.95, 0.55, soft), d2 = seg(t, 15.4, 0.52, soft), mix = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)))
+    const d1 = seg(t, 15.2, 0.42, soft), d2 = seg(t, 15.48, 0.46, soft), mix = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)))
     shade.style.background = `rgb(${mix(mix([255, 255, 255], [240, 176, 122], d1), [56, 70, 126], d2)})`
   }
 
@@ -287,9 +287,9 @@
     op(clinic, seg(t, 15.9, 0.16, linear))
     const cam = clinicCam(t); put(cam, cOut); put(cam, cWall); put(cam, clock); put(cam, cDesk)
     const buzz = between(t, 16.5, 16.76) || between(t, 16.86, 17.12) ? Math.sin(t * 190) * 2.6 : 0; put(cam, cPhone, buzz)
-    const wake = seg(t, 16.52, 0.3, soft), on2 = wake * (1 + 0.16 * (between(t, 17.9, 18.4) ? 1 - seg(t, 17.95, 0.4) : 0)); op(lit, wake); show(lit, wake > 0)
+    const wake = seg(t, 16.52, 0.3, soft), on2 = wake * (1 + 0.16 * (between(t, 17.6, 18.1) ? 1 - seg(t, 17.65, 0.4) : 0)); op(lit, wake); show(lit, wake > 0)
     put(cam, glow); op(glow.n, Math.min(1, on2)); show(glow.n, wake > 0); put(cam, beam); op(beam.n, seg(t, 16.7, 0.7, soft)); show(beam.n, t > 16.7)
-    SAY.forEach((s, i) => { const t0 = [16.95, 17.95, 19.6][i], a = seg(t, t0, 0.5); show(BUB[i], t >= t0 - 0.08); BUB[i].style.scale = lerp(0.6, 1, seg(t, t0 - 0.08, 0.3)); show(s.n, t >= t0); if (t >= t0) { put(cam, s, 0, (1 - a) * 26); op(s.n, seg(t, t0, 0.22, linear) * (i === 0 ? lerp(1, 0.72, seg(t, 17.95, 0.5)) : 1)); s.n.style.setProperty('--bar', seg(t, t0 + 0.05, 0.5, move)) } })
+    SAY.forEach((s, i) => { const t0 = [16.95, 17.65, 19.6][i], a = seg(t, t0, 0.5); show(BUB[i], t >= t0 - 0.08); BUB[i].style.scale = lerp(0.6, 1, seg(t, t0 - 0.08, 0.3)); show(s.n, t >= t0); if (t >= t0) { put(cam, s, 0, (1 - a) * 26); op(s.n, seg(t, t0, 0.22, linear) * (i === 0 ? lerp(1, 0.72, seg(t, 17.65, 0.5)) : 1)); s.n.style.setProperty('--bar', seg(t, t0 + 0.05, 0.5, move)) } })
     put(cam, chairs)
   }
 
@@ -330,7 +330,7 @@
 
   function drawType(t) {
     for (const g of tags) rise(g.n, ...CORNER, 140, t, g.from, g.to)
-    rise(place, ...(TALL ? [64, 64] : [96, 84]), 110, t, -1, 2.55)
+    rise(place, ...(TALL ? [64, 64] : [96, 84]), 110, t, -1, pick(2.55, 1.98))
     const c0 = 4.62, n = 1 + FIXES.filter((f) => t >= f).length
     count.textContent = n; rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 236 : 268, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)
   }
