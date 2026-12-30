@@ -11,6 +11,7 @@ import * as ar from '../../film/art/ares.mjs'
 import * as pe from '../../film/art/people.mjs'
 import * as wo from '../../film/art/workshop.mjs'
 import * as of from '../../film/art/office.mjs'
+import * as co from '../../film/art/coast.mjs'
 import { rng, f } from '../../film/art/lib.mjs'
 import { sheet, night } from './print.mjs'
 
@@ -171,19 +172,31 @@ const pools = `<radialGradient id="pl"><stop offset="0" stop-color="#F9DFA6" sto
 const hallBack = (hour) => sheet({ box: HALL_BOX, body: at(hour, of.hallBack(), { tint: [96, 122, 160], hue: 0.36, level: 0.25, gamma: 1.7, keep: ['#FCE3AC'] }) + (hour === 'night' ? pools : '') })
 const hallFront = (hour) => sheet({ box: HALL_BOX, body: at(hour, of.hallFront(), { tint: [140, 146, 156], hue: 0.78, level: 0.66, gamma: 1.5, keep: ['#A9CDB4', '#8FB0C2', '#E0DCCB', '#D9A08C'] }) })
 
+// ── The headland at A Coruña: the lighthouse is lit at night ──────────
+const COAST_BOX = co.COAST
+const SHORE = { tint: [104, 140, 186], hue: 0.42, level: 0.44, gamma: 1.6, keep: ['#FCE3AC'] }
+const [bx, by] = co.LAMP
+const beam = `<linearGradient id="bm" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="120" y2="250"><stop offset="0" stop-color="#FCE3AC" stop-opacity=".62"/><stop offset=".5" stop-color="#FCE3AC" stop-opacity=".16"/><stop offset="1" stop-color="#FCE3AC" stop-opacity="0"/></linearGradient><path d="M${bx} ${by - 12}L0 90V400L${bx} ${by + 12}Z" fill="url(#bm)"/><radialGradient id="bh"><stop offset="0" stop-color="#FCE3AC" stop-opacity=".7"/><stop offset="1" stop-color="#FCE3AC" stop-opacity="0"/></radialGradient><circle cx="${bx}" cy="${by}" r="150" fill="url(#bh)"/>`
+const coastBack = (hour) => sheet({ box: COAST_BOX, body: (hour === 'night' ? nightSky(...COAST_BOX, 33, 150) + beam : co.sky()) + at(hour, co.farSea(), SHORE) })
+const coastFront = (hour) => sheet({ box: COAST_BOX, body: at(hour, co.nearSea() + co.hill() + co.tower(), SHORE) + at(hour, co.people(), { ...SHORE, hue: 0.76, level: 0.72, gamma: 1.45 }) })
+
 /** viewBox of each stage, shared by its art and its live layer. */
-export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, ares: ARES_BOX }
+export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, ares: ARES_BOX, coast: COAST_BOX }
 
 const both = (make) => ({ day: () => make('day'), night: () => make('night') })
+/** Out of focus behind the hero. Blurring it would cost a phone more than
+    drawing the page, so it ships already blurred: `backdrop.mjs` renders
+    these two to public/backdrop, and the OG image draws them itself. */
+export const backdrops = { valley: both(valley) }
 /** Every file the site serves: name → { day, night }, or night alone. */
 export const plates = {
   cow: { day: cowDay, night: cowNight },
-  valley: both(valley),
   'pasture-back': both(pastureBack), 'pasture-front': both(pastureFront),
   'kitchen-back': both(kitchenBack), 'kitchen-front': both(kitchenFront),
   'bench-back': both(benchBack), 'bench-front': both(benchFront),
   'shelf-mugs': shelf(of.mugs), 'shelf-leads': shelf(of.leads), 'shelf-clock': shelf(of.clock), 'shelf-phone': shelf(of.phone, SCREEN),
   'hall-back': both(hallBack), 'hall-front': both(hallFront),
+  'coast-back': both(coastBack), 'coast-front': both(coastFront),
   farmer: both(farmer), cook: both(cook), receptionist: both(receptionist),
   'clinic-back': { night: clinicBack }, 'clinic-front': { night: clinicFront },
   'ares-back': { night: aresBack }, 'ares-front': { night: aresFront },

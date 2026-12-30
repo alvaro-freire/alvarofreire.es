@@ -37,7 +37,7 @@ npm run lint
 | Animations   | CSS + one IntersectionObserver component (`MotionObserver`); React `<ViewTransition>` for page changes. No animation library. |
 | Film         | 30 s self-presentation, `film/` (HyperFrames composition, own toolchain, not a dependency of the site) → `public/film/` |
 | Illustration | The film's hand-authored SVG drawings (`film/art/*.mjs`), turned into static scene files at build time (`components/scenes/`). No raster art, no image generation. |
-| Fonts        | Archivo (display, variable width) self-hosted subset via `next/font/local` (`app/fonts/`); Instrument Sans (text, 400) and Spline Sans Mono (annotations, 400/500) via `next/font/google`. `archivo-expanded-800.ttf` is only for the OG image (satori can't read woff2) |
+| Fonts        | All self-hosted via `next/font/local` and cut by `app/fonts/subset.py` to the weights, widths and characters the site prints: Archivo Expanded (display, 700–800), Instrument Sans (text, 400), Spline Sans Mono (annotations, 400), plus Archivo condensed for figures (not preloaded). `archivo-expanded-800.ttf` is only for the OG image (satori can't read woff2) |
 | Theming      | Light/dark via CSS variables — system preference by default, manual override persisted in `localStorage` |
 | Linting      | ESLint 9 (flat config) with `eslint-config-next/core-web-vitals` |
 | Build output | Standalone (`next.config.js` -> `output: 'standalone'`)         |
@@ -95,7 +95,7 @@ lib/
                        hero headline (`headlineLines`), the last milestone and the closing line (`why`)
   film.js              Title, chapters and transcript of the film (player, transcript, VideoObject JSON-LD)
   evidence.js          Verbatim content shown as evidence, copied from the public product sites, never invented
-app/fonts/             Self-hosted Archivo subset (woff2), OG-only ttf, OFL license + regeneration notes
+app/fonts/             Self-hosted font subsets (woff2), `subset.py` that cuts them, OG-only ttf, OFL licenses
 app/icon.svg           Brand icon (ink square, yellow trace). The PNG app icons in
                        public/ (android-chrome-*, apple-touch-icon, favicon.ico) are
                        rendered from this file; regenerate them together if it changes
@@ -231,13 +231,14 @@ System preference by default (`@media (prefers-color-scheme: dark)`, gated `:not
 
 ### Typography (`@theme inline` in `globals.css` + `next/font` in `layout.js`)
 
-Archivo is **self-hosted** (`app/fonts/archivo-wdth-700-800.woff2`, OFL): a variable subset restricted to weights 700–800 with the full width axis, 60 kB instead of Google's 90 kB full-range file. The hero `<h1>` (or, on phones, the pasture art beside it) is the LCP element and repaints when Archivo arrives, so this file's size is the single biggest performance lever on mobile — never load Archivo from Google Fonts again or widen the range without re-measuring Lighthouse. Instrument Sans (400 only) and Spline Sans Mono (400, 500) come from `next/font/google` with explicit weights for the same reason. Regeneration steps in `app/fonts/README.md`.
+All fonts are **self-hosted** (`app/fonts/`, OFL) and cut to what the site prints: 44 kB for the three faces of the first screen instead of 113. They are what the first paint waits for, so their size is the biggest performance lever on mobile: never load them from Google Fonts again, and re-measure Lighthouse before adding a weight, a width or an alphabet. Archivo has **one width** in headings (116, baked in, so `font-stretch` does nothing) and the condensed figures are a separate file. Regeneration steps in `app/fonts/README.md`.
 
 | Family            | next/font var      | Tailwind family | Role                                                        |
 |-------------------|--------------------|-----------------|-------------------------------------------------------------|
-| Archivo (variable, wdth axis, self-hosted 700–800) | `--font-archivo` | `font-display` | Display: headings at `font-stretch: 116%` (expanded), big metric numerals at `68%` (condensed, `.numeral`) |
+| Archivo Expanded (700–800) | `--font-archivo` | `font-display` | Display: every heading and the names in the stages |
+| Archivo condensed (700)    | `--font-archivo-numerals` | via `.numeral` | Big figures only, digits and basic Latin |
 | Instrument Sans   | `--font-instrument` | `font-sans`    | Reading text (body default)                                 |
-| Spline Sans Mono  | `--font-spline`    | `font-mono`     | Annotations: axis labels, dates, tags, kickers, blog meta, readouts |
+| Spline Sans Mono (400) | `--font-spline`    | `font-mono`     | Annotations: axis labels, dates, tags, kickers, blog meta, readouts |
 
 The `next/font` variables are named differently from Tailwind's `--font-*` theme variables on purpose — v4 generates `--font-display`/`--font-sans`/`--font-mono` itself and the names would collide.
 

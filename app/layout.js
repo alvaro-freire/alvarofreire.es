@@ -1,7 +1,6 @@
 import './globals.css'
 import { ViewTransition } from 'react'
 import localFont from 'next/font/local'
-import { Instrument_Sans, Spline_Sans_Mono } from 'next/font/google'
 import Script from 'next/script'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
@@ -15,33 +14,39 @@ import { profile, metaDescription, sameAs } from '@/lib/profile'
 // no JS for the theme: the CSS media query resolves before any script runs.
 const initScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){d.setAttribute('data-theme',t)}}catch(e){}})()`
 
-// Archivo is self-hosted as a variable subset (weights 700–800, full width
-// axis, latin) — 60 kB instead of Google's 90 kB full-range file. The hero
-// <h1> is the LCP element and repaints when this font arrives, so its size
-// is the one that matters. Regenerate with fontTools' varLib.instancer
-// (see app/fonts/README.md).
+// All self-hosted and cut to what the site prints (app/fonts/subset.py):
+// 44 kB for the three faces of the first screen, where Google's files are
+// 143. The first paint waits for them, so their size is the one that matters.
 const archivo = localFont({
-  src: './fonts/archivo-wdth-700-800.woff2',
+  src: './fonts/archivo-expanded.woff2',
   weight: '700 800',
-  style: 'normal',
   display: 'swap',
   variable: '--font-archivo',
-  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
   adjustFontFallback: 'Arial',
 })
 
-const instrumentSans = Instrument_Sans({
-  subsets: ['latin'],
-  weight: ['400'],
+// Condensed figures: below the fold, so they are fetched when reached
+const numerals = localFont({
+  src: './fonts/archivo-numerals.woff2',
+  weight: '700',
+  display: 'swap',
+  preload: false,
+  variable: '--font-archivo-numerals',
+})
+
+const instrumentSans = localFont({
+  src: './fonts/instrument-400.woff2',
+  weight: '400',
   display: 'swap',
   variable: '--font-instrument',
 })
 
-const splineSansMono = Spline_Sans_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const splineSansMono = localFont({
+  src: './fonts/spline-mono-400.woff2',
+  weight: '400',
   display: 'swap',
   variable: '--font-spline',
+  adjustFontFallback: false,
 })
 
 const description = metaDescription
@@ -121,7 +126,7 @@ export default function RootLayout({ children }) {
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${archivo.variable} ${instrumentSans.variable} ${splineSansMono.variable} antialiased`}
+      className={`${archivo.variable} ${numerals.variable} ${instrumentSans.variable} ${splineSansMono.variable} antialiased`}
     >
       <body className="font-sans bg-background text-primary min-h-screen flex flex-col">
         <Script id="theme-init" strategy="beforeInteractive">

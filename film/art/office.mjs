@@ -89,7 +89,7 @@ const HAIR = [['#2A211C', '#110C09', '#5B4A3E'], ['#6E3C22', '#3E1F10', '#A9683F
 const SKIN = [['#D39A74', '#9C6243'], ['#B97E58', '#7C4A2E'], ['#E6B793', '#AE7A58'], ['#8A5A3E', '#553322']]
 
 // Someone from behind, seated: 300 wide, base at y = 0, head top about -395
-const person = (r) => {
+export const person = (r) => {
   const pick = (a) => a[Math.floor(r() * a.length)]
   const [c, cd, cl] = pick(HOODS), [h, hd, hl] = pick(HAIR), [s, sd] = pick(SKIN), style = Math.floor(r() * 6)
   const head = 'M-54 -286C-58 -352 -30 -384 0 -384C30 -384 58 -352 54 -286C54 -248 42 -222 26 -212Q0 -202 -26 -212C-42 -222 -54 -248 -54 -286Z'

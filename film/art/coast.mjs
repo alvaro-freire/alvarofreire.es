@@ -1,0 +1,76 @@
+/**
+ * The headland at A Coruña: the Atlantic, the Torre de Hércules and people
+ * sitting on the grass looking at it. Website only (home, The Atlantic
+ * Community). Frame 2160 × 1080. Back: sky and open sea. Front: the water
+ * the name stands in, the hill, the tower, the people.
+ */
+import { shape, lin, rad, f, rng, spline } from './lib.mjs'
+import { person } from './office.mjs'
+
+export const COAST = [0, 0, 2160, 1080]
+/** Foot of the tower's door, and the way up to it: where the track goes. */
+export const TOWER = [1560, 690]
+const SEA = { far: '#9DBEC2', mid: '#6FA3AC', near: '#4C8792', deep: '#2F6572', foam: '#EAF1EA' }
+const STONE = { a: '#D9C7A2', d: '#8F7A56', l: '#F3E7C8', line: '#A38C63' }
+const GRASS = { a: '#7FA06A', d: '#3F6A47', l: '#B4C98C', near: '#4F7F54', nearD: '#24482F' }
+
+export const sky = () => `<linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE0DF"/><stop offset=".55" stop-color="#EFEBDA"/><stop offset="1" stop-color="#F8E2B6"/></linearGradient><path d="M0 0H2160V640H0Z" fill="url(#csky)"/>
+  <path d="M120 150c90 -16 210 -18 330 -6c70 8 130 4 190 -4c-70 28 -160 34 -250 26c-100 -8 -190 -4 -270 -16ZM1680 96c70 -14 180 -14 260 -4c60 6 110 2 160 -6c-60 26 -140 30 -210 24c-80 -6 -150 -2 -210 -14ZM880 232c60 -10 130 -10 190 -2c40 4 80 2 110 -4c-50 18 -110 20 -160 16c-54 -4 -100 -2 -140 -10Z" fill="#FBF7EA" opacity=".9"/>`
+
+const swell = (y, amp, step, seed) => { const r = rng(seed); const pts = []; for (let x = -60; x <= 2420; x += step) pts.push([x, y + (r() - 0.5) * amp]); return spline(pts, false, 1) }
+const glint = (seed, n, y0, y1, w, color, x1 = 2160) => { const r = rng(seed); let d = ''; for (let i = 0; i < n; i++) { const v = r(); d += `M${f(r() * x1)} ${f(y0 + v * (y1 - y0))}h${f(w * (0.35 + v * 0.9))}` } return `<path d="${d}" stroke="${color}" stroke-width="4" stroke-linecap="round" fill="none"/>` }
+
+export const farSea = () => `${shape('M0 440H2160V900H0Z', SEA.far, [lin(SEA.mid, 0, 760, 0, 440, 0.95), lin('#F8E2B6', 0, 440, 0, 500, 0.8)])}${glint(3, 60, 452, 560, 90, '#D7E6E0')}
+  <path d="M250 436h26l8 -14h36l10 14h44l-10 12h-104z" fill="#7E8F86"/><path d="M292 422v-14h16v14z" fill="#B9503C"/>`
+
+/** The water in front of the letters. */
+export const nearSea = () => `
+  ${shape(`${swell(596, 26, 180, 21)}V1080H-60Z`, SEA.mid, [lin(SEA.near, 0, 760, 0, 600, 0.95)])}<path d="${swell(596, 26, 180, 21)}" stroke="${SEA.foam}" stroke-width="7" fill="none" opacity=".85"/>
+  ${glint(7, 34, 618, 690, 120, '#A9CCCB')}
+  ${shape(`${swell(690, 30, 220, 34)}V1080H-60Z`, SEA.near, [lin(SEA.deep, 0, 860, 0, 700, 0.95)])}<path d="${swell(690, 30, 220, 34)}" stroke="${SEA.foam}" stroke-width="6" fill="none" opacity=".6"/>
+  ${glint(11, 22, 716, 800, 150, '#7FB0B4')}`
+
+const HILL = 'M1010 900C1060 850 1090 800 1150 776C1220 752 1300 742 1380 716C1460 690 1500 684 1570 686C1680 690 1760 720 1850 742C1960 768 2070 776 2200 780V1100H1010Z'
+export const hill = () => {
+  const r = rng(9)
+  let rocks = ''
+  for (const [x, y, w, h] of [[1000, 900, 130, 80], [1076, 846, 104, 66], [930, 948, 150, 70], [1130, 800, 74, 40]]) rocks += shape(`M${x} ${y + h}L${x + w * 0.1} ${y + h * 0.3}L${x + w * 0.42} ${y}L${x + w * 0.8} ${y + h * 0.18}L${x + w} ${y + h}Z`, '#8A8F88', [lin('#4A524E', x, y + h, x + w * 0.8, y, 0.95)])
+  let tufts = ''
+  for (let i = 0; i < 60; i++) { const x = 1180 + r() * 960, y = 790 + r() * 120; tufts += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 8)} -${f(9 + r() * 9)}` }
+  return `${rocks}${shape(HILL, GRASS.a, [lin(GRASS.d, 1010, 1040, 1420, 720, 0.95), rad(GRASS.l, 1700, 730, 330, 60, 0.95)])}
+  ${shape('M1548 690C1520 730 1580 760 1520 800C1450 846 1300 860 1250 930C1222 970 1230 1040 1240 1100H1420C1400 1020 1420 960 1480 916C1560 858 1640 830 1624 780C1612 744 1586 726 1592 690Z', '#E5D8B8', [lin('#A8936A', 1240, 1080, 1560, 740, 0.7)])}
+  <path d="${tufts}" stroke="${GRASS.d}" stroke-width="4" stroke-linecap="round" opacity=".7"/>`
+}
+
+/** Torre de Hércules: the square shaft, the ledge that winds up it, the two turrets. */
+export const tower = () => {
+  const x0 = 1470, x1 = 1650, top = 226, foot = 700
+  const win = (x, y, w = 20, h = 34) => `<path d="M${x - w / 2 - 5} ${y - 6}h${w + 10}v${h + 12}h-${w + 10}z" fill="${STONE.l}"/><path d="M${x - w / 2} ${y}h${w}v${h}h-${w}z" fill="#4A4636"/>`
+  let courses = ''
+  for (let y = top + 34; y < foot - 10; y += 22) courses += `M${x0 + 4} ${y}H${x1 - 4}`
+  const ledge = [[foot - 62, foot - 128], [foot - 150, foot - 216], [foot - 238, foot - 304], [foot - 326, foot - 392]].map(([a, b]) => `<path d="M${x0} ${a}L${x1} ${b}V${b + 13}L${x0} ${a + 13}Z" fill="${STONE.l}"/><path d="M${x0} ${a + 13}L${x1} ${b + 13}" stroke="${STONE.d}" stroke-width="5"/>`).join('')
+  return `<ellipse cx="1590" cy="702" rx="170" ry="16" fill="${GRASS.d}" opacity=".6"/>
+  ${shape(`M${x0 - 34} 672H${x1 + 34}V706H${x0 - 34}Z`, '#C9B78F', [lin(STONE.d, x0 - 34, 706, x1, 676, 0.9)])}
+  ${shape(`M${x0} ${top}H${x1}V676H${x0}Z`, STONE.a, [lin(STONE.d, x0 - 10, 520, x0 + 130, 480, 0.95), rad(STONE.l, x1 - 24, 420, 60, 230, 0.8)])}
+  <path d="${courses}" stroke="${STONE.line}" stroke-width="2" opacity=".5"/>${ledge}
+  ${win(1520, 282)}${win(1560, 282)}${win(1600, 282)}${win(1540, 372)}${win(1584, 350)}${win(1530, 466)}${win(1592, 440)}${win(1540, 556)}${win(1596, 530)}
+  <path d="M1546 676v-44a16 16 0 0 1 32 0v44z" fill="#4A4636"/>
+  ${shape(`M${x0 - 10} ${top - 4}H${x1 + 10}V${top + 18}H${x0 - 10}Z`, STONE.l, [lin(STONE.d, x0, top + 20, x0 + 150, top - 4, 0.7)])}<path d="M${x0 - 4} ${top - 22}h12v18h-12zM${x1 - 8} ${top - 22}h12v18h-12z" fill="${STONE.a}"/>
+  ${shape(`M1508 ${top - 4}V${top - 74}H1612V${top - 4}Z`, STONE.a, [lin(STONE.d, 1500, top, 1596, top - 40, 0.95)])}<path d="M1500 ${top - 82}H1620V${top - 70}H1500Z" fill="${STONE.l}"/>${win(1560, top - 54, 16, 28)}
+  ${shape(`M1526 ${top - 82}V${top - 124}H1594V${top - 82}Z`, STONE.a, [lin(STONE.d, 1520, top - 80, 1584, top - 110, 0.95)])}<path d="M1520 ${top - 132}H1600V${top - 122}H1520Z" fill="${STONE.l}"/>
+  <path d="M1538 ${top - 132}V${top - 164}H1582V${top - 132}Z" fill="#FCE3AC"/><path d="M1538 ${top - 132}V${top - 164}M1553 ${top - 132}V${top - 164}M1567 ${top - 132}V${top - 164}M1582 ${top - 132}V${top - 164}" stroke="#4A4636" stroke-width="4"/>
+  ${shape(`M1530 ${top - 162}C1534 ${top - 196} 1586 ${top - 196} 1590 ${top - 162}Z`, '#5B6B60', [lin('#2A332C', 1530, top - 160, 1580, top - 190, 0.95)])}<path d="M1560 ${top - 188}V${top - 214}" stroke="#4A4636" stroke-width="5"/>`
+}
+export const LAMP = [1560, 80]
+
+/** The slope closest to you and who is on it. */
+export const people = () => {
+  const r = rng(27)
+  const at = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${person(r)}</g>`
+  const back = [[226, 0.5], [364, 0.52], [566, 0.5], [700, 0.53], [842, 0.5]].map(([x, k], i) => at(x, 960 + (i % 2) * 6, k)).join('')
+  const front = [[90, 0.86], [330, 0.9], [596, 0.86], [850, 0.9], [1100, 0.84], [1900, 0.9], [2120, 0.86]].map(([x, k], i) => at(x, 1096 + (i % 3) * 8, k)).join('')
+  let blades = ''
+  for (let i = 0; i < 150; i++) { const x = r() * 2160, y = 948 + r() * 120; blades += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 12)} -${f(14 + r() * 16)}` }
+  return `${shape('M-20 884C160 862 420 868 640 888C860 908 1000 936 1240 952C1500 968 1800 950 2180 920V1100H-20Z', GRASS.near, [lin(GRASS.nearD, 0, 1090, 0, 890, 0.95), rad(GRASS.a, 420, 890, 420, 40, 0.8)])}
+  <path d="${blades}" stroke="${GRASS.a}" stroke-width="4" stroke-linecap="round" opacity=".6"/>${back}${front}`
+}

@@ -40,8 +40,11 @@ export function tufts(seed, n, [x0, y0, x1, y1], h, colors, w = 3) {
   const r = rng(seed)
   const d = colors.map(() => '')
   for (let i = 0; i < n; i++) {
-    const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), k = h * (0.55 + r() * 0.9) * (0.6 + 0.4 * (y - y0) / (y1 - y0 || 1)), c = Math.floor(r() * colors.length)
-    d[c] += `M${f(x)} ${f(y)}q${f(-k * 0.1)} ${f(-k * 0.5)} ${f(-k * 0.32)} ${f(-k * 0.8)}M${f(x)} ${f(y)}q0 ${f(-k * 0.6)} ${f(k * 0.06)} ${f(-k)}M${f(x)} ${f(y)}q${f(k * 0.1)} ${f(-k * 0.45)} ${f(k * 0.36)} ${f(-k * 0.72)}`
+    const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), size = h * (0.55 + r() * 0.9) * (0.6 + 0.4 * (y - y0) / (y1 - y0 || 1)), c = Math.floor(r() * colors.length)
+    // Three blades from one root, in steps of an eighth: equal tufts are equal
+    // text, which is what makes a meadow compress
+    const k = Math.max(1, Math.round((size / h) * 8)) * h / 8
+    d[c] += `M${Math.round(x)} ${Math.round(y)}q${f(-k * 0.1)} ${f(-k * 0.5)} ${f(-k * 0.32)} ${f(-k * 0.8)}m${f(k * 0.32)} ${f(k * 0.8)}q0 ${f(-k * 0.6)} ${f(k * 0.06)} ${f(-k)}m${f(-k * 0.06)} ${f(k)}q${f(k * 0.1)} ${f(-k * 0.45)} ${f(k * 0.36)} ${f(-k * 0.72)}`
   }
   return d.map((p, i) => `<path d="${p}" stroke="${colors[i]}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`).join('')
 }

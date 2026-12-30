@@ -11,7 +11,9 @@ Personal website. Built with Next.js 16 and Tailwind CSS 4, blog in MDX.
 - **Styling**: Tailwind CSS 4 (CSS-first theme in `app/globals.css`) with a custom design system ("Field telemetry")
 - **Motion**: CSS + one small IntersectionObserver component; React `<ViewTransition>` for page changes. No animation library.
 - **Blog**: MDX files in `content/posts/`, compiled with `next-mdx-remote/rsc` + `gray-matter`
-- **Fonts**: Archivo (display, self-hosted variable subset in `app/fonts/`), Instrument Sans (text), Spline Sans Mono (annotations) via `next/font/google`
+- **Fonts**: Archivo (display), Instrument Sans (text), Spline Sans Mono (annotations), self-hosted and cut to what the site prints (`app/fonts/`)
+- **Film**: a 30 s self-presentation drawn, scored and animated in code, in `film/` ([HyperFrames](https://github.com/heygen-com/hyperframes); see `film/README.md`)
+- **Illustration**: the film's hand-written SVG drawings, served as static files
 - **Theme**: Light/dark, system preference by default, manual toggle persisted in `localStorage`
 - **Build**: Standalone output, fully static (blog included)
 - **Node**: 22.x or higher
@@ -71,12 +73,12 @@ app/
   scenes/[file]/       Static scene art (/scenes/<name>-day.svg, -night.svg)
   fonts/               Self-hosted Archivo subset (OFL) + regeneration notes
 components/
+  Film.js              Hero and player: the still and the video share one frame
   Navigation.js        Fixed nav with mobile menu + theme toggle
-  Footer.js            Footer with contact + social links
-  SectionAxis.js       Tick-marked section separator
+  Footer.js            Every page ends in Ares at night
+  SectionAxis.js       Tick-marked section heading
   ThemeToggle.js       Light/dark switch
-  Trace.js             Hero GPS track (signature element)
-  scenes/              Illustrated plates: pasture, kitchen, clinic, workshop, ría
+  scenes/              The film's places on the page: stages, art files, live marks
   MotionObserver.js    Scroll reveals + count-up (the only motion JS)
   Readout.js           Dark instrument panel for agent transcripts / records
   Schematic.js         Integration diagram in SVG

@@ -188,20 +188,17 @@
   @apply py-16 md:py-24;
 }
 
-/* Display roles (Archivo variable width) */
+/* Display roles (Archivo Expanded) */
 @utility heading-display {
   @apply font-display text-display text-primary;
-  font-stretch: 116%;
 }
 
 @utility heading-1 {
   @apply font-display text-h1 text-primary;
-  font-stretch: 116%;
 }
 
 @utility heading-2 {
   @apply font-display text-h2 text-primary;
-  font-stretch: 110%;
 }
 
 @utility heading-3 {
@@ -210,8 +207,8 @@
 
 /* Condensed instrument numerals — the ear-tag voice */
 @utility numeral {
-  @apply font-display text-numeral text-primary tabular-nums;
-  font-stretch: 68%;
+  @apply text-numeral text-primary tabular-nums;
+  font-family: var(--font-archivo-numerals), var(--font-display);
 }
 
 /* Mono annotation — what an instrument prints next to a reading: places,
@@ -228,7 +225,6 @@
 /* Contact channels, set large in the display face */
 @utility channel-link {
   @apply font-display text-[clamp(1.375rem,0.8rem+2.6vw,3rem)] leading-tight font-bold text-primary underline decoration-accent/30 hover:decoration-accent underline-offset-[6px] decoration-2 break-words;
-  font-stretch: 110%;
 }
 
 @utility link-subtle {
@@ -507,6 +503,8 @@
   .stage {
     @apply relative overflow-hidden;
     height: var(--height, 118vw);
+    /* Its size is known without its art, so a place far below costs nothing yet */
+    content-visibility: auto;
   }
 
   .stage-art {
@@ -520,7 +518,6 @@
     @apply absolute whitespace-nowrap font-display text-primary;
     font-size: calc(var(--name) * 1vw);
     font-weight: 800;
-    font-stretch: 116%;
     line-height: 1;
     letter-spacing: -0.025em;
     bottom: var(--name-y);
@@ -665,7 +662,6 @@
   .footer-mail {
     @apply inline-block font-display text-primary underline decoration-accent/40 hover:decoration-accent decoration-2 mt-2;
     font-size: clamp(1.5rem, 0.6rem + 4.3vw, 4rem);
-    font-stretch: 112%;
     line-height: 1.15;
     letter-spacing: -0.015em;
     text-underline-offset: 0.14em;
@@ -830,7 +826,7 @@
   }
 
   .film-chapters button {
-    @apply font-mono text-annotation text-secondary hover:text-primary aria-current:text-primary aria-current:font-medium cursor-pointer py-2 whitespace-nowrap;
+    @apply font-mono text-annotation text-secondary hover:text-primary aria-current:text-primary cursor-pointer py-2 whitespace-nowrap;
     transition: color 200ms;
   }
 

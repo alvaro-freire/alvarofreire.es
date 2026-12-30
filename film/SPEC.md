@@ -21,13 +21,15 @@ SHOTS:   (s)
          Nine fixes light up on "Nine of us".
   07.50  Downbeat. The name rises behind the ridge like the sun does.
   11.25  The track leaves right, the camera chases it through a window.
-         Kitchen, noon. The label is read: brackets, shutter, three values.
+         Kitchen, noon. The label is read: brackets, shutter, four rows.
+         The finished ticket holds half a second in daylight.
   16.25  The day runs out in the window. Clinic, 23:47. The phone lights the
          room; the conversation is its light on the wall.
   21.25  A farmer. A cook. A receptionist. Three match cuts, the fix never moves.
   24.40  The three side by side, one line through them.
-  26.25  Ares. The line crosses the water and stops. Name, address.
-         The window goes dark. The fix stays.
+  26.25  Ares. The line comes ashore, runs along the quay on the ground and
+         stops ahead of him. Name, address. The street lamp goes out.
+         The fix stays.
 BANNED:  black void, glow for its own sake, particles, everything centred,
          fade-and-slide-up, floating cards, phone mockups with fake UI, faces,
          real logos, any number that is not on the site.

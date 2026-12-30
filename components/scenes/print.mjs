@@ -12,24 +12,25 @@
 import { rng, f } from '../../film/art/lib.mjs'
 import lettering from '../../film/art/lettering.json' with { type: 'json' }
 
-const TILE = 220
+// Small enough to be cheap in every file, large enough not to read as a pattern
+const TILE = 157
 const dots = (seed, n) => {
   const r = rng(seed)
   let d = ''
-  for (let i = 0; i < n; i++) d += `M${f(r() * TILE)} ${f(r() * TILE)}h0`
+  for (let i = 0; i < n; i++) d += `M${Math.round(r() * TILE)} ${Math.round(r() * TILE)}h0`
   return d
 }
 
 // The mask lets 45% of a shade through everywhere and all of it on the dots
 const stipple = (size) =>
-  `<pattern id="dots" width="${TILE}" height="${TILE}" patternUnits="userSpaceOnUse"><path d="${dots(3, 1700)}" stroke="#fff" stroke-width="${size}" stroke-linecap="round"/></pattern>` +
+  `<pattern id="dots" width="${TILE}" height="${TILE}" patternUnits="userSpaceOnUse"><path d="${dots(3, 866)}" stroke="#fff" stroke-width="${size}" stroke-linecap="round"/></pattern>` +
   `<mask id="print" maskUnits="userSpaceOnUse" x="-500" y="-500" width="4200" height="3200"><path d="M-500-500h4200v3200h-4200z" fill="#737373"/><path d="M-500-500h4200v3200h-4200z" fill="url(#dots)"/></mask>`
 
 /** One scene file. `dot` is the stipple's dot size in viewBox units. */
 export function sheet({ box, body, dot = 2.6, defs = '', plain = false }) {
   const [, , w, h] = box
   const inked = body.replace(/ filter="url\(#grain\)"/g, plain ? '' : ' mask="url(#print)"')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${w}" height="${h}"><defs>${plain ? '' : stipple(dot)}${defs}</defs>${compact(outlined(inked))}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${w}" height="${h}"><defs>${plain ? '' : stipple(dot)}${defs}</defs>${shared(compact(outlined(inked)))}</svg>`
 }
 
 const outlined = (s) =>
@@ -40,6 +41,30 @@ const outlined = (s) =>
     const x = Number(a('x')) - (a('text-anchor') === 'middle' ? (advance * size) / 2 : 0)
     return `<path transform="translate(${f(x)} ${a('y')}) scale(${size / 1000})" d="${d}" fill="${a('fill')}"/>`
   })
+
+// The same tree planted fourteen times is one tree and fourteen <use>. Each
+// copy comes with its own ids, so groups are compared with ids numbered anew.
+function shared(s) {
+  const open = [], groups = []
+  for (const m of s.matchAll(/<g\b[^>]*>|<\/g>/g)) {
+    if (m[0] !== '</g>') { open.push(m); continue }
+    const start = open.pop(), body = s.slice(start.index + start[0].length, m.index)
+    if (body.length < 500 || !start[0].startsWith('<g transform')) continue
+    const ids = {}
+    let n = 0
+    groups.push({ from: start.index, body, to: m.index + 4, tag: start[0], key: body.replace(/\b[a-z]+_\d+\b/g, (id) => (ids[id] ??= `#${n++}`)) })
+  }
+  const count = {}, first = {}
+  for (const g of groups) count[g.key] = (count[g.key] ?? 0) + 1
+  let out = '', at = 0
+  for (const g of groups.sort((a, b) => a.from - b.from)) {
+    if (count[g.key] < 2 || g.from < at) continue // alone, or inside one already placed
+    out += s.slice(at, g.from)
+    out += first[g.key] ? `<use href="#${first[g.key]}" ${g.tag.slice(3, -1)}/>` : `${g.tag}<g id="${(first[g.key] = `u_${g.from}`)}">${g.body}</g></g>`
+    at = g.to
+  }
+  return out + s.slice(at)
+}
 
 // Coordinates above 100 don't need decimals at this scale
 const compact = (s) => s.replace(/(\d{3,})\.\d+/g, '$1').replace(/>\s+</g, '><')
