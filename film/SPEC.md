@@ -28,9 +28,12 @@ SHOTS:   (s)
   14.90  The last sun crosses the tiles in the shape of the window. It gets
          dark outside, then inside, and the camera goes for the window.
   16.00  Cut, window to window. Clinic, 23:47. The phone lights the room; the
-         conversation is its light on the wall.
+         conversation is its light on the wall. The camera never stops closing
+         in, and the agent's line grows down past the last answer and out of
+         the frame: it is the thread that comes into the next shot.
   21.25  A farmer. A cook. A receptionist. Three match cuts, the fix never moves.
-  24.40  The three side by side, one line through them.
+  24.40  The three side by side, one line through them. It runs behind the
+         people and moves with the plates, never over them.
   26.25  Ares. The line comes ashore, runs along the quay on the ground and
          stops ahead of him. Name, address. The street lamp goes out.
          The fix stays.

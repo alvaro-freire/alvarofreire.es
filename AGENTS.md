@@ -59,11 +59,11 @@ app/
                        Trazea, The Atlantic Community + 1hack, Aurasia,
                        the three users, [Writing]
   not-found.js         404: the same cow, collar off
-  about/page.js        /about: bio, experience, how I work, community, education
-  work/page.js         /work: RUMI (the team, the platform), CoWtrol, agents and automation, Trazea, Aurasia, side projects
+  about/page.js        /about: photo to the edge of the page, bio, experience, how I work, community, education
+  work/page.js         /work: RUMI from above (the team, the platform), CoWtrol, agents and automation, Trazea, Aurasia, side projects
   blog/page.js         /blog: post listing (minimal placeholder while there are no posts)
   blog/[slug]/page.js  Blog post: generateStaticParams + MDXRemote + JSON-LD BlogPosting
-  contact/page.js      /contact: channels from lib/profile.js (no form)
+  contact/page.js      /contact: Ares itself, the address in its sky, then the channels from lib/profile.js (no form)
   sitemap.js           Sitemap incl. published posts
   robots.js            robots.txt
   rss.xml/route.js     Static RSS feed built from published posts
@@ -75,7 +75,8 @@ components/
   Footer.js            Every page ends in Ares at night: stage, email, links (Server Component; receives `links`)
   SectionAxis.js       Section heading on a tick-marked axis; the ticks draw in on reveal
   ThemeToggle.js       Light/dark toggle ('use client'); icon swap is pure CSS, no render state
-  MotionObserver.js    The only motion JS: marks [data-reveal] elements revealed, counts [data-count] up
+  MotionObserver.js    The only scroll JS: marks [data-reveal] elements revealed, counts [data-count] up,
+                       sets `data-night` on the header while an .after-dark section is under it
   Ticket.js            A record as a paper ticket (Trazea scan)
   WallTalk.js          An agent conversation set large, straight on the night (Aurasia demo)
   Readout.js           A published record, key by key (the Aurasia comparison)
@@ -219,7 +220,7 @@ Tailwind v4 is configured in CSS. Each color exists as a per-theme RGB triplet (
 | `surface`    | `#FFFFFF` | `#1A1E16` | Featured panels (Selected work cards, schematic boxes) |
 | `code-bg` / `code-text` | fixed | fixed | Code blocks and the film's letterbox, dark in both themes |
 
-`.after-dark` redefines the same tokens for the sections that are night in both themes (Aurasia on `/`, side projects on `/work`, the footer with `.after-dark-deep`). Put it on the section with `bg-background` and use the normal utilities inside.
+`.after-dark` redefines the same tokens for the sections that are night in both themes (Aurasia on `/`, side projects on `/work`, the footer and the whole `/contact` page with `.after-dark-deep`). Put it on the section with `bg-background` and use the normal utilities inside. The header takes the same tokens while it is over one of them (`header[data-night]`).
 
 ### Dark mode
 
@@ -292,13 +293,13 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 - Thirty seconds, two cuts: `wide` (16:9) and `tall` (4:5, chosen under 768px). Source, how to change it and how to swap the voice: `film/README.md`.
 - `components/Film.js` renders no `<video>` source until play: nothing of the film is downloaded before the click. Without JS the play link opens the MP4.
 - On play the still closes to the picture's edges (`--cut-x`, `--cut-y`) and she walks to where the film's first frame has her (`CUTS` in `Film.js`: left, top and width of her drawing as fractions of the picture), so the video comes in over the same drawing. If the first frame of the film changes, measure those again: the box of `cow-body.png` after `renderAt(0)`, over the width of the composition.
-- The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still. In full screen the picture fills the screen and the controls lie over its foot; they leave when the pointer rests (`data-awake`), the captions stay.
+- The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still. Every step can be interrupted: her place is measured from the layout, never from a box that is mid-transition, and a pending return is cancelled by the next play. In full screen the picture fills the screen and the controls lie over its foot; they leave when the pointer rests (`data-awake`), the captions stay.
 - The transcript (`<details>`) and the VideoObject JSON-LD come from `lib/film.js`. Keep them in step with the narration (`film/audio/script.json`).
 - The page says the voice is synthetic. Keep saying it as long as it is.
 
 ### Scenes — the film's places on the page
 
-The film's drawings are the site's illustrations, so there is one source for both (`film/art/*.mjs`, functions that return SVG strings). Three files are the site's own: `office.mjs` (the shelf, the hackathon hall, the generator of people seen from behind), `coast.mjs` and `crowd.mjs`. Atmospheric planes, stipple, silhouettes, never faces.
+The film's drawings are the site's illustrations, so there is one source for both (`film/art/*.mjs`, functions that return SVG strings). Four files are the site's own: `fields.mjs` (the farm from above), `office.mjs` (the shelf, the hackathon hall, the generator of people seen from behind), `coast.mjs` and `crowd.mjs`. Atmospheric planes, stipple, silhouettes, never faces.
 
 **People are always seen from behind, and it has to be obvious**: a head is skin first, then hair that ends in a ragged line above a visible nape and grows from a crown or a parting (`film/art/heads.mjs`: eleven cuts, skin and hair combinations that keep their contrast). An oval of hair on a neck reads as a face with nothing on it.
 
@@ -306,6 +307,7 @@ The film's drawings are the site's illustrations, so there is one source for bot
 |---|---|---|---|---|
 | `cow` + `valley` | dawn | stars | her collar's fix | home hero, 404 (collar off), OG |
 | `pasture` — Abadín, Lugo, Rubia Galega cows | dawn | stars, lit houses | five collars + the track | home, RUMI |
+| `fields` — the same farm from above: plots, walls, lane, the herd | early sun, long shadows | the light in the yard | where five of them have been today, and the fix | `/work`, RUMI (its opening) |
 | `kitchen` | midday | hood light only | OCR brackets | home, Trazea |
 | `service` — the cook and the filled ticket | midday | hood light only | the row the scan filled | `/work`, Trazea |
 | `clinic` — window onto Ferrol | — | 23:47 (the demo's time), in both themes | — (phone light is a lamp, no UI) | home, Aurasia |
@@ -316,7 +318,7 @@ The film's drawings are the site's illustrations, so there is one source for bot
 | `coast` — Torre de Hércules, A Coruña | sunset | the lighthouse is lit | people come up as three tracks and leave as one | home, The Atlantic Community |
 | `shelf-*` — mugs, leads, clock, phone | day | night | — | home, "Built and running" |
 | `crowd-wide`, `crowd-tall` | the hundred places of 1hack, 25 or 10 to a row | same people, less light | — | home, 1hack |
-| `ares` | — | night, in both themes | the track stops here | footer |
+| `ares` | — | night, in both themes | the track stops here | footer; `/contact`, as its opening |
 
 How they are built (`components/scenes/`):
 
@@ -325,7 +327,8 @@ How they are built (`components/scenes/`):
 - **`print.mjs`** makes film art cheap for a browser: the film's noise-filter stipple becomes one repeating dot pattern used as a mask, text becomes outlines (`film/art/lettering.json`, regenerate with `film/art/lettering.py` when a drawn word changes), repeated groups (trees, people) are written once and `<use>`d, and `night()` re-inks a day drawing (hue kept, light lost along a curve, listed lights kept).
 - **Ids in the drawings come from `id()` in `film/art/lib.mjs`** and contain an underscore on purpose, so `night()` can never mistake one for a hex color.
 - **Live layers** (`live.js`) are JSX inlined as one string by `markup()`, in the same viewBox as the art (`boxes`), and animated by page CSS.
-- **Phones** get the stage taller than wide; `--focus` (0–1) is the x of the drawing that stays in the crop. The name moves above the picture when it can't stand in it.
+- **Phones** get the stage taller than wide; `--focus` (0–1) is the x of the drawing that stays in the crop. **The name always stands in the place, never on a band above it**: the rooms (`kitchen`, `clinic`, `service`, `reception`) and `fields` are drawn with more wall or land on top, which phones see and wide screens crop (`preserveAspectRatio="xMidYMax slice"` in the art and the live layer, `--ratio` per breakpoint). In the clinic the phone also moves in front of the window and grows (`PORTRAIT` in `plates.mjs`, `.stage-clinic .live-screen` in the CSS: change both).
+- **`<Stage first>`** is for a stage on the first screen: no reveal, art loaded eagerly. Every page opens with a picture: the cow, the farm from above, the photo, the harbour.
 - **Drawings are illustration, not evidence.** No product UI beyond the abstract shapes in the film, no real logos, no faces. Times and values drawn in a scene come from the site's own copy.
 - The hour swaps instantly on toggle (the live layer and the page do crossfade).
 
@@ -337,7 +340,7 @@ All of it is real text, copied **verbatim** from the public product sites (auras
 - **`<WallTalk />`**: the Aurasia demo conversation, at reading size on the night, agent lines marked in signal yellow. It is in Spanish, as published, with one line in English (`gloss`) saying what happens in it. Home only: `/work` tells what the home page doesn't, it never repeats a figure from it.
 - **`<Readout />`**: a published record key by key (Aurasia's own column in its public comparison, limits included).
 - **`<Schematic />`**: inputs → hub → outputs for internal systems with nothing publishable (CoWtrol). Labels are HTML lists, only the lines are drawn.
-- **1hack** (home): dates, places and venue of 2026 from the event's own page; 2027 as announced on 1hack.eu. The drawing shows the **hundred places** the event offered, **not attendance**: no attendance figure is public. When 2027 happens, change the number (`crowd(cols)` draws a hundred) or keep the drawing and move the 2027 paragraph up. Update the copy if the site announces the location.
+- **1hack** (home): dates, places and venue of 2026 from the event's own page; 2027 as announced on 1hack.eu. The drawing (stippled with two dot tiles, not masks: a hundred masks are too much for a phone) shows the **hundred places** the event offered, **not attendance**: no attendance figure is public. When 2027 happens, change the number (`crowd(cols)` draws a hundred) or keep the drawing and move the 2027 paragraph up. Update the copy if the site announces the location.
 - No product screenshots are shipped: the public landings only have HTML mockups, and a screenshot of a mockup is not evidence. If real, publishable app captures ever exist, add them as `next/image` with a reserved `aspect-ratio`, WebP ≤ 150 kB, callouts as HTML — never text baked into the image.
 
 ## Motion — "power on and settle"

@@ -59,6 +59,27 @@ Someone who had not seen it before, asked only for what is wrong.
 - A granary on the hill stuck out of the farmer's cow. Gone from that plate.
 - Chapters started in the middle of a sentence. They start on a breath.
 
+## 5. A third critic, new again
+Film 8.5, home 8.5, inner pages 7. In the film:
+- **The clinic stalled from 17 to 21 s, and the yellow line was missing from 11
+  to 24.7 s.** The camera closes in without stopping, and the agent's line grows
+  past the last answer, leaves the frame and comes into the farmer's shot.
+- Captions touched the drawing: the grazing cow, a cabinet seam through
+  "Trazea", hooves on phones. Each has clear ground now.
+- **One frame of bright valley at the cut to night** (brightness 66, then 50).
+  The dive reaches the pane before the cut and it is already dark outside: 43,
+  then 44.
+- The line slid over the three plates as they closed. Each plate carries its
+  own piece, behind the people.
+- **Nobody had checked that the words could be understood.** A speech recognizer
+  heard "Freide", lost an "I", and turned the two products into "Trauthea" and
+  "Aracia": 67 of 72 words. Four lines have a new pronunciation and the music
+  ducks before the voice instead of with it. It now hears 70 of 72 in the
+  published files; the two are "Trazea", written "Tracea", and the "a" of "a label".
+- Player: stopping, reopening or changing chapter in the middle of a transition
+  could leave the film stopped or the cow in the wrong place. Every step can be
+  interrupted.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

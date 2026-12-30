@@ -16,6 +16,7 @@ encoded files in `public/film/` and reuses the drawings in `art/`.
 | `audio/voice.py` | Narration → audio (Kokoro locally, or ElevenLabs) |
 | `audio/score.py` | The music and the sounds, written in code over sampled instruments |
 | `audio/mix.py` | Voice + score → `assets/mix.wav`, `captions.vtt`, `timing.json` |
+| `audio/hear.py` | A local speech recognizer listens to the finished files: does it hear the words that were written? |
 | `index.html`, `film.css`, `film.js` | The composition, 1920×1080 |
 | `compositions/tall.html` | The phone cut, 1080×1350: same film, other framing |
 | `render.sh` | From all of the above to `public/film/` |
@@ -35,6 +36,13 @@ instead of `npx`. Two folders come from the environment: `SAMPLES` (checkouts of
 score) and `KOKORO_DIR` (the Kokoro model files, for the voice).
 A cut takes several minutes to render: keep the shell open, HyperFrames cancels
 when its parent exits.
+
+Before publishing, check that a machine that has never read the script
+understands it: `python film/audio/hear.py public/film/wide.mp4
+public/film/tall.mp4`. It runs Whisper small locally through `sherpa-onnx`
+(model folder in `WHISPER_DIR`), prints what it heard line by line and fails
+under 95 % of the words. "Trazea" comes out as "Tracea": the model has never
+seen the name.
 
 If a fact in the film changes (the role, the number of people), change it in
 three places: `film.js` / `index.html` (what is written), `audio/script.json`
@@ -57,8 +65,18 @@ from `script.json`; if the new voice is slower, `timing.json` shows which lines
 run into the next one. With a clone of Álvaro's own voice, the line on the home
 page about the synthetic voice stays true and should stay.
 
+## Skills
+
+The way of working comes from skills installed with [skills.sh](https://skills.sh)
+(`npx skills add <repo>`), kept out of this repository: `hyperframes`,
+`hyperframes-cli`, `hyperframes-registry` and `media-use` (heygen-com/hyperframes)
+for the film; `frontend-design` (anthropics/skills), `impeccable`
+(pbakaus/impeccable), `web-design-guidelines` (vercel-labs/agent-skills) and
+`emil-design-eng`, `choreograph`, `improve-animations` (emilkowalski/skill) for the site.
+
 ## Credits
 
 Instrument samples: [VCSL](https://github.com/sgossner/VCSL) and VSCO 2 CE by
 Versilian Studios (CC0). Voice: [Kokoro-82M](https://github.com/hexgrad/kokoro)
-(Apache 2.0). Typefaces: Archivo, Instrument Sans and Spline Sans Mono (OFL).
+(Apache 2.0). Recognizer: [Whisper](https://github.com/openai/whisper) small (MIT)
+through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0). Typefaces: Archivo, Instrument Sans and Spline Sans Mono (OFL).

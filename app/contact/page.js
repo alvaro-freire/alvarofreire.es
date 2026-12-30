@@ -30,7 +30,7 @@ export default function Contact() {
             {profile.location.town}, {profile.location.region}, {profile.location.country}. {profile.location.tz}
           </p>
         </div>
-        <dl className="md:col-span-6 md:col-start-7 border-t border-border divide-y divide-border">
+        <dl className="md:col-span-7 lg:col-span-6 lg:col-start-7 border-t border-border divide-y divide-border">
           {publicChannels.filter((c) => c !== email).map((c) => (
             <div key={c.label} className="grid grid-cols-[6rem_1fr] items-baseline py-4 md:py-5">
               <dt className="mono-label">{c.label}</dt>
