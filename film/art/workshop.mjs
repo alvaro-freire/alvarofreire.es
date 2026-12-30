@@ -9,7 +9,7 @@ const at = (s) => `<g transform="translate(${OX} ${OY})">${s}</g>`
 const L = -240, T = -80, R = 2160, B = 1160
 const K = {
   wall: '#E4DFD0', wallD: '#B9B29D', board: '#D3BB8F', boardD: '#9E7F4F', boardL: '#EBDAB6', hole: '#8A6D42',
-  wood: '#B98A58', woodD: '#7E5833', woodL: '#DDB585', strap: '#2A312C', strapL: '#566058', unit: '#3A443C', unitD: '#1C231E', unitL: '#6B7A6E',
+  wood: '#B98A58', woodD: '#7E5833', woodL: '#DDB585', strap: '#343D37', strapL: '#566058', unit: '#3A443C', unitD: '#1C231E', unitL: '#6B7A6E',
   steel: '#AEBBB8', steelD: '#66736F', red: '#B9503C', redD: '#7A2D20', card: '#C99F69', cardD: '#8D683A', cardL: '#E3C498', lamp: '#2F5A43', lampD: '#1B3A2A', lampL: '#7BA187', ink: '#262B26',
 }
 
@@ -29,20 +29,28 @@ export const wall = () => {
 const driver = (x, c, cd, len = 120) => `${shape(`M${x - 15} 108a15 15 0 0 1 30 0V206a15 15 0 0 1 -30 0Z`, c, [lin(cd, x - 16, 200, x + 14, 150, 0.95)])}<path d="M${x} 220V${220 + len}" stroke="${K.steelD}" stroke-width="9"/><path d="M${x} ${212 + len}v16" stroke="${K.steel}" stroke-width="13"/>`
 /** What hangs from the board, in front of the lettering. */
 export const tools = () => at(`
-  ${driver(640, K.red, K.redD)}${driver(712, K.lamp, K.lampD, 96)}
+  ${driver(1800, K.red, K.redD)}${driver(1868, K.lamp, K.lampD, 96)}
   <g transform="translate(1990 96)">${shape('M-34 0C-40 60 -26 110 -10 138L-40 262C-46 290 -18 296 -12 272L10 160L32 272C38 296 66 290 60 262L30 138C46 110 60 60 54 0L24 0L20 84L0 84L-4 0Z', K.steel, [lin(K.steelD, -40, 200, 40, 60, 0.95)])}${shape('M-24 176L-40 262C-46 290 -18 296 -12 272L6 190ZM44 176L60 262C66 290 38 296 32 272L14 190Z', K.red, [lin(K.redD, -40, 290, 40, 200, 0.95)])}<circle cx="10" cy="128" r="11" fill="${K.steelD}"/></g>
-  <path d="M1990 96v-22" stroke="${K.steelD}" stroke-width="8"/><path d="M640 108v-20M712 108v-20" stroke="${K.steelD}" stroke-width="8"/>`)
+  <path d="M1990 96v-22" stroke="${K.steelD}" stroke-width="8"/><path d="M1800 108v-20M1868 108v-20" stroke="${K.steelD}" stroke-width="8"/>`)
 
-/** One collar standing on the bench, base at (0, 0), 230 wide. */
-export const collar = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
-  <ellipse cx="0" cy="2" rx="132" ry="10" fill="#4A3017" opacity="0.6"/>
-  ${shape('M-112 -26C-128 -300 128 -300 112 -26L80 -20C92 -252 -92 -252 -80 -20Z', K.strap, [lin('#121612', -120, -40, 40, -160, 0.95), rad(K.strapL, 70, -190, 60, 60, 0.9)])}
-  <path d="M-97 -30C-108 -280 108 -280 97 -30" fill="none" stroke="${K.strapL}" stroke-width="3" stroke-dasharray="11 9"/>
-  ${shape('M-66 -96H66a14 14 0 0 1 14 14v56a26 26 0 0 1 -26 26H-54a26 26 0 0 1 -26 -26v-56a14 14 0 0 1 14 -14Z', K.unit, [lin(K.unitD, -80, 10, 20, -60, 0.95), rad(K.unitL, 44, -88, 70, 36, 0.95)])}
-  <path d="M-58 -84H58" stroke="${K.unitL}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-42" r="19" fill="#141814"/></g>`
+/** One collar lying on the bench, closed on its first hole: the loop seen from a little above, base at (0, 0). */
+export const collar = (x, y, s = 1) => {
+  const X = 128, Y = 40, top = -84, foot = -36 // the loop: two ellipses, the strap between them
+  const stitch = (dy) => `M${-X + 6} ${top + dy}A${X - 4} ${Y} 0 0 0 ${X - 6} ${top + dy}`
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+  <ellipse cx="14" cy="0" rx="150" ry="12" fill="#4A3017" opacity="0.6"/><ellipse cx="0" cy="${foot}" rx="${X}" ry="${Y}" fill="#5E3F22"/>
+  ${shape(`M${-X} ${top}A${X} ${Y} 0 0 1 ${X} ${top}V${foot}A${X} ${Y} 0 0 0 ${-X} ${foot}Z`, '#151A16', [lin('#6B756B', -X, -90, 60, -90, 0.8)])}
+  ${shape('M86 -64C122 -74 152 -62 172 -34C182 -20 188 -8 184 0C176 8 160 6 148 2C130 -4 108 -8 90 -8Z', K.strap, [lin('#121612', 90, 8, 140, -44, 0.9), rad(K.strapL, 146, -52, 34, 16, 0.95)])}
+  <path d="M124 -38l8 3M141 -28l7 5M155 -15l6 6" stroke="#0E120F" stroke-width="9" stroke-linecap="round"/>
+  ${shape(`M${-X} ${top}A${X} ${Y} 0 0 0 ${X} ${top}V${foot}A${X} ${Y} 0 0 1 ${-X} ${foot}Z`, K.strap, [lin('#121612', -X, -20, 0, -50, 0.95), lin(K.strapL, X, -90, 30, -40, 0.75), rad(K.strapL, -96, -66, 40, 12, 0.6)])}
+  <path d="${stitch(8)}${stitch(foot - top - 8)}" fill="none" stroke="${K.strapL}" stroke-width="3" stroke-dasharray="10 8"/>
+  <path d="M76 -72h28v66h-28z" transform="rotate(-9 90 -39)" fill="none" stroke="${K.steel}" stroke-width="9" stroke-linejoin="round"/><path d="M88 -38l26 -6" stroke="${K.steel}" stroke-width="8" stroke-linecap="round"/>
+  ${shape('M-48 -86H48a12 12 0 0 1 12 12v60a22 22 0 0 1 -22 22H-38a22 22 0 0 1 -22 -22v-60a12 12 0 0 1 12 -12Z', K.unit, [lin(K.unitD, -62, 14, 20, -52, 0.95), rad(K.unitL, 34, -80, 56, 36, 0.95)])}
+  <path d="M-42 -74H42" stroke="${K.unitL}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-36" r="17" fill="#141814"/></g>`
+}
 
 /** Collars left to right; the site lights them one by one. */
-export const COLLARS = [[700, 800, 0.98], [980, 804, 1.04], [1270, 806, 1.08]]
+export const COLLARS = [[660, 806, 1.02], [956, 808, 1.06], [1262, 810, 1.1]]
 export const bench = () => {
   const r = rng(31)
   const bins = [K.red, K.lamp, '#C7A54A'].map((c, i) => { const x = 1490 + i * 128; let s = ''; for (let k = 0; k < 14; k++) s += `<circle cx="${f(x + 16 + r() * 84)}" cy="${f(716 - r() * 12)}" r="7" fill="${r() > 0.5 ? K.steel : K.steelD}"/>`; return s + shape(`M${x} 716H${x + 116}L${x + 106} 796H${x + 10}Z`, c, [lin(K.ink, x, 800, x + 80, 730, 0.75)]) }).join('')

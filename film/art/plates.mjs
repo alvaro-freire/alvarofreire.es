@@ -33,8 +33,8 @@ export const plates = {
   'herd-stand': herd('stand', 0), 'herd-graze': herd('graze', 1), 'herd-lie': herd('lie', 2),
   'pa-sky': pasture(pa.sky, '#F1ECDD'),
   'pa-sun': () => ({ w: 420, h: 420, scale: 1, svg: svg(420, 420, pa.sun(), G8) }),
-  'pa-far': pasture(pa.far), 'pa-ridge': pasture(pa.ridgePlate), 'pa-rotors': pasture(pa.rotorPlate), 'pa-mid': pasture(pa.midPlate),
-  'pa-near': pasture(pa.nearPlate), 'pa-ground': pasture(pa.groundPlate), 'pa-lens': pasture(pa.lensGrass),
+  'pa-far': pasture(pa.far), 'pa-ridge': pasture(() => pa.ridgePlate()), 'pa-clear': pasture(() => pa.ridgePlate(pa.CLEAR)), 'pa-rotors': pasture(pa.rotorPlate), 'pa-mid': pasture(pa.midPlate),
+  'pa-near': pasture(pa.nearPlate), 'pa-ground': pasture(pa.groundPlate), 'pa-turf': pasture(pa.turf), 'pa-lens': pasture(pa.lensGrass),
   'pa-fog': pasture(() => pa.fog(0.95)),
 
   'ki-noon': small(560, 400, () => ki.outside('noon')), 'ki-dusk': small(560, 400, () => ki.outside('dusk')), 'ki-night': small(560, 400, () => ki.outside('night')),

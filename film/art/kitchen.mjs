@@ -84,10 +84,15 @@ export const label = (x, y) => `<g transform="translate(${x} ${y})">
 
 /** The cook's hand and phone, seen by the cook. Local 640 × 1100; the screen is a hole (the film puts the live view behind it). */
 export const PHONE = { w: 640, h: 1100, screen: [116, 66, 408, 640] }
-const skin = '#D9A27C', skinD = '#A66B4A', skinL = '#F0C6A4'
-const finger = (x, y, w, h, rot = 0) => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">${shape(`M${x} ${y + h / 2}a${h / 2} ${h / 2} 0 0 1 ${h / 2} ${-h / 2}H${x + w}V${y + h}H${x + h / 2}a${h / 2} ${h / 2} 0 0 1 ${-h / 2} ${-h / 2}Z`, skin, [lin(skinD, x, y + h, x, y + h * 0.2, 0.9), rad(skinL, x + h * 0.6, y + h * 0.3, h * 0.8, h * 0.24, 0.9)])}</g>`
+const skin = '#D9A27C', skinD = '#A66B4A', skinL = '#F0C6A4', nail = '#F3D3B8'
+// A finger comes round the phone's left edge from behind: the bend shows past
+// the edge, the tip rests on the glass
+const finger = (y, h, tip, rot) => `<g transform="rotate(${rot} 100 ${y + h / 2})">
+  <path d="M96 ${y + h * 0.6}H${tip - h * 0.4}a${h * 0.32} ${h * 0.32} 0 0 1 0 ${h * 0.58}H96Z" fill="#0B0E0C" opacity="0.3"/>
+  ${shape(`M104 ${y}C84 ${y - 2} 72 ${y + h * 0.22} 72 ${y + h * 0.5}C72 ${y + h * 0.8} 84 ${y + h + 1} 104 ${y + h}L${tip - h * 0.42} ${y + h - 3}C${tip - h * 0.1} ${y + h - 4} ${tip} ${y + h * 0.74} ${tip} ${y + h * 0.5}C${tip} ${y + h * 0.24} ${tip - h * 0.12} ${y + 5} ${tip - h * 0.44} ${y + 4}Z`, skin, [lin(skinD, 0, y + h, 0, y + h * 0.35, 0.95), lin(skinD, 70, 0, 96, 0, 0.7), rad(skinL, tip - h * 0.5, y + h * 0.3, h * 0.6, h * 0.22, 0.95)])}
+  <path d="M${tip - h * 0.54} ${y + h * 0.24}h${h * 0.24}a${h * 0.23} ${h * 0.23} 0 0 1 0 ${h * 0.46}h${-h * 0.24}c-7 -8 -7 ${-h * 0.38} 0 ${-h * 0.46}Z" fill="${nail}"/></g>`
 export const handBack = () => `
-  ${shape('M150 640C130 760 170 860 214 930L200 1100H560L540 930C590 850 604 740 590 600L560 420L150 480Z', skin, [lin(skinD, 150, 900, 420, 760, 0.9)])}
+  ${shape('M118 470V640C122 770 164 862 216 930L200 1100H566L546 936C596 860 626 760 616 640C610 560 590 486 560 440Z', skin, [lin(skinD, 130, 860, 380, 800, 0.9), lin(skinD, 0, 740, 0, 850, 0.95)])}
   ${shape('M150 900C260 940 470 940 590 890L640 1100H110Z', '#F4F2EA', [lin('#B5B8AE', 110, 1100, 480, 920, 0.9)])}
   <path d="M146 936C260 976 480 976 602 926" stroke="#C9CBC0" stroke-width="7" fill="none"/>`
 export const phone = () => {
@@ -96,9 +101,10 @@ export const phone = () => {
   <path d="M${x - 14} ${y + 20}v${h - 40}" stroke="#4A554B" stroke-width="3" opacity="0.8"/>`
 }
 export const fingers = () => `
-  ${[[62, 330, 66, 62, 4], [54, 402, 72, 64, 2], [58, 476, 70, 62, -2], [70, 548, 60, 56, -6]].map((a) => finger(...a)).join('')}
-  ${shape('M596 640C606 560 588 470 548 420C520 390 488 404 494 440C504 486 516 520 512 570C508 620 500 660 520 700Z', skin, [lin(skinD, 610, 660, 510, 560, 0.85), rad(skinL, 520, 440, 26, 40, 0.95)])}
-  <path d="M505 424c8 -14 26 -12 34 4" stroke="${skinD}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>`
+  ${[[346, 62, 150, 3], [416, 66, 158, 1], [490, 62, 153, -2], [560, 54, 142, -5]].map((a) => finger(...a)).join('')}
+  <path d="M560 700C540 640 520 590 500 540C486 504 474 470 470 440C452 452 452 480 460 512C472 560 494 600 506 648C512 672 514 690 514 706Z" fill="#0B0E0C" opacity="0.28"/>
+  ${shape('M586 890C556 868 538 826 546 760C552 690 540 640 520 588C502 542 474 494 468 446C464 414 482 392 510 398C552 408 588 474 604 548C614 596 620 650 616 700C612 770 604 836 586 890Z', skin, [lin(skinD, 500, 640, 560, 632, 0.9), rad(skinL, 530, 440, 26, 60, 0.95, 'grain', -26)])}
+  <path d="M476 428C474 408 490 400 508 406C520 412 528 428 530 444C512 442 490 446 480 456C476 446 476 438 476 428Z" fill="${nail}"/><path d="M480 456C490 446 512 442 530 444" stroke="${skinD}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/>`
 
 /** The ticket that hangs from the rail and becomes the record. Local 560 × 660. */
 export const ticket = () => `

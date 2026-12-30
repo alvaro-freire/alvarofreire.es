@@ -18,8 +18,10 @@ MOTION:  camera cubic-bezier(.6,0,.2,1); arrivals expo.out 18-26 frames;
 SHOTS:   (s)
   00.00  Cow, full frame. Chews, blinks, one ear. "This is one of my users."
   02.50  Collar fixes. Pull back 4x in one move: field, herd, valley.
-         Nine fixes light up on "Nine of us".
-  07.50  Downbeat. The name rises behind the ridge like the sun does.
+         The 9 is whole by the word "nine"; eight more collars light, 0.1 s apart.
+  07.50  Downbeat. The name rises behind the ridge like the sun does, in the
+         stretch of hill without turbines, and goes back down at 9.2 s, before
+         the window comes.
   11.25  The track leaves right, the camera chases it through a window.
          Kitchen, noon. The label is read: brackets, shutter, four rows.
          The finished ticket holds half a second in daylight.

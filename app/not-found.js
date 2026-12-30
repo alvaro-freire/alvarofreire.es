@@ -11,14 +11,18 @@ export const metadata = {
 export default function NotFound() {
   return (
     <section className="film-frame">
-      <Art className="hero-sky" name="valley" />
-      <Art className="hero-cow" name="cow" />
-      <div className="container-wide relative pt-9 md:pt-24">
-        <h1 className="heading-display max-w-[9ch]">Signal lost.</h1>
-        <p className="text-lead text-primary mt-4 md:mt-6 max-w-[24ch]">
-          This page doesn’t exist, or it moved.{' '}
-          <Link href="/" className="underline underline-offset-4">Back to the farm</Link>
-        </p>
+      <div className="film-still">
+        <Art className="hero-sky" name="valley" />
+        <div className="hero-words">
+          <h1 className="heading-display">Signal <br className="max-md:hidden" />lost.</h1>
+          <p className="text-lead text-primary mt-4 md:mt-6 max-w-[24ch]">
+            This page doesn’t exist, or it moved.{' '}
+            <Link href="/" className="underline underline-offset-4">Back to the farm</Link>
+          </p>
+        </div>
+        <div className="hero-ground">
+          <Art className="hero-cow" name="cow" />
+        </div>
       </div>
     </section>
   )

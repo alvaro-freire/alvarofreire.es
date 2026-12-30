@@ -5,7 +5,7 @@
  * `--i` is the order in which marks acquire.
  */
 import { spline } from '@/film/art/lib.mjs'
-import { boxes, HERD, collarOf, READ, CLINIC_PHONE, COLLARS } from '@/components/scenes/plates.mjs'
+import { boxes, HERD, collarOf, READ, CLINIC_PHONE, COLLARS, READY } from '@/components/scenes/plates.mjs'
 
 const Fix = ({ x, y, k = 1, i = 0, now }) => (
   <g className="live-fix" style={{ '--i': i }}>
@@ -32,9 +32,9 @@ export const pasture = (
   </>
 )
 
-// The scanner closing on the label it is reading
-const { x, y, w, h } = READ
-const [x0, y0, x1, y1, a] = [x - 4, y - 4, x + w + 4, y + h + 4, 56]
+// The scanner closing on the two lines it is reading
+const [x0, y0, x1, y1] = READ
+const a = 44
 export const kitchen = (
   <path
     className="live-read"
@@ -69,6 +69,8 @@ export const clinic = (
 
 export const bench = COLLARS.map(([cx, cy, k], i) => <Fix key={cx} x={cx} y={Math.round(cy)} k={k} i={i} />)
 
+export const [service, reception] = READY.map(([x, y]) => <Fix key={x} x={x} y={y} k={1.1} />)
+
 // The track comes in from the day and stops next to him
 export const ares = (
   <>
@@ -77,30 +79,30 @@ export const ares = (
   </>
 )
 
-// People come up the hill from three sides and leave as one line
+// From three of the people on the grass, up the hill as one line
 const door = 'C1470 850 1590 800 1586 750C1584 722 1560 716 1562 684'
 export const coast = (
   <>
-    <path d={`M1226 1100C1236 1010 1270 926 1340 890${door}`} className="live-track" pathLength="100" />
-    <path d={`M1390 1100C1380 1010 1330 940 1340 890${door}`} className="live-track" pathLength="100" />
-    <path d={`M1760 1100C1700 960 1460 960 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1226 1036C1240 980 1280 926 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1520 1036C1470 1000 1330 960 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1790 1030C1720 950 1440 960 1340 890${door}`} className="live-track" pathLength="100" />
     <Fix x={1562} y={672} i={5} now />
   </>
 )
 
-// Across the three plates of the home page: the collar, the lot, the slot
+// Hung across the three plates of the home page: the collar, the lot, the slot
 const reads = [240, 579, 917]
 const tall = [557, 1367, 2177]
 export const three = (
   <>
-    <path d="M-60 238C10 262 150 172 240 201C360 240 446 250 579 201C704 156 794 172 917 201C921 224 910 264 942 268C980 273 1020 266 1060 264" className="live-track thin" pathLength="100" />
+    <path d="M-60 306C60 322 226 330 240 201C262 316 356 312 420 310C500 308 566 322 579 201C600 316 690 312 756 310C838 308 904 322 917 201C930 300 984 306 1060 300" className="live-track thin" pathLength="100" />
     {reads.map((cx, i) => <Fix key={cx} x={cx} y={201} k={0.36} i={i * 2} />)}
   </>
 )
 // The same line on a phone, where the three plates are stacked
 export const threeTall = (
   <>
-    <path d="M-80 460C140 370 470 510 744 557C1010 660 960 800 744 940C520 1080 540 1220 744 1367C1010 1470 960 1610 744 1750C520 1890 540 2030 744 2177C770 2250 700 2362 860 2374C960 2380 1040 2372 1100 2372" className="live-track thin" pathLength="100" />
+    <path d="M-80 604C260 640 700 660 744 557C800 680 1010 760 744 940C520 1080 540 1220 744 1367C1010 1470 960 1610 744 1750C520 1890 540 2030 744 2177C770 2250 700 2362 860 2374C960 2380 1040 2372 1100 2372" className="live-track thin" pathLength="100" />
     {tall.map((cy, i) => <Fix key={cy} x={744} y={cy} k={0.9} i={i * 2} />)}
   </>
 )

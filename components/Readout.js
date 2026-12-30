@@ -10,7 +10,7 @@ export default function Readout({ label, source, lines = [], footer, className =
         <span className="heading-3 block">{label}</span>
         <span className="mono-label block mt-1">{source}</span>
       </figcaption>
-      <dl className="mt-5 border-t border-border">
+      <dl className="mt-5 border-t border-border" lang="es">
         {lines.map((l, i) => (
           <div key={l.key} className="readout-row settle" style={{ '--i': i }}>
             <dt className="text-body-sm text-secondary">{l.key}</dt>

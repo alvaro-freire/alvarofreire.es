@@ -1,18 +1,16 @@
 import SectionAxis from '@/components/SectionAxis'
 import Readout from '@/components/Readout'
 import Schematic from '@/components/Schematic'
-import Ticket from '@/components/Ticket'
-import WallTalk from '@/components/WallTalk'
 import Stage from '@/components/scenes/Stage'
 import { boxes } from '@/components/scenes/plates.mjs'
 import * as live from '@/components/scenes/live'
 import { profile } from '@/lib/profile'
-import { aurasiaDemo, aurasiaComparison, trazeaScan } from '@/lib/evidence'
+import { aurasiaComparison } from '@/lib/evidence'
 
 export const metadata = {
   title: 'Work',
   description:
-    'What I’ve built: CoWtrol, Trazea, Aurasia, and the agents and infrastructure at Innogando.',
+    'What I’ve built: CoWtrol, Trazea and Aurasia, plus the agents, the automation and the infrastructure around them.',
 }
 
 const [aurasia, trazea] = profile.ventures
@@ -33,12 +31,13 @@ function Marks({ title, items }) {
 /**
  * One case study: a stage with the name in it, then what was there before
  * and what got built. `aside` is the other column (evidence, what can be
- * said about it today); `below` spans both.
+ * said about it today); `below` spans both. The home page shows the same
+ * products in use; here the places are seen after the work is done.
  */
-function CaseStudy({ id, name, place, hour, meta, context, built, tech, link, aside, below, className = '' }) {
+function CaseStudy({ id, name, place, meta, context, built, tech, link, aside, below }) {
   return (
-    <section id={id} className={`scroll-mt-16 ${className}`}>
-      <Stage place={place} box={boxes[place]} hour={hour} live={live[place]}>
+    <section id={id} className="scroll-mt-16">
+      <Stage place={place} box={boxes[place]} live={live[place]}>
         <h2>{name}</h2>
       </Stage>
       <div className="container-wide pt-10 pb-20 md:pt-14 md:pb-32 grid gap-x-8 gap-y-12 md:grid-cols-12">
@@ -65,7 +64,7 @@ function CaseStudy({ id, name, place, hour, meta, context, built, tech, link, as
   )
 }
 
-const aiWork = [
+const agents = [
   {
     label: 'Slack agent',
     body: 'An agent that answers natural-language questions over internal databases, in Slack, built with Hermes. Questions that meant asking an engineer and waiting hours are answered in minutes, with the query visible for auditing.',
@@ -73,10 +72,6 @@ const aiWork = [
   {
     label: 'WhatsApp agent',
     body: 'A support agent for customer queries outside business hours, answering from a knowledge base built out of real tickets and escalating to a human when it is not confident. Live with real customers.',
-  },
-  {
-    label: 'OCR eval',
-    body: 'An accuracy benchmark for the OCR pipeline that extracts expiry dates and supplier lot numbers. Scored against real photographs taken in real kitchens, with glare, angles and curved labels, not against clean scans.',
   },
   {
     label: 'Team tooling',
@@ -95,9 +90,8 @@ export default function Work() {
         <div className="container-wide grid gap-x-8 gap-y-6 md:grid-cols-12 md:items-end">
           <h1 className="heading-1 md:col-span-6">Work</h1>
           <p className="text-lead md:col-span-6 text-primary max-w-[40ch]">
-            Things I’ve built that are in production: what was there before, what I
-            built, and what changed. Numbers where the numbers are real, status
-            where they aren’t yet.
+            What was there before, what I built, and what changed. Numbers where
+            the numbers are real, status where they aren’t yet.
           </p>
         </div>
       </section>
@@ -125,12 +119,12 @@ export default function Work() {
         }
       />
 
-      <section id="innogando" className="pb-20 md:pb-28 scroll-mt-24">
+      <section id="agents" className="pb-20 md:pb-28 scroll-mt-24">
         <div className="container-wide">
-          <SectionAxis label="AI at Innogando" />
-          <div className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-            {aiWork.map((item, i) => (
-              <article key={item.label} data-reveal style={{ '--i': i % 3 }}>
+          <SectionAxis label="Agents and automation" />
+          <div className="grid gap-x-8 gap-y-12 md:grid-cols-2">
+            {agents.map((item, i) => (
+              <article key={item.label} data-reveal style={{ '--i': i % 2 }}>
                 <h3 className="heading-3">{item.label}</h3>
                 <p className="text-body mt-2 max-w-[48ch]">{item.body}</p>
               </article>
@@ -163,11 +157,11 @@ export default function Work() {
         </div>
       </section>
 
-      {/* Midday in a kitchen */}
+      {/* The end of service: the record is already on the rail */}
       <CaseStudy
         id="trazea"
         name={trazea.name}
-        place="kitchen"
+        place="service"
         meta={`${trazea.role}, ${trazea.since} to present`}
         link={{ href: trazea.url, label: 'trazea.es' }}
         context="Spanish food safety regulation (APPCC) requires restaurants, bars and bakeries to keep traceability records. Most small businesses still do it on paper: slow, error-prone, and painful when an inspector asks for it."
@@ -175,52 +169,52 @@ export default function Work() {
         tech={['Expo', 'React Native', 'FastAPI', 'PostgreSQL', 'OCR', 'Astro', 'Docker']}
         aside={
           <>
-            <Ticket title="Registro" {...trazeaScan} className="relative md:-mt-[9vw] md:max-w-[25rem] md:ml-auto" />
+            <div>
+              <h3 className="heading-3">How the reading is measured</h3>
+              <p className="text-body mt-2">
+                Before trusting the OCR with a food safety record I built a benchmark
+                for it. It’s scored against photographs taken in real kitchens, with
+                glare, angles and curved labels, not against clean scans.
+              </p>
+            </div>
             <Marks
               title="Where it stands"
               items={[
                 'Published in both app stores',
                 'Favorable technical report from the Food Safety Service of the Xunta de Galicia',
                 'Pilot running in real venues, no revenue yet',
-                'OCR accuracy benchmarked against real photographs, not clean data',
               ]}
             />
           </>
         }
       />
 
-      {/* 23:47 in a clinic. Night from here on, in both themes. */}
+      {/* The morning after: the slot the agent offered at 23:47 is in the diary */}
       <CaseStudy
         id="aurasia"
         name={aurasia.name}
-        className="after-dark bg-background"
-        place="clinic"
-        hour="night"
+        place="reception"
         meta={`${aurasia.verb} since ${aurasia.since}, ${aurasia.status}`}
         link={{ href: aurasia.url, label: 'aurasia.es' }}
         context="Dental clinics lose the patients who write at 21:30 or on a Saturday: nobody answers until the clinic opens, and by then many have booked elsewhere."
         built="An AI receptionist on WhatsApp for dental clinics in A Coruña and Ferrol. It answers outside business hours and when the phone is busy, proposes real slots from the clinic’s calendar, prepares the appointment request and hands it to the staff, who confirm it the next morning in the same chat. It introduces itself as an AI, escalates to a person with one tap, keeps every message on EU-only infrastructure and deletes texts after 30 days. The site publishes a sourced comparison against seven competitors, including what Aurasia does not do yet."
         tech={['WhatsApp Business API', 'LLM agent', 'Google Calendar', 'GDPR']}
-        aside={<WallTalk {...aurasiaDemo} />}
-        below={
-          <div className="grid gap-x-8 gap-y-12 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <Marks
-                title="Where it stands"
-                items={[
-                  `Live product at aurasia.es, ${aurasia.status}`,
-                  'Public, sourced comparison against 7 competitors with public prices',
-                  'Data in the EU only, messages deleted after 30 days, processor contract signed before any pilot',
-                  'Limits published too: no audio messages, no appointment reminders yet',
-                ]}
-              />
-            </div>
-            <Readout {...aurasiaComparison} className="md:col-span-6 md:col-start-7" />
-          </div>
+        aside={
+          <>
+            <Readout {...aurasiaComparison} />
+            <Marks
+              title="Where it stands"
+              items={[
+                `${aurasia.status[0].toUpperCase()}${aurasia.status.slice(1)}`,
+                'Processor contract signed before any pilot',
+                'Limits published too: no audio messages, no appointment reminders yet',
+              ]}
+            />
+          </>
         }
       />
 
-      <section id="side" className="after-dark bg-background pb-24 md:pb-36 scroll-mt-16">
+      <section id="side" className="after-dark bg-background pt-16 md:pt-24 pb-24 md:pb-36 scroll-mt-16">
         <div className="container-wide">
           <SectionAxis label="After hours: side projects" />
           <div className="grid md:grid-cols-2 gap-8">

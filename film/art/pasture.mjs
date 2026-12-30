@@ -24,9 +24,11 @@ export const far = () => at(`
 
 /** Turbine positions in frame space: x, foot y, height. The film spins the rotors. */
 export const TURBINES = [[1128, 482, 118], [1262, 460, 128], [1402, 442, 136], [1546, 440, 142], [1700, 408, 150], [1856, 382, 158], [2020, 356, 166], [560, 542, 92], [700, 546, 96]]
+/** Where the name rises in the film there are none: letters and blades don't mix. */
+export const CLEAR = TURBINES.filter(([x]) => x < 800 || x > 1800)
 export const rotorPlate = () => at(TURBINES.map(([x, y, h], i) => `<g transform="translate(${x} ${y - h}) rotate(${(i * 47 + 20) % 120})" fill="#8FA296">${[0, 120, 240].map((a) => `<path transform="rotate(${a})" d="M0 0C2 -${h * 0.2} 3 -${h * 0.4} .6 -${h * 0.56}L-1 -${h * 0.56}C-2.6 -${h * 0.3} -2 -8 0 0Z"/>`).join('')}</g>`).join(''))
-export const ridgePlate = () => at(`
-  ${TURBINES.map(([x, y, h]) => `<path d="M${x - 3.4} ${y + 8}L${x - 1.8} ${y - h}h3.6L${x + 3.4} ${y + 8}Z" fill="#A9B8AE"/><rect x="${x - 4}" y="${y - h - 4}" width="12" height="7" rx="3" fill="#93A499"/>`).join('')}
+export const ridgePlate = (turbines = TURBINES) => at(`
+  ${turbines.map(([x, y, h]) => `<path d="M${x - 3.4} ${y + 8}L${x - 1.8} ${y - h}h3.6L${x + 3.4} ${y + 8}Z" fill="#A9B8AE"/><rect x="${x - 4}" y="${y - h - 4}" width="12" height="7" rx="3" fill="#93A499"/>`).join('')}
   ${shape(ridge, '#A9BBAE', [lin('#7F978A', 0, 440, 0, 620, 0.55), lin('#EFE2C6', 0, 760, 0, 560, 0.95), rad('#D9D9BC', 1500, 440, 700, 90, 0.7)])}
   <path d="M${L} 640C-300 622 -120 588 40 592C200 596 330 566 480 548C640 530 720 556 880 540C1040 522 1130 474 1290 452C1420 434 1500 452 1640 420C1780 388 1900 372 2040 352C2160 336 2260 340 ${R} 330" fill="none" stroke="#E6E3C8" stroke-width="3" opacity="0.8"/>`)
 
@@ -63,11 +65,14 @@ const ground = `M${L} 960C-100 930 260 918 620 926C1000 934 1400 902 1800 892C20
 export const groundPlate = ({ bare = false } = {}) => {
   const r = rng(77)
   let flowers = ''
-  for (let i = 0; i < 90; i++) { const x = L + r() * 2800, y = 960 + r() * 190; if (x < 760) continue; flowers += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 2.4)}" fill="${r() > 0.4 ? '#F2EBD4' : '#D9C7DE'}"/>` }
+  for (let i = 0; i < 90; i++) { const x = L + r() * 2800, y = 960 + r() * 190; if (x < 760 || (y > 1000 && x < 1300)) continue; flowers += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 2.4)}" fill="${r() > 0.4 ? '#F2EBD4' : '#D9C7DE'}"/>` }
   return at(`
   ${shape(ground, '#456A50', [lin('#8AA470', 0, 880, 0, 1010, 0.85), lin('#2C4A39', 0, 1180, 0, 980, 0.95), rad('#B6BF7E', 1300, 910, 760, 50, 0.9)])}
   ${bare ? '' : tufts(31, 420, [L, 930, R, 1160], 30, ['#35563F', '#6D8D5E', '#2C4A39', '#8AA470'], 3) + flowers}`)
 }
+
+/** The same meadow going on below the frame: the tall cut sees that far. */
+export const turf = () => at(`<path d="M${L} -80H${R}V${B}H${L}Z" fill="#304F3D"/>${lin('#243F30', 0, 700, 0, 0, 0.9)}${tufts(57, 900, [L, -80, R, 330], 32, ['#35563F', '#6D8D5E', '#2C4A39', '#557A56'], 3)}${tufts(58, 700, [L, 200, R, 700], 36, ['#35563F', '#3F6049', '#264233', '#4A6B51'], 3.2)}`)
 
 /** Out-of-focus grass right against the lens. */
 export const lensGrass = () => at(`${tufts(41, 120, [L, 1130, R, 1190], 190, ['#233D2F', '#2F5040', '#1D3327'], 11)}`)

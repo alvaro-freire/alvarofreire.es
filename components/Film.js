@@ -6,6 +6,13 @@ import { film } from '@/lib/film'
 const clock = (s) => `0:${String(Math.floor(s)).padStart(2, '0')}`
 const AV1 = 'video/webm; codecs="av01.0.08M.10, opus"'
 
+// Where she is in the first frame of each cut: left, top and width of her
+// drawing, as fractions of the picture's width
+const CUTS = {
+  wide: [0.263, 0.013, 0.691],
+  tall: [-0.05, 0.241, 1.069],
+}
+
 const icons = {
   play: 'M7 4.5v15l12.5-7.5z',
   pause: 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z',
@@ -61,8 +68,16 @@ export default function Film({ children }) {
 
   const play = (from) => {
     const v = video.current
+    const cut = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide'
+    if (state === 'idle') {
+      const cow = root.current.querySelector('.hero-cow').getBoundingClientRect()
+      const picture = v.getBoundingClientRect()
+      const [x, y, w] = CUTS[cut].map((n) => n * picture.width)
+      root.current.style.setProperty('--cow-x', `${picture.x + x - cow.x}px`)
+      root.current.style.setProperty('--cow-y', `${picture.y + y - cow.y}px`)
+      root.current.style.setProperty('--cow-s', w / cow.width)
+    }
     if (!v.src) {
-      const cut = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide'
       v.src = `/film/${cut}.${v.canPlayType(AV1) === 'probably' ? 'webm' : 'mp4'}`
       v.onerror = () => {
         if (!v.src.endsWith('.webm')) return setState('idle')
@@ -80,6 +95,7 @@ export default function Film({ children }) {
     video.current.currentTime = 0
     root.current.style.setProperty('--played', 0)
     range.current.value = 0
+    time.current.textContent = clock(0)
     if (document.fullscreenElement) document.exitFullscreen()
     setState('idle')
     setCue('')

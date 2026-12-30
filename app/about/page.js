@@ -28,7 +28,7 @@ const experience = [
     role: null,
     org: aurasia.name,
     period: `${aurasia.since} to present`,
-    body: `${aurasia.verb} an AI WhatsApp receptionist for dental clinics in A Coruña and Ferrol: it answers outside business hours, proposes real slots, and hands every appointment to the staff to confirm. Live at aurasia.es, ${aurasia.status}.`,
+    body: `An AI WhatsApp receptionist for dental clinics in A Coruña and Ferrol: it answers outside business hours, proposes real slots, and hands every appointment to the staff to confirm. It’s ${aurasia.status}.`,
   },
   {
     role: trazea.role,
@@ -64,9 +64,9 @@ const community = [
     label: profile.community.name,
     body: (
       <>
-        {profile.community.role}. We connect talent, industry and research from A
-        Coruña, and in November 2026 we organized 1hack, a weekend of building with
-        AI. <Link href="/#community" className="link-primary">What we do</Link>
+        {profile.community.role}. An association in A Coruña for people who build,
+        companies and researchers. In November 2026 we organized 1hack, a weekend of
+        building with AI. <Link href="/#community" className="link-primary">What we do</Link>
       </>
     ),
   },
@@ -107,7 +107,7 @@ export default function About() {
               <p className="text-body">
                 Since July 2022 the day job has been Innogando, an agrotech company in
                 Abadín, Lugo, where I started as an engineer and have run the software
-                team since 2026. The products are Trazea, which I co-founded, and Aurasia.
+                team since 2026. Outside that job I co-founded Trazea and I’m building Aurasia.
               </p>
               <p className="text-body">
                 I’m {profile.age}, based in {profile.location.town} on the Galician coast.
@@ -118,8 +118,8 @@ export default function About() {
               <p className="text-body">
                 What keeps me at it is the gap between a demo and something a farmer, a
                 cook or a receptionist uses on a Tuesday without thinking about it.
-                Outside of work I’m a founding member of The Atlantic Community, where
-                we organize 1hack, and I mentor young professionals in Galicia.
+                Outside of work I help run tech events in A Coruña, and I mentor young
+                professionals in Galicia.
               </p>
             </div>
           </div>

@@ -80,14 +80,13 @@
   const far = P('pa-far', 24, back)
   const name = { n: el('div', 'd', back, TALL ? 'Álvaro<br>Freire' : 'Álvaro Freire'), D: 18, x: TALL ? 520 : 214, y: 0 }
   name.n.id = 'name'
-  const ridge = P('pa-ridge', 12, back)
-  const TURBINES = [[1128, 482, 118], [1262, 460, 128], [1402, 442, 136], [1546, 440, 142], [1700, 408, 150], [1856, 382, 158], [2020, 356, 166], [560, 542, 92], [700, 546, 96]]
+  const ridge = P('pa-clear', 12, back)
+  const TURBINES = [[1856, 382, 158], [2020, 356, 166], [560, 542, 92], [700, 546, 96]] // CLEAR in art/pasture.mjs
   const rotors = { n: svgEl(back, 2800, 1240, TURBINES.map(([x, y, h]) => `<g data-x="${x + 440}" data-y="${y - h - 1 + 80}"><path d="M0 0C2 -${h * 0.2} 3 -${h * 0.4} .6 -${h * 0.56}L-1 -${h * 0.56}C-2.6 -${h * 0.3} -2 -8 0 0Z" fill="#8FA296"/><path transform="rotate(120)" d="M0 0C2 -${h * 0.2} 3 -${h * 0.4} .6 -${h * 0.56}L-1 -${h * 0.56}C-2.6 -${h * 0.3} -2 -8 0 0Z" fill="#8FA296"/><path transform="rotate(240)" d="M0 0C2 -${h * 0.2} 3 -${h * 0.4} .6 -${h * 0.56}L-1 -${h * 0.56}C-2.6 -${h * 0.3} -2 -8 0 0Z" fill="#8FA296"/></g>`).join('')), D: 12, x: PA[0], y: PA[1] }
   const fog = P('pa-fog', 8, back), mid = P('pa-mid', 5, back)
   const near = P('pa-near', 2, back), ground = P('pa-ground', 1.22, back)
 
-  const soil = { n: el('div', '', back), D: 1.22, x: PA[0] - 600, y: PA[1] + 1230 }
-  soil.n.style.cssText = 'width:4200px;height:1600px;background:#2C4A39'
+  const turf = { n: img('pa-turf', 2800, back), D: 1.22, x: PA[0], y: PA[1] + 1232 } // below the frame: the tall cut sees it
 
   // Herd: kind, ground x, ground y, size, facing left
   const HERD = [['stand', 1156, 742, 0.115, 0], ['graze', 800, 752, 0.12, 1], ['stand', 1560, 700, 0.1, 1], ['graze', 470, 884, 0.31, 1], ['stand', 1766, 902, 0.36, 1], ['stand', 1290, 936, 0.44, 0], ['lie', 1140, 1030, 0.66, 0], ['graze', 1622, 1052, 0.82, 1]]
@@ -106,7 +105,7 @@
   cow.led = fix(hero.n); cow.led.style.transform = 'translate(600px,884px)'
   const trail = { n: line(valley, 2800, 1240, 'M1240 862C1330 930 1440 1012 1600 994C1780 974 1810 862 1940 844C2070 826 2110 930 2240 900C2340 878 2370 800 2480 790C2600 780 2700 830 2800 806', 8), D: 1.12, x: PA[0], y: PA[1] }
 
-  const valleyCam = flight([[0, 3.25, 736, 640], [1.7, 3.4, 742, 642, linear], [2.6, 3.5, 756, 690, soft], [5.05, 1, 960, 540, move], [7.1, 1.025, 966, 540, linear], [8.3, 1.03, 966, 512, soft], [10.2, 1.05, 990, 508, linear], [30, 1.05, 990, 508]].map(([t, w, x, y, e]) => (TALL ? [t, w * (t < 3 ? 0.9 : 1), t < 3 ? x + 64 : 960, t < 3 ? y - 12 : 604, e] : [t, w, x, y, e])))
+  const valleyCam = flight([[0, 3.25, 736, 640], [1.7, 3.4, 742, 642, linear], [2.6, 3.5, 756, 690, soft], [5.05, 1, 960, 540, move], [7.1, 1.025, 966, 540, linear], [8.3, 1.03, 966, 512, soft], [10.2, 1.05, 990, 508, linear], [30, 1.05, 990, 508]].map(([t, w, x, y, e]) => (TALL ? [t, w * (t < 3 ? 0.8 : 1), t < 3 ? 806 : 960, t < 3 ? y - 12 : 604, e] : [t, w, x, y, e])))
 
   // ══ World 2 · the kitchen ══════════════════════════════════════════════
   const kitchen = group(stage, 'kitchen')
@@ -160,7 +159,7 @@
   const wall = group(stage, 'wall'), paper = el('div', '', wall); paper.id = 'paper'
   const FX = [1190, 560], CUT = [21.25, 22.1875, 23.125, 24.3]
   const plates = [
-    ['farmer', 'RUMI', (p) => { const n = img('herd-stand', 720, p); return { n, x: FX[0] - 548 * 1.12, y: FX[1] - 230 * 1.12, k: 1.12 } }],
+    ['farmer', 'RUMI', (p) => { const n = el('div', '', p); img('herd-stand', 720, n).style.transform = 'translate(720px,0) scaleX(-1)'; return { n, x: FX[0] - 172 * 1.12, y: FX[1] - 230 * 1.12, k: 1.12 } }],
     ['cook', 'Trazea', (p) => { const n = el('div', '', p); img('ki-ticket', 560, n); VALUES.slice(0, 3).forEach((v) => n.append(v.cloneNode(true))); const ok = el('div', 'm val', n, 'Lote detectado'); ok.style.left = '122px'; ok.style.top = '542px'; return { n, x: FX[0] - 70 * 0.47, y: FX[1] - 569 * 0.47, k: 0.47 } }],
     ['receptionist', 'Aurasia', (p) => { const n = img('cd-agenda', 420, p); const k = pick(0.72, 0.6); return { n, x: FX[0] - 8 * k, y: FX[1] - 212 * k, k } }],
   ].map(([id, product, thing], i) => {
@@ -173,9 +172,11 @@
   const REST = (i) => pick([60 + 608 * i, 150, 584, 670], [508, -52 + 388 * i, 904, 306])
   const at = (i) => [REST(i)[0] + (FX[0] - CROP[0]) * SC, REST(i)[1] + (FX[1] - CROP[1]) * SC]
   const [f0, f1, f2] = [at(0), at(1), at(2)]
+  // It hangs from what each of them has at hand, low across their backs
+  const hang = ([ax, ay], [bx, by], d) => `C${ax + 40} ${ay + d * 1.05} ${ax + d} ${ay + d} ${(ax + bx) / 2} ${ay + d}C${bx - d} ${by + d} ${bx - 26} ${by + d * 1.1} ${bx} ${by}`
   const thread = line(wall, 2600, 1300, pick(
-    `M-30 ${f0[1] + 70}C120 ${f0[1] + 120} 300 ${f0[1] - 70} ${f0}C${f0[0] + 200} ${f0[1] + 58} ${f1[0] - 260} ${f1[1] + 110} ${f1}C${f1[0] + 210} ${f1[1] - 90} ${f2[0] - 240} ${f2[1] - 60} ${f2}C${f2[0] + 8} ${f2[1] + 70} ${f2[0] - 14} ${f2[1] + 150} ${f2[0] + 90} ${f2[1] + 160}C${f2[0] + 220} ${f2[1] + 170} 1840 ${f2[1] + 126} 1900 ${f2[1] + 116}`,
-    `M440 ${f0[1] - 30}C600 ${f0[1] + 34} 780 ${f0[1] - 70} ${f0}C${f0[0] + 230} ${f0[1] + 120} ${f1[0] - 210} ${f1[1] - 200} ${f1}C${f1[0] + 230} ${f1[1] + 190} ${f2[0] - 210} ${f2[1] - 200} ${f2}C${f2[0] + 8} ${f2[1] + 60} ${f2[0] - 6} ${f2[1] + 106} ${f2[0] + 90} ${f2[1] + 110}C${f2[0] + 220} ${f2[1] + 116} 1400 ${f2[1] + 90} 1500 ${f2[1] + 90}`), 8)
+    `M-30 ${f0[1] + 188}C150 ${f0[1] + 214} ${f0[0] - 26} ${f0[1] + 216} ${f0}${hang(f0, f1, 194)}${hang(f1, f2, 194)}C${f2[0] + 14} ${f2[1] + 90} ${f2[0] + 30} ${f2[1] + 156} ${f2[0] + 90} ${f2[1] + 160}C${f2[0] + 220} ${f2[1] + 170} 1840 ${f2[1] + 126} 1900 ${f2[1] + 116}`,
+    `M440 ${f0[1] + 24}C640 ${f0[1] + 44} ${f0[0] - 40} ${f0[1] + 60} ${f0}C${f0[0] + 60} ${f0[1] + 120} ${f0[0] + 260} ${f0[1] + 150} ${f0[0] + 110} ${f0[1] + 210}C${f1[0] - 110} ${f1[1] - 90} ${f1[0] - 170} ${f1[1] - 70} ${f1}C${f1[0] + 230} ${f1[1] + 190} ${f2[0] - 210} ${f2[1] - 200} ${f2}C${f2[0] + 8} ${f2[1] + 60} ${f2[0] - 6} ${f2[1] + 106} ${f2[0] + 90} ${f2[1] + 110}C${f2[0] + 220} ${f2[1] + 116} 1400 ${f2[1] + 90} 1500 ${f2[1] + 90}`), 8)
   if (TALL) thread.style.zIndex = 2
 
   // ══ World 4 · Ares ═════════════════════════════════════════════════════
@@ -188,7 +189,7 @@
   const aVillage = A('ar-village', 1.9), aGlow = A('ar-lampglow', 1), aProm = A('ar-promenade', 1), aRail = A('ar-rail', 1), aLamp = A('ar-lamp', 1)
   const lampOff = { n: svgEl(aIn, 200, 100, '<path d="M0 34h88l-14 16h-60z" fill="#3A4468"/>'), D: 1, x: 256, y: 380 }
   const night = el('div', '', aIn) // under the track: the light goes out, the track does not
-  const home = { n: line(aIn, 2400, 1240, `M0 830C120 834 250 836 338 880C430 926 420 1088 540 1120C650 1146 800 1140 940 1130`, 8), D: 1, x: -240, y: -80 }
+  const home = { n: line(aIn, 2400, 1240, `M-160 828C-100 828 -50 828 0 830C120 834 250 836 338 880C430 926 420 1088 540 1120C650 1146 800 1140 940 1130`, 8), D: 1, x: -240, y: -80 }
   const ME = [520, 1044], me = { n: img('pe-me', 420, aIn), D: 0.96, x: ME[0] - 189, y: ME[1] - 684 * 1.02, k: 0.9 }
   const homeFixAt = [700, 1050]
   const homeFix = { n: fix(aIn), D: 1, x: homeFixAt[0], y: homeFixAt[1] }
@@ -196,7 +197,7 @@
   const endName = el('div', 'd light', aIn, 'Álvaro Freire'); endName.id = 'endname'
   const endUrl = el('div', 'm light', aIn, 'alvarofreire.es'); endUrl.id = 'endurl'
   const endAt = el('div', 'm light', aIn, '43.43° N · 8.24° W · Ares'); endAt.id = 'endat'
-  const aresCam = flight(pick([[25.9, 1, 960, 566], [30, 1.04, 952, 588, linear]], [[25.9, 1.002, 780, 540], [30, 1.04, 770, 548, linear]]))
+  const aresCam = flight(pick([[25.9, 1, 960, 566], [30, 1.04, 952, 588, linear]], [[25.9, 1.002, 668, 540], [30, 1.04, 660, 548, linear]]))
 
   // ══ Type in the corner ═════════════════════════════════════════════════
   const tag = (name, sub, from, to, cls = 'light') => ({ n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
@@ -217,7 +218,7 @@
   }
 
   // ═══════════════════════════════════════════════════════════════════════
-  const FIXES = [4.78, 4.94, 5.1, 5.26, 5.42, 5.58, 5.74, 5.9]
+  const FIXES = [4.896, 5, 5.104, 5.208, 5.313, 5.417, 5.521, 5.625]
   const ROWS = [13.72, 13.98, 14.24, 14.5]
 
   function drawValley(t) {
@@ -233,14 +234,14 @@
     const inWindow = t > 11.2
     const blur = 11 * (1 - seg(t, 2.9, 1.7, soft)); back.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px)` : ''
     put(cam, sky); put(cam, noonSky); const noon = seg(t, 10.0, 1.0, soft); op(noonSky.n, noon); show(noonSky.n, noon > 0)
-    const up = seg(t, 7.2, 1.5, out); put(cam, sun, TALL ? 1010 : 1296, lerp(620, 246, up)); op(sun.n, 1 - noon)
+    const up = seg(t, 7.2, 1.5, out); put(cam, sun, TALL ? 1010 : 1290, lerp(620, pick(312, 372), up)); op(sun.n, 1 - noon)
     put(cam, far)
-    const nm = seg(t, 7.42, 1.05, out); show(name.n, t > 7.4 && t < 10.9); op(name.n, 1 - seg(t, 10.5, 0.4, linear))
-    if (t > 7.4 && t < 10.9) put(cam, name, 0, lerp(620, TALL ? 18 : 112, nm))
+    const nm = seg(t, 7.42, 1.05, out) - seg(t, 9.22, 0.5, bez(0.6, 0, 0.9, 0.6)), named = t > 7.4 && t < 9.72
+    show(name.n, named); if (named) put(cam, name, 0, lerp(620, TALL ? -20 : 96, nm))
     put(cam, ridge); put(cam, rotors)
     for (const [i, g] of [...rotors.n.children].entries()) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) rotate(${(t * 58 + i * 47) % 360})`)
     put(cam, fog, Math.sin(t * 0.23) * 40 + t * 9 - 60); op(fog.n, 1 - noon * 0.8)
-    put(cam, mid); put(cam, near); put(cam, ground); put(cam, soil)
+    put(cam, mid); put(cam, near); put(cam, ground); put(cam, turf)
     for (const h of herd) {
       const breathe = 1 + Math.sin(t * 2.1 + h.at * 1.9) * 0.0022
       put(cam, h, 0, 0, breathe); ping(h.f, t, FIXES[ORDER.indexOf(h.at)], h.k < 0.2 ? 2.7 : h.k < 0.4 ? 1.5 : 1)
@@ -325,14 +326,14 @@
     put(cam, aVillage); put(cam, aGlow); op(aGlow.n, 1 - dark); put(cam, aProm); put(cam, aRail); put(cam, aLamp); put(cam, lampOff); show(lampOff.n, dark > 0.5)
     put(cam, me); me.n.style.filter = dark ? `brightness(${1 - 0.52 * dark})` : ''; op(night, dark); show(night, dark > 0)
     put(cam, home); draw(home.n, seg(t, 26.1, 1.42, bez(0.45, 0, 0.3, 1))); put(cam, homeFix); ping(homeFix.n, t, 27.48, 1.2); if (t < 27.48) show(homeFix.n, false)
-    rise(endName, ...pick([742, 262], [540, 96]), 140, t, 27.0, 99, 0.7); rise(endUrl, ...pick([748, 414], [545, 240]), 60, t, 27.35, 99); rise(endAt, ...pick([722, 1022], [886, 1072]), 60, t, 27.7, 99)
+    rise(endName, ...pick([742, 262], [540, 96]), 140, t, 27.0, 99, 0.7); rise(endUrl, ...pick([748, 414], [545, 240]), 60, t, 27.35, 99); rise(endAt, ...pick([722, 1022], [545, 1088]), 60, t, 27.7, 99)
   }
 
   function drawType(t) {
     for (const g of tags) rise(g.n, ...CORNER, 140, t, g.from, g.to)
     rise(place, ...(TALL ? [64, 64] : [96, 84]), 110, t, -1, pick(2.55, 1.98))
-    const c0 = 4.62, n = 1 + FIXES.filter((f) => t >= f).length
-    count.textContent = n; rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 236 : 268, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)
+    const c0 = 4.5 // whole by the word "nine"; then the collars light, one by one
+    rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 236 : 268, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)
   }
 
   function renderAt(t) {

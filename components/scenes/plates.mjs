@@ -42,11 +42,14 @@ const cowNight = () => night(sheet({ box: COW_BOX, dot: 3.2, body: cowFront() })
 
 // ── The valley, out of focus behind her ───────────────────────────────
 const VALLEY_BOX = [440, 80, 1920, 1080]
-const softly = '<filter id="soft" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="9"/></filter>'
+// sRGB: a filter works in linear light by default, and 8 bits of that leave
+// the night in steps
+const softly = '<filter id="soft" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>'
 const valley = (hour) => {
   const ink = hour === 'night' ? (s) => night(s, LAND) : (s) => s
   const land = `${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(hour === 'night' ? 0.5 : 0.95)}${pa.midPlate()}${pa.nearPlate({ bare: true })}${pa.groundPlate({ bare: true })}${g(560, 850, 0.3, sideCow('graze'))}${g(1240, 760, 0.16, sideCow('stand', { tone: 1 }))}`
-  const lamps = hour === 'night' ? '<path d="M884 768h12v16h-12zM930 768h12v16h-12zM1000 772h9v11h-9z" fill="#F3C878"/>' : ''
+  // A farm further up, clear of the words and the play button
+  const lamps = hour === 'night' ? '<path d="M1112 738h18v20h-18zM1152 738h18v20h-18zM1262 728h13v15h-13z" fill="#FFD98F"/>' : ''
   return sheet({
     box: VALLEY_BOX, plain: true, defs: softly,
     body: `${hour === 'night' ? nightSky(...VALLEY_BOX) : pa.sky()}<g filter="url(#soft)">${ink(land)}${lamps}</g>`,
@@ -105,8 +108,8 @@ const kitchenFront = (hour) => {
       + g(...PHONE, at(hour, ki.handBack(), lit) + `<clipPath id="scr"><path d="M116 66h408v640h-408z"/></clipPath><g clip-path="url(#scr)"><path d="M116 66h408v640h-408z" fill="#2F5A43"/>${g(118, 128, 1.27, ki.label(0, 0))}</g>` + at(hour, ki.phone() + ki.fingers(), lit)),
   })
 }
-/** The label's corners in the phone's screen, for the live OCR brackets. */
-export const READ = { x: PHONE[0] + 118 * PHONE[2], y: PHONE[1] + 128 * PHONE[2], w: 406 * PHONE[2], h: 559 * PHONE[2] }
+/** The lot and the date on the phone's screen: what the live OCR brackets close on. */
+export const READ = [140, 466, 462, 670].map((v, i) => Math.round(PHONE[i % 2] + v * PHONE[2]))
 
 // ── Clinic, 23:47. One hour only: it is when the phone gets answered ──
 const CLINIC_BOX = [-100, 0, 2100, 1010]
@@ -123,7 +126,7 @@ const glints = () => {
   for (let i = 0; i < 46; i++) d += `M${Math.round(60 + r() * 1350)} ${Math.round(672 + r() * 150)}h${Math.round(26 + r() * 66)}`
   return `<path d="${d}" stroke="#A8B4DC" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>`
 }
-const aresBack = () => sheet({ box: ARES_BOX, body: inFrame(240, 80, ar.sky(1056, 426)) })
+const aresBack = () => sheet({ box: ARES_BOX, body: inFrame(240, 80, ar.sky(972, 440)) })
 const aresFront = () => sheet({
   box: ARES_BOX,
   body: inFrame(240, 80, ar.shore() + ar.water()) + glints() + inFrame(240, 80, ar.pier())
@@ -134,7 +137,7 @@ const aresFront = () => sheet({
 // ── The bench in Abadín ───────────────────────────────────────────────
 const BENCH_BOX = [-100, -40, 2160, 1070]
 const SHED = { tint: [104, 128, 160], hue: 0.42, level: 0.34, gamma: 1.6, floor: [10, 13, 18], keep: ['#FCE3AC', '#F3C878'] }
-export const COLLARS = wo.COLLARS.map(([x, y, k]) => [x, y - 42 * k, k])
+export const COLLARS = wo.COLLARS.map(([x, y, k]) => [x, y - 36 * k, k])
 const benchLight = '<radialGradient id="bl"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".62"/><stop offset=".45" stop-color="#F9DFA6" stop-opacity=".22"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></radialGradient><ellipse cx="1640" cy="640" rx="760" ry="470" fill="url(#bl)"/>'
 const benchBack = (hour) => sheet({
   box: BENCH_BOX,
@@ -148,7 +151,7 @@ const figure = (make) => g(0, 0, 1, make())
 const farmer = (hour) => sheet({
   box: PERSON_BOX,
   body: (hour === 'night' ? nightSky(...PERSON_BOX, 21, 70) : '') + at(hour, `<g transform="translate(-1750 -576) scale(1.745)">${hour === 'night' ? '' : pa.sky()}${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(0.8)}${pa.midPlate()}${pa.nearPlate({ bare: true })}</g>`, LAND)
-    + at(hour, g(620, 347, 1.12, sideCow('stand')) + figure(pe.farmer), COAT),
+    + at(hour, `<g transform="translate(1759 347) scale(-1.12 1.12)">${sideCow('stand')}</g>` + figure(pe.farmer), COAT),
 })
 // What the scan wrote on the ticket, as in the film
 const filled = [['Aceite AOVE', 56, 246], ['L-2026-0847', 56, 358], ['15/03/2026', 56, 470], ['Lote detectado', 122, 582]]
@@ -160,8 +163,25 @@ const cook = (hour) => sheet({
 })
 const receptionist = (hour) => sheet({
   box: PERSON_BOX,
-  body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING) + cl.desk(cl.MORNING)) + g(1185, 441, 0.56, cl.agenda()) + figure(pe.receptionist), { tint: [128, 146, 184], hue: 0.72, level: 0.74, gamma: 1.55, keep: ['#F3C878'] }),
+  body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING) + cl.desk(cl.MORNING)) + g(1185, 441, 0.56, cl.agenda()) + figure(pe.receptionist), MORNING),
 })
+
+// ── The same two rooms from further back, for the Work page ───────────
+// Service: the record is on the rail and nobody typed it
+const RAIL = [1668, 292, 0.52]
+const service = (hour) => sheet({
+  box: KITCHEN_BOX,
+  body: at(hour, inFrame(240, 80, ki.back() + ki.counter()), { ...STEEL, level: 0.4, hue: 0.55 }) + (hour === 'night' ? hood : '')
+    + at(hour, g(...RAIL, ki.ticket() + filled) + g(560, 40, 1, pe.cook()), { ...STEEL, hue: 0.8, level: 0.8, gamma: 1.4, tint: [190, 164, 120] }),
+})
+// The morning after 23:47: she confirms what the agent left ready
+const MORNING = { tint: [128, 146, 184], hue: 0.72, level: 0.74, gamma: 1.55, keep: ['#F3C878'] }
+const AGENDA = [1690, 262, 0.72]
+const receptionBack = (hour) => sheet({ box: CLINIC_BOX, body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING)), { ...MORNING, level: 0.5, hue: 0.6 }) })
+const receptionFront = (hour) => sheet({ box: CLINIC_BOX, body: at(hour, inFrame(240, 80, cl.desk(cl.MORNING)) + g(...AGENDA, cl.agenda()) + g(560, -20, 1, pe.receptionist()), MORNING) })
+
+/** What each of them has been left ready: the lot on the ticket, the slot in the diary. */
+export const READY = [[RAIL, 70, 569], [AGENDA, 8, 212]].map(([[x, y, k], u, v]) => [Math.round(x + u * k), Math.round(y + v * k)])
 
 // ── The shelf: what runs at Innogando, one thing per project ──────────
 const SHELF_BOX = [0, 0, 608, 400]
@@ -182,11 +202,11 @@ const beam = `<linearGradient id="bm" gradientUnits="userSpaceOnUse" x1="${bx}" 
 const coastBack = (hour) => sheet({ box: COAST_BOX, body: (hour === 'night' ? nightSky(...COAST_BOX, 33, 150) + beam : co.sky()) + at(hour, co.farSea(hour), SHORE) })
 const coastFront = (hour) => sheet({ box: COAST_BOX, body: at(hour, co.nearSea() + co.hill() + co.tower() + co.slope(), SHORE) + at(hour, co.people(), { ...SHORE, hue: 0.76, level: 0.72, gamma: 1.45 }) })
 
-// ── 1hack, one figure per place ───────────────────────────────────────
-const crowd = (places, draw, dark) => both((hour) => sheet({ box: cr.crowdBox(places), plain: true, body: at(hour, draw(places), dark) }))
+// ── 1hack: a hundred places, a hundred people ─────────────────────────
+const crowd = (cols) => both((hour) => sheet({ box: cr.crowdBox(cols), plain: true, body: at(hour, cr.crowd(cols), { tint: [150, 160, 176], hue: 0.8, level: 0.66, gamma: 1.35, floor: [26, 31, 31] }) }))
 
 /** viewBox of each stage, shared by its art and its live layer. */
-export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, ares: ARES_BOX, coast: COAST_BOX }
+export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, service: KITCHEN_BOX, reception: CLINIC_BOX, ares: ARES_BOX, coast: COAST_BOX }
 
 /** Out of focus behind the hero. Blurring it would cost a phone more than
     drawing the page, so it ships already blurred: `backdrop.mjs` renders
@@ -197,12 +217,13 @@ export const plates = {
   cow: { day: cowDay, night: cowNight },
   'pasture-back': both(pastureBack), 'pasture-front': both(pastureFront),
   'kitchen-back': both(kitchenBack), 'kitchen-front': both(kitchenFront),
+  'service-back': both(kitchenBack), 'service-front': both(service),
+  'reception-back': both(receptionBack), 'reception-front': both(receptionFront),
   'bench-back': both(benchBack), 'bench-front': both(benchFront),
   'shelf-mugs': shelf(of.mugs), 'shelf-leads': shelf(of.leads), 'shelf-clock': shelf(of.clock), 'shelf-phone': shelf(of.phone, SCREEN),
   'hall-back': both(hallBack), 'hall-front': both(hallFront),
   'coast-back': both(coastBack), 'coast-front': both(coastFront),
-  'crowd-2026': crowd(100, cr.came, { tint: [190, 196, 206], hue: 0.86, level: 1, gamma: 1.12, floor: [46, 50, 50] }),
-  'crowd-2027': crowd(1000, cr.toCome, { tint: [112, 126, 114], hue: 0.3, level: 0.42, gamma: 1.2 }),
+  'crowd-wide': crowd(25), 'crowd-tall': crowd(10),
   farmer: both(farmer), cook: both(cook), receptionist: both(receptionist),
   'clinic-back': { night: clinicBack }, 'clinic-front': { night: clinicFront },
   'ares-back': { night: aresBack }, 'ares-front': { night: aresFront },

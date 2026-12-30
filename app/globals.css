@@ -532,14 +532,16 @@
   .stage-kitchen { --ratio: 2160 / 1040; --focus: 0.765; --name: 23; --name-y: 0%; }
   .stage-clinic { --ratio: 2100 / 1010; --focus: 0.7; --name: 21.6; --name-y: 0%; }
   .stage-bench { --ratio: 2160 / 1070; --focus: 0.5; --name: 19; --name-y: 0%; }
-  .stage-ares { --ratio: 2160 / 1070; --focus: 0.36; --name: 12.4; --name-y: 72%; }
+  .stage-service { --ratio: 2160 / 1040; --focus: 0.72; --name: 23; --name-y: 0%; }
+  .stage-reception { --ratio: 2100 / 1010; --focus: 0.74; --name: 21.6; --name-y: 0%; }
+  .stage-ares { --ratio: 2160 / 1070; --focus: 0.328; --name: 12.4; --name-y: 72%; }
   .stage-hall { --ratio: 2160 / 1040; --focus: 0.5; --name: 16; --name-y: 57%; }
-  .stage-coast { --ratio: 2160 / 1080; --focus: 0.565; --name: 10.4; --name-y: 43.6%; }
+  .stage-coast { --ratio: 2160 / 1080; --focus: 0.565; --name: 10.4; --name-y: 45%; }
 
-  /* Phones: in the three rooms there is no wall left for the name beside
+  /* Phones: in the rooms there is no wall left for the name beside
      the subject, so it stands above the picture and sinks behind it. */
   @media (max-width: 767px) {
-    :is(.stage-kitchen, .stage-clinic, .stage-bench) {
+    :is(.stage-kitchen, .stage-clinic, .stage-bench, .stage-service, .stage-reception) {
       --height: calc(104vw + var(--name) * 0.86vw);
 
       .stage-art {
@@ -577,9 +579,11 @@
     .stage-kitchen { --name: 15.2; --name-x: 4.9%; --name-y: 41%; }
     .stage-clinic { --name: 13.4; --name-x: 27.4%; --name-y: 43%; }
     .stage-bench { --name: 11.6; --name-x: 30%; --name-y: 58%; }
+    .stage-service { --name: 13.6; --name-x: 4.9%; --name-y: 41%; }
+    .stage-reception { --name: 13; --name-x: 4.9%; --name-y: 41%; }
     .stage-ares { --name: 8.2; --name-x: 32%; --name-y: 73%; }
     .stage-hall { --name: 12.8; --name-x: 15%; --name-y: 45.5%; }
-    .stage-coast { --name: 8.8; --name-x: 4.9%; --name-y: 43.4%; }
+    .stage-coast { --name: 8.8; --name-x: 4.9%; --name-y: 45.6%; }
   }
 
   /* Live layer: the data marks, in the art's coordinates */
@@ -628,22 +632,17 @@
     @apply self-start sm:pt-6 sm:pr-8;
   }
 
-  /* 1hack: one figure per place, fifty across in both editions so that they
-     compare. The hundred are dressed; the thousand are still to come. */
+  /* 1hack: a hundred places, a hundred people, from edge to edge, with
+     their backs to the night that comes next */
   .crowd {
+    @apply overflow-hidden mt-14 md:mt-20;
+
     > div {
-      @apply relative w-full mt-2 mb-8;
-      aspect-ratio: 800 / var(--rows);
+      @apply relative w-[104%] -ml-[2%];
+      aspect-ratio: 2600 / 2700;
     }
 
-    &:last-child > div { @apply mb-0; }
-  }
-
-  /* Announced as a black bar on 1hack.eu, so a bar it is */
-  .redacted {
-    @apply inline-block bg-primary align-[-0.12em];
-    width: 7.5em;
-    height: 1.05em;
+    > div:first-child { aspect-ratio: 6200 / 1200; }
   }
 
   /* The three who use it, one line through what each of them has at hand */
@@ -674,7 +673,8 @@
   }
 
   body:has(.contact) .footer-where {
-    @apply md:col-span-12;
+    /* The span lives in a utility, which a component can't outrank */
+    @apply md:col-span-12!;
   }
 
   .footer-mail {
@@ -724,27 +724,59 @@
     height: calc(100svh - 4rem - var(--bar, 0rem));
     min-height: 31rem;
     max-height: 62rem;
+    container-type: size;
   }
 
+  /* The picture is as wide as the axis under it, and as tall as fits.
+     --cut-*: what of the still is outside the picture. */
   .film-still,
   .film-video {
-    @apply absolute inset-0 w-full h-full;
-    transition: opacity 320ms ease-out 160ms;
+    --w: min(100cqw, 80cqh);
+    --cut-x: calc((100cqw - var(--w)) / 2);
+    --cut-y: calc((100cqh - var(--w) * 1.25) / 2);
+
+    @media (min-width: 768px) {
+      --w: min(100cqw - 4rem, var(--container-content-wide) - 4rem, 100cqh * 16 / 9);
+      --cut-y: calc((100cqh - var(--w) * 9 / 16) / 2);
+    }
+  }
+
+  .film-still {
+    @apply absolute inset-0;
+    clip-path: inset(0px);
+    transition: clip-path 420ms cubic-bezier(0.6, 0, 0.2, 1);
   }
 
   .film-video {
-    @apply object-contain opacity-0 pointer-events-none;
+    @apply absolute opacity-0 pointer-events-none;
+    inset: var(--cut-y) var(--cut-x);
+    width: var(--w);
+    height: calc(100cqh - 2 * var(--cut-y));
+    transition: opacity 260ms ease-out;
+  }
+
+  /* Back last, once she has gone back to her place */
+  .hero-words { transition: opacity 180ms ease-out 300ms; }
+
+  /* Play: the words leave, the still closes to the picture's edges and she
+     walks to where the film's first frame has her (--cow-*, from Film.js),
+     so what comes in over it is the same drawing, now moving. */
+  .film:not([data-state='idle']) {
+    .film-still { clip-path: inset(var(--cut-y) var(--cut-x)); }
+    .hero-words { @apply opacity-0; transition-delay: 0ms; }
+    .hero-cow { transform: translate(calc(var(--cow-x) - 50%), var(--cow-y)) scale(var(--cow-s)); }
   }
 
   .film:is([data-state='playing'], [data-state='paused']) {
-    .film-video { @apply opacity-100 pointer-events-auto cursor-pointer; }
-    .film-still { @apply opacity-0 pointer-events-none; }
-  }
+    .film-video {
+      @apply opacity-100 pointer-events-auto cursor-pointer;
+      transition-delay: 300ms;
+    }
 
-  /* One leaves before the other arrives: two cows at once is a double exposure */
-  .film:is([data-state='playing'], [data-state='paused']) .film-still,
-  .film[data-state='idle'] .film-video {
-    transition: opacity 160ms ease-in;
+    .film-still {
+      @apply opacity-0 pointer-events-none;
+      transition: opacity 0ms 600ms;
+    }
   }
 
   .hero-sky .art {
@@ -763,6 +795,10 @@
     @apply container-wide relative pt-8 pb-4 md:pt-14;
   }
 
+  .hero-role {
+    @apply text-body text-primary mt-3 md:mt-5;
+  }
+
   .hero-ground {
     @apply relative flex-1 min-h-0;
   }
@@ -773,6 +809,8 @@
     left: 50%;
     height: 132%;
     transform: translateX(-50%);
+    transform-origin: 0 0;
+    transition: transform 420ms cubic-bezier(0.6, 0, 0.2, 1);
   }
 
   @media (min-width: 768px) and (min-aspect-ratio: 1 / 1) {
@@ -999,18 +1037,18 @@
     transition: none;
   }
 
-  /* 1hack: the places fill row by row */
+  /* 1hack: the places fill up */
   html.js .crowd[data-reveal]:not([data-revealed]) {
     opacity: 1;
     transform: none;
   }
 
   html.js .crowd[data-reveal] > div {
-    transition: clip-path 900ms steps(20) 120ms;
+    transition: clip-path 1100ms steps(25) 120ms;
   }
 
   html.js .crowd[data-reveal]:not([data-revealed]) > div {
-    clip-path: inset(0 0 100% 0);
+    clip-path: inset(0 100% 0 0);
   }
 
   html.js .crowd[data-revealed='instant'] > div {

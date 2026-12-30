@@ -44,7 +44,7 @@ export const hill = () => {
   let tufts = ''
   for (let i = 0; i < 60; i++) { const x = 1180 + r() * 960, y = 790 + r() * 120; tufts += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 8)} -${f(9 + r() * 9)}` }
   return `${rocks}${shape(HILL, GRASS.a, [lin(GRASS.d, 1010, 1040, 1420, 720, 0.95), rad(GRASS.l, 1700, 730, 330, 60, 0.95)])}
-  ${shape('M1548 690C1520 730 1580 760 1520 800C1450 846 1300 860 1250 930C1222 970 1230 1040 1240 1100H1420C1400 1020 1420 960 1480 916C1560 858 1640 830 1624 780C1612 744 1586 726 1592 690Z', '#E5D8B8', [lin('#A8936A', 1240, 1080, 1560, 740, 0.7)])}
+  ${shape('M1548 690C1520 730 1580 760 1520 800C1450 846 1296 868 1254 926C1244 940 1240 956 1240 1100H1424C1418 960 1430 944 1480 908C1560 854 1640 830 1624 780C1612 744 1586 726 1592 690Z', '#E5D8B8')}
   <path d="${tufts}" stroke="${GRASS.d}" stroke-width="4" stroke-linecap="round" opacity=".7"/>`
 }
 
@@ -55,17 +55,17 @@ export const tower = () => {
   let courses = ''
   for (let y = top + 34; y < foot - 10; y += 22) courses += `M${x0 + 4} ${y}H${x1 - 4}`
   const ledge = [[foot - 62, foot - 128], [foot - 150, foot - 216], [foot - 238, foot - 304], [foot - 326, foot - 392]].map(([a, b]) => `<path d="M${x0} ${a}L${x1} ${b}V${b + 13}L${x0} ${a + 13}Z" fill="${STONE.l}"/><path d="M${x0} ${a + 13}L${x1} ${b + 13}" stroke="${STONE.d}" stroke-width="5"/>`).join('')
-  return `<ellipse cx="1590" cy="702" rx="170" ry="16" fill="${GRASS.d}" opacity=".6"/>
-  ${shape(`M${x0 - 34} 672H${x1 + 34}V706H${x0 - 34}Z`, '#C9B78F', [lin(STONE.d, x0 - 34, 706, x1, 676, 0.9)])}
-  ${shape(`M${x0} ${top}H${x1}V676H${x0}Z`, STONE.a, [lin(STONE.d, x0 - 10, 520, x0 + 130, 480, 0.95), rad(STONE.l, x1 - 24, 420, 60, 230, 0.8)])}
+  return `<path d="M1500 700H1676C1760 716 1870 744 1960 772C1880 778 1760 762 1660 736C1590 720 1530 712 1500 706Z" fill="${GRASS.d}" opacity=".7"/>
+  ${shape(`M${x0 - 34} 672H${x1 + 34}V706H${x0 - 34}Z`, '#C9B78F', [lin(STONE.d, x1 + 34, 706, x0 + 40, 676, 0.95)])}
+  ${shape(`M${x0} ${top}H${x1}V676H${x0}Z`, STONE.a, [lin(STONE.d, x1 + 10, 480, x1 - 130, 500, 0.95), rad(STONE.l, x0 + 14, 420, 60, 250, 0.9)])}
   <path d="${courses}" stroke="${STONE.line}" stroke-width="2" opacity=".5"/>${ledge}
   ${win(1520, 282)}${win(1560, 282)}${win(1600, 282)}${win(1540, 372)}${win(1584, 350)}${win(1530, 466)}${win(1592, 440)}${win(1540, 556)}${win(1596, 530)}
   <path d="M1546 676v-44a16 16 0 0 1 32 0v44z" fill="#4A4636"/>
-  ${shape(`M${x0 - 10} ${top - 4}H${x1 + 10}V${top + 18}H${x0 - 10}Z`, STONE.l, [lin(STONE.d, x0, top + 20, x0 + 150, top - 4, 0.7)])}<path d="M${x0 - 4} ${top - 22}h12v18h-12zM${x1 - 8} ${top - 22}h12v18h-12z" fill="${STONE.a}"/>
-  ${shape(`M1508 ${top - 4}V${top - 74}H1612V${top - 4}Z`, STONE.a, [lin(STONE.d, 1500, top, 1596, top - 40, 0.95)])}<path d="M1500 ${top - 82}H1620V${top - 70}H1500Z" fill="${STONE.l}"/>${win(1560, top - 54, 16, 28)}
-  ${shape(`M1526 ${top - 82}V${top - 124}H1594V${top - 82}Z`, STONE.a, [lin(STONE.d, 1520, top - 80, 1584, top - 110, 0.95)])}<path d="M1520 ${top - 132}H1600V${top - 122}H1520Z" fill="${STONE.l}"/>
+  ${shape(`M${x0 - 10} ${top - 4}H${x1 + 10}V${top + 18}H${x0 - 10}Z`, STONE.l, [lin(STONE.d, x1, top + 20, x1 - 130, top - 4, 0.7)])}<path d="M${x0 - 4} ${top - 22}h12v18h-12zM${x1 - 8} ${top - 22}h12v18h-12z" fill="${STONE.a}"/>
+  ${shape(`M1508 ${top - 4}V${top - 74}H1612V${top - 4}Z`, STONE.a, [lin(STONE.d, 1620, top, 1526, top - 40, 0.95)])}<path d="M1500 ${top - 82}H1620V${top - 70}H1500Z" fill="${STONE.l}"/>${win(1560, top - 54, 16, 28)}
+  ${shape(`M1526 ${top - 82}V${top - 124}H1594V${top - 82}Z`, STONE.a, [lin(STONE.d, 1600, top - 80, 1536, top - 110, 0.95)])}<path d="M1520 ${top - 132}H1600V${top - 122}H1520Z" fill="${STONE.l}"/>
   <path d="M1538 ${top - 132}V${top - 164}H1582V${top - 132}Z" fill="#FCE3AC"/><path d="M1538 ${top - 132}V${top - 164}M1553 ${top - 132}V${top - 164}M1567 ${top - 132}V${top - 164}M1582 ${top - 132}V${top - 164}" stroke="#4A4636" stroke-width="4"/>
-  ${shape(`M1530 ${top - 162}C1534 ${top - 196} 1586 ${top - 196} 1590 ${top - 162}Z`, '#5B6B60', [lin('#2A332C', 1530, top - 160, 1580, top - 190, 0.95)])}<path d="M1560 ${top - 188}V${top - 214}" stroke="#4A4636" stroke-width="5"/>`
+  ${shape(`M1530 ${top - 162}C1534 ${top - 196} 1586 ${top - 196} 1590 ${top - 162}Z`, '#5B6B60', [lin('#2A332C', 1590, top - 160, 1540, top - 190, 0.95)])}<path d="M1560 ${top - 188}V${top - 214}" stroke="#4A4636" stroke-width="5"/>`
 }
 export const LAMP = [1560, 80]
 
@@ -75,15 +75,16 @@ export const slope = () => {
   let blades = ''
   for (let i = 0; i < 150; i++) { const x = r() * 2160, y = 948 + r() * 120; if (x < 1130 || x > 1510) blades += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 12)} -${f(14 + r() * 16)}` }
   return `${shape('M-20 884C160 862 420 868 640 888C860 908 1000 936 1240 952C1500 968 1800 950 2180 920V1100H-20Z', GRASS.near, [lin(GRASS.nearD, 0, 1090, 0, 890, 0.95), rad(GRASS.a, 420, 890, 420, 40, 0.8)])}
-  ${shape('M1262 940C1226 980 1180 1040 1160 1100H1500C1470 1040 1440 1000 1436 950Z', '#E5D8B8', [lin('#A8936A', 1170, 1110, 1400, 980, 0.8)])}
+  ${shape('M1246 940C1236 1000 1196 1050 1176 1110H1476C1440 1060 1420 1000 1426 950Z', '#E5D8B8', [lin('#A8936A', 1200, 1110, 1330, 1000, 0.8)])}
   <path d="${blades}" stroke="${GRASS.a}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`
 }
 
 /** Who is sitting on it. */
 export const people = () => {
-  const r = rng(27)
-  const at = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${person(r)}</g>`
+  const r = rng(52)
+  // Each lit from the side the sun is on
+  const at = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${x > SUN + 60 ? -k : k} ${k})">${person(r)}</g>`
   const back = [[226, 0.5], [364, 0.52], [566, 0.5], [700, 0.53], [842, 0.5]].map(([x, k], i) => at(x, 960 + (i % 2) * 6, k)).join('')
-  const front = [[90, 0.86], [330, 0.9], [596, 0.86], [850, 0.9], [1100, 0.84], [1900, 0.9], [2120, 0.86]].map(([x, k], i) => at(x, 1096 + (i % 3) * 8, k)).join('')
+  const front = [[90, 0.86], [330, 0.9], [596, 0.86], [850, 0.9], [1100, 0.84], [1652, 0.88], [1916, 0.84], [2140, 0.9]].map(([x, k], i) => at(x, 1096 + (i % 3) * 8, k)).join('')
   return back + front
 }

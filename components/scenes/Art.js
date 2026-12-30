@@ -19,7 +19,7 @@ import { backdrops } from '@/components/scenes/plates.mjs'
  * is serialized again as JSON after the HTML, and these are the same few
  * attributes twenty times over. Every byte is there twice: keep it short.
  */
-const file = (name) => (backdrops[name.replace(/-\w+$/, '')] ? `/backdrop/${name}.webp` : `/scenes/${name}.svg`)
+const file = (name) => (backdrops[name.replace(/-\w+$/, '')] ? `/backdrop/${name}.avif` : `/scenes/${name}.svg`)
 const img = (name, attrs) => `<img class="art" src="${file(name)}" alt="" ${attrs}>`
 const LAZY = 'loading="lazy"'
 

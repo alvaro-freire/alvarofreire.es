@@ -28,6 +28,23 @@ Someone who had not seen it before, asked only for what is wrong.
 - The clinic's desk stopped a few pixels short of the frame at the end of the
   drift. Less drift.
 
+## 3. The same critic, second round
+- **The name was still tangled in the turbines.** Round 2 says it was fixed; it
+  had only moved to other blades. That stretch of the ridge has no turbines
+  now, and the sun sits lower.
+- The window frame cut through the name at 10 s. The name sets behind the
+  hill before the camera leaves.
+- The big 9 was still a 5 when the voice said "nine". It no longer counts: it
+  is whole by the word, and the collars light quickly behind it.
+- The hand was a mitten with stickers for fingers. Redrawn: four fingers come
+  round the edge of the phone, with nails, and the thumb casts a shadow on
+  the glass.
+- The farmer and his cow looked away from each other. She faces him.
+- The line crossed the three people like a strikethrough. It hangs between
+  what each of them has at hand.
+- Phones: her ear tag slid out of frame, the grass ended in a flat green slab
+  behind the captions, and the lamp at Ares had no post.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.
