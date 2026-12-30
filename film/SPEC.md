@@ -1,0 +1,38 @@
+# Spec
+
+```text
+GOAL:    a stranger remembers "the one whose users are cows", and that the same
+         person ships the kitchen thing and the dentist thing.
+OUTPUT:  HyperFrames, 1920x1080, 30 fps (wide) and 1080x1350 (tall, phones)
+TIME:    30.0 s = 900 frames. 96 BPM in 6/8: beat 0.625 s, bar 1.25 s, 24 bars.
+LOOK:    printed plates. Flat ink + stipple (grain 1.2 px, density follows the
+         light, never a smooth airbrush). Key light always from the right.
+         Dawn ground #F2F3EF > #ECDDBE; noon tile #DFE6E1; night ink #10130F.
+         One accent, ear-tag yellow #E8B931, only on data: the track, a fix,
+         the read, the agent's line.
+         Archivo 800 at 116% width for the name, 700 at 68% for numerals,
+         Spline Sans Mono 500 for annotations. Nothing under 30 px.
+DEPTH:   multiplane. Every world has 5-9 planes with their own parallax.
+MOTION:  camera cubic-bezier(.6,0,.2,1); arrivals expo.out 18-26 frames;
+         exits 10-14 frames; the track always moves left to right.
+SHOTS:   (s)
+  00.00  Cow, full frame. Chews, blinks, one ear. "This is one of my users."
+  02.50  Collar fixes. Pull back 4x in one move: field, herd, valley.
+         Nine fixes light up on "Nine of us".
+  07.50  Downbeat. The name rises behind the ridge like the sun does.
+  11.25  The track leaves right, the camera chases it through a window.
+         Kitchen, noon. The label is read: brackets, shutter, three values.
+  16.25  The day runs out in the window. Clinic, 23:47. The phone lights the
+         room; the conversation is its light on the wall.
+  21.25  A farmer. A cook. A receptionist. Three match cuts, the fix never moves.
+  24.40  The three side by side, one line through them.
+  26.25  Ares. The line crosses the water and stops. Name, address.
+         The window goes dark. The fix stays.
+BANNED:  black void, glow for its own sake, particles, everything centred,
+         fade-and-slide-up, floating cards, phone mockups with fake UI, faces,
+         real logos, any number that is not on the site.
+QA:      frame 0 reads as a thumbnail; every shot reads with the sound off;
+         every line of type reads at 360 px wide.
+```
+
+Facts on screen come from `lib/profile.js` and `lib/evidence.js`, verbatim.

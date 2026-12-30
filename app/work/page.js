@@ -1,75 +1,63 @@
 import SectionAxis from '@/components/SectionAxis'
 import Readout from '@/components/Readout'
 import Schematic from '@/components/Schematic'
-import Link from 'next/link'
-import Plate from '@/components/scenes/Plate'
-import Pasture from '@/components/scenes/Pasture'
-import Kitchen from '@/components/scenes/Kitchen'
-import Clinic from '@/components/scenes/Clinic'
-import Workshop from '@/components/scenes/Workshop'
+import Ticket from '@/components/Ticket'
+import WallTalk from '@/components/WallTalk'
+import Stage from '@/components/scenes/Stage'
+import { boxes } from '@/components/scenes/plates.mjs'
+import * as live from '@/components/scenes/live'
 import { profile } from '@/lib/profile'
 import { aurasiaDemo, aurasiaComparison, trazeaScan } from '@/lib/evidence'
 
 export const metadata = {
   title: 'Work',
   description:
-    'What I’ve built: Aurasia, Trazea, CoWtrol, and the agents and infrastructure at Innogando.',
+    'What I’ve built: CoWtrol, Trazea, Aurasia, and the agents and infrastructure at Innogando.',
 }
 
 const [aurasia, trazea] = profile.ventures
 
-function CaseStudy({ title, meta, context, built, measured, measuredLabel = 'Measured', tech, link, plate, children }) {
+/**
+ * One case study: a stage with the name in it, then what was there before,
+ * what got built and what can be said about it today. `evidence` goes
+ * beside the text; `children` below it.
+ */
+function CaseStudy({ id, place, hour, meta, context, built, measured, measuredLabel = 'What changed', tech, link, evidence, children, className = '' }) {
   return (
-    <article className="grid md:grid-cols-12 gap-x-8 gap-y-6">
-      {plate && <Plate {...plate} className="md:col-span-12 mb-4 md:mb-8" frame="aspect-[4/3] sm:aspect-[21/9]" />}
-      <div className="md:col-span-4" data-reveal>
-        <h3 className="heading-2">{title}</h3>
-        <p className="mono-label mt-2">{meta}</p>
-        {link && (
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-primary inline-block mt-4 text-body-sm"
-          >
-            {link.label} <span className="arrow-ext">↗</span>
-          </a>
-        )}
+    <section id={id} className={`scroll-mt-16 ${className}`}>
+      <Stage place={place} box={boxes[place]} hour={hour} live={live[place]}>
+        <h2>{children}</h2>
+      </Stage>
+      <div className="container-wide pt-10 pb-20 md:pt-14 md:pb-32 grid gap-x-8 gap-y-14 md:grid-cols-12">
+        <div className="md:col-span-6 space-y-9">
+          <div>
+            <p className="mono-label">{meta}</p>
+            <p className="text-lead text-primary mt-3">{context}</p>
+          </div>
+          <div>
+            <h3 className="heading-3">What I built</h3>
+            <p className="text-body mt-2">{built}</p>
+          </div>
+          <div>
+            <h3 className="heading-3">{measuredLabel}</h3>
+            <ul className="space-y-2.5 mt-3">
+              {measured.map((m) => (
+                <li key={m} className="data-mark text-body-sm text-primary">{m}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="mono-label">{tech.join(', ')}</p>
+          {link && (
+            <a href={link.href} target="_blank" rel="noopener noreferrer" className="link-primary inline-block text-body">
+              {link.label} <span className="arrow-ext">↗</span>
+            </a>
+          )}
+        </div>
+        <div className="md:col-span-5 md:col-start-8 space-y-12">{evidence}</div>
       </div>
-      <div className="md:col-span-8 space-y-6">
-        <div data-reveal>
-          <h4 className="mono-label text-primary! mb-2">Context</h4>
-          <p className="text-body text-primary">{context}</p>
-        </div>
-        <div data-reveal style={{ '--i': 1 }}>
-          <h4 className="mono-label text-primary! mb-2">Built</h4>
-          <p className="text-body text-primary">{built}</p>
-        </div>
-        <div data-reveal style={{ '--i': 2 }}>
-          <h4 className="mono-label text-primary! mb-2">{measuredLabel}</h4>
-          <ul className="space-y-2.5">
-            {measured.map((m) => (
-              <li key={m} className="data-mark text-body-sm text-primary">{m}</li>
-            ))}
-          </ul>
-        </div>
-        {children}
-        <div className="flex flex-wrap gap-2 pt-1" data-reveal>
-          {tech.map((t) => (
-            <span key={t} className="tag">{t}</span>
-          ))}
-        </div>
-      </div>
-    </article>
+    </section>
   )
 }
-
-// The day the software runs through, left to right: the header triptych.
-const day = [
-  { href: '#cowtrol', name: 'CoWtrol', kind: 'pasture', scene: Pasture, sky: true, sceneProps: {}, day: 'dawn', night: 'night', place: 'Lugo' },
-  { href: '#trazea', name: 'Trazea', kind: 'kitchen', scene: Kitchen, sceneProps: {}, day: 'midday', night: 'after service', place: 'a kitchen' },
-  { href: '#aurasia', name: 'Aurasia', kind: 'clinic', scene: Clinic, sceneProps: { id: 'clt' }, day: '21:30', night: '23:47', place: 'a clinic' },
-]
 
 const aiWork = [
   {
@@ -82,7 +70,7 @@ const aiWork = [
   },
   {
     label: 'OCR eval',
-    body: 'An accuracy benchmark for the OCR pipeline that extracts expiry dates and supplier lot numbers. Scored against real photographs taken in real kitchens — glare, angles, curved labels — not against clean scans.',
+    body: 'An accuracy benchmark for the OCR pipeline that extracts expiry dates and supplier lot numbers. Scored against real photographs taken in real kitchens, with glare, angles and curved labels, not against clean scans.',
   },
   {
     label: 'Team tooling',
@@ -90,176 +78,145 @@ const aiWork = [
   },
   {
     label: 'n8n automation',
-    body: 'A lead-classification chatbot (Chatwoot + n8n) for an insurance brokerage, plus a nightly qualification pipeline running unattended — more than 1,000 qualified leads so far.',
+    body: 'A lead-classification chatbot (Chatwoot + n8n) for an insurance brokerage, plus a nightly qualification pipeline running unattended. More than 1,000 qualified leads so far.',
   },
 ]
 
 export default function Work() {
   return (
     <>
-      <section className="pt-16 md:pt-24 pb-12 md:pb-16">
-        <div className="container-wide">
-          <p className="mono-label mb-6">Projects · what’s live, what’s being validated</p>
-          <h1 className="heading-1 max-w-[24ch]">Work</h1>
-          <p className="text-body text-primary mt-5 max-w-[58ch]">
-            Things I’ve built that are in production. For each one: what was there
-            before, what I built, and what changed. Numbers where the numbers are
-            real, status where they aren’t yet.
+      <section className="pt-16 md:pt-24 pb-14 md:pb-20">
+        <div className="container-wide grid gap-x-8 gap-y-6 md:grid-cols-12 md:items-end">
+          <h1 className="heading-1 md:col-span-6">Work</h1>
+          <p className="text-lead md:col-span-6 text-primary max-w-[40ch]">
+            Things I’ve built that are in production: what was there before, what I
+            built, and what changed. Numbers where the numbers are real, status
+            where they aren’t yet.
           </p>
-          <nav aria-label="Case studies" className="mt-10 md:mt-14 grid grid-cols-3 gap-3 md:gap-6">
-            {day.map((d) => (
-              <Link key={d.href} href={d.href} className="triptych group block">
-                <span className={`scene scene-${d.kind} plate reg-marks relative block overflow-hidden aspect-[3/5] md:aspect-[4/5] ${d.sky ? 'scene-sky' : ''}`} aria-hidden="true">
-                  <d.scene className="absolute inset-0 w-full h-full" {...d.sceneProps} />
-                </span>
-                <span className="mt-3 flex flex-col md:flex-row md:items-baseline md:justify-between gap-1">
-                  <span className="font-display text-h3 text-primary group-hover:text-accent transition-colors">
-                    {d.name} <span className="arrow text-secondary">↓</span>
-                  </span>
-                  <span className="mono-label" aria-hidden="true">
-                    <span className="when-light">{d.day}</span>
-                    <span className="when-dark">{d.night}</span>
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </nav>
-          <p className="mono-label mt-4" aria-hidden="true">Illustrations · the hour each one is used</p>
         </div>
       </section>
 
-      {/* 01 / Aurasia */}
-      <section id="aurasia" className="section-spacing pt-6 md:pt-8 scroll-mt-24">
-        <div className="container-wide">
-          <SectionAxis n="01" label="Aurasia" />
-          <CaseStudy
-            title={aurasia.name}
-            meta={`${aurasia.verb} · ${aurasia.since} — ${aurasia.status}`}
-            link={{ href: aurasia.url, label: 'aurasia.es' }}
-            plate={{ scene: Clinic, kind: 'clinic', place: 'a dental clinic’s reception', day: '21:30', night: '23:47' }}
-            context="Dental clinics lose the patients who write at 21:30 or on a Saturday: nobody answers until the clinic opens, and by then many have booked elsewhere."
-            built="An AI receptionist on WhatsApp for dental clinics in A Coruña and Ferrol. It answers outside business hours and when the phone is busy, proposes real slots from the clinic’s calendar, prepares the appointment request and hands it to the staff, who confirm it the next morning in the same chat. It introduces itself as an AI, escalates to a person with one tap, keeps every message on EU-only infrastructure and deletes texts after 30 days. The site publishes a sourced comparison against seven competitors — including what Aurasia does not do yet."
-            measuredLabel="Status"
-            measured={[
-              `Live product at aurasia.es — ${aurasia.status}`,
-              'Public, sourced comparison against 7 competitors with public prices',
-              'Data in the EU only, messages deleted after 30 days, processor contract signed before any pilot',
-              'Limits published too: no audio messages, no appointment reminders yet',
-            ]}
-            tech={['WhatsApp Business API', 'LLM agent', 'Google Calendar', 'GDPR']}
-          >
-            <div className="grid gap-6" data-reveal style={{ '--i': 3 }}>
-              <Readout kind="chat" {...aurasiaDemo} />
-              <Readout kind="fields" {...aurasiaComparison} />
-            </div>
-          </CaseStudy>
-        </div>
-      </section>
+      {/* Morning at the bench */}
+      <CaseStudy
+        id="cowtrol"
+        place="bench"
+        meta="Innogando, 2022 to present"
+        context="Innogando builds RUMI, GPS collars used by thousands of farmers for livestock monitoring. Behind the product, daily operations ran on five or more disconnected tools: spreadsheets for stock, a CRM nobody updated, chat threads for support."
+        built="An internal platform that covers the whole operation (stock, orders, assembly, support and account management), integrated with RUMI, Holded CRM, WhatsApp Business and Telegram. Real-time stock valuation, low-stock alerts, and order-delay detection."
+        measured={[
+          'Replaced 5+ disconnected tools with one system',
+          'Sales stopped doing manual data entry: the CRM syncs automatically',
+          'Automated inventory tracking ended manual stock counts',
+        ]}
+        tech={['Flutter', 'FastAPI', 'PostgreSQL', 'WhatsApp Business API', 'Telegram Bot API', 'Holded CRM']}
+        evidence={
+          <Schematic
+            title="CoWtrol integrations: RUMI collars, Holded CRM, WhatsApp Business and Telegram feed one platform that runs stock, orders, assembly and support."
+            inputs={['RUMI collars', 'Holded CRM', 'WhatsApp Business', 'Telegram']}
+            hub="CoWtrol"
+            outputs={['Stock & valuation', 'Orders & delays', 'Assembly', 'Support & accounts']}
+            caption="Integrations: one internal platform across sales, assembly and support"
+          />
+        }
+      >
+        CoWtrol
+      </CaseStudy>
 
-      {/* 02 / Trazea */}
-      <section id="trazea" className="section-spacing pt-0 scroll-mt-24">
+      <section id="innogando" className="pb-20 md:pb-28 scroll-mt-24">
         <div className="container-wide">
-          <SectionAxis n="02" label="Trazea" />
-          <CaseStudy
-            title={trazea.name}
-            meta={`${trazea.role} · ${trazea.since} — Present`}
-            link={{ href: trazea.url, label: 'trazea.es' }}
-            plate={{ scene: Kitchen, kind: 'kitchen', place: 'a restaurant kitchen, the label being read', day: 'midday', night: 'after service' }}
-            context="Spanish food safety regulation (APPCC) requires restaurants, bars and bakeries to keep traceability records. Most small businesses still do it on paper — slow, error-prone, and painful when an inspector asks for it."
-            built="The whole product, with AI tooling in the loop at every step: a FastAPI + PostgreSQL backend, Expo/React Native apps for iOS and Android, authentication, an OCR pipeline that reads expiry dates and supplier lot numbers from label photos, an Astro marketing site, and billing."
-            measured={[
-              'Published in both app stores',
-              'Favorable technical report from the Food Safety Service of the Xunta de Galicia',
-              'Pilot running in real venues — no revenue yet',
-              'OCR accuracy benchmarked against real photographs, not clean data',
-            ]}
-            tech={['Expo', 'React Native', 'FastAPI', 'PostgreSQL', 'OCR', 'Astro', 'Docker']}
-          >
-            <div data-reveal style={{ '--i': 3 }}>
-              <Readout kind="fields" {...trazeaScan} className="lg:max-w-[28rem]" />
-            </div>
-          </CaseStudy>
-        </div>
-      </section>
-
-      {/* 03 / CoWtrol */}
-      <section id="cowtrol" className="section-spacing pt-0 scroll-mt-24">
-        <div className="container-wide">
-          <SectionAxis n="03" label="CoWtrol" />
-          <CaseStudy
-            title="CoWtrol"
-            meta="Innogando · 2022 — Present"
-            plate={{ scene: Workshop, kind: 'workshop', place: 'the assembly bench, Abadín', day: 'morning', night: 'late shift' }}
-            context="Innogando builds RUMI — GPS collars used by thousands of farmers for livestock monitoring. Behind the product, daily operations ran on five or more disconnected tools: spreadsheets for stock, a CRM nobody updated, chat threads for support."
-            built="An internal platform that covers the whole operation — stock, orders, assembly, support and account management — integrated with RUMI, Holded CRM, WhatsApp Business and Telegram. Real-time stock valuation, low-stock alerts, and order-delay detection."
-            measured={[
-              'Replaced 5+ disconnected tools with one system',
-              'Sales stopped doing manual data entry — the CRM syncs automatically',
-              'Automated inventory tracking ended manual stock counts',
-            ]}
-            tech={['Flutter', 'FastAPI', 'PostgreSQL', 'WhatsApp Business API', 'Telegram Bot API', 'Holded CRM']}
-          >
-            <Schematic
-              title="CoWtrol integrations: RUMI collars, Holded CRM, WhatsApp Business and Telegram feed one platform that runs stock, orders, assembly and support."
-              inputs={['RUMI collars', 'Holded CRM', 'WhatsApp Business', 'Telegram']}
-              hub="CoWtrol"
-              outputs={['Stock & valuation', 'Orders & delays', 'Assembly', 'Support & accounts']}
-              caption="Integrations — one internal platform across sales, assembly and support"
-            />
-          </CaseStudy>
-        </div>
-      </section>
-
-      {/* 04 / AI at Innogando */}
-      <section className="section-spacing pt-0">
-        <div className="container-wide">
-          <SectionAxis n="04" label="AI at Innogando" />
-          <div className="flex flex-col">
+          <SectionAxis label="AI at Innogando" />
+          <div className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
             {aiWork.map((item, i) => (
-              <article
-                key={item.label}
-                className={`grid md:grid-cols-12 gap-x-8 gap-y-3 py-7 ${i > 0 ? 'border-t border-border' : ''}`}
-                data-reveal
-                style={{ '--i': i % 3 }}
-              >
-                <h3 className="mono-label text-primary! md:col-span-3 pt-1">{item.label}</h3>
-                <p className="text-body text-primary md:col-span-9 max-w-[62ch]">{item.body}</p>
+              <article key={item.label} data-reveal style={{ '--i': i % 3 }}>
+                <h3 className="heading-3">{item.label}</h3>
+                <p className="text-body mt-2 max-w-[48ch]">{item.body}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 05 / Infrastructure */}
-      <section className="section-spacing pt-0">
+      <section id="infrastructure" className="pb-20 md:pb-32 scroll-mt-24">
         <div className="container-wide">
-          <SectionAxis n="05" label="Infrastructure" />
-          <div className="grid md:grid-cols-12 gap-x-8 gap-y-4" data-reveal>
-            <p className="mono-label md:col-span-3 pt-1">2022 — 2025</p>
-            <div className="md:col-span-9 max-w-[62ch]">
-              <p className="text-body text-primary">
-                From SSH deploys to a platform: a phased database migration
-                (InfluxDB → MongoDB → PostgreSQL) with zero downtime, CI/CD on
-                GitHub Actions across every repo, and a migration to Kubernetes
-                on GKE with GitOps via ArgoCD. Monitoring with Grafana and Prometheus.
-              </p>
-              <p className="data-mark text-body-sm text-primary mt-4">
-                Deploy frequency went from weekly to multiple times per day
+          <SectionAxis label="Infrastructure" />
+          <div className="grid md:grid-cols-12 gap-x-8 gap-y-8" data-reveal>
+            <p className="md:col-span-5">
+              <span className="numeral block">
+                <s className="block text-[0.42em] leading-none text-secondary decoration-[0.06em] mb-[0.12em]">weekly</s>
+                daily
+              </span>
+              <span className="mono-label block mt-4 text-primary!">deploys: from once a week to<br />several times a day</span>
+            </p>
+            <div className="md:col-span-7">
+              <p className="text-lead text-primary">From SSH deploys to a platform, 2022 to 2025.</p>
+              <p className="text-body mt-4 max-w-[62ch]">
+                A phased database migration (InfluxDB → MongoDB → PostgreSQL) with zero
+                downtime, CI/CD on GitHub Actions across every repo, and a migration to
+                Kubernetes on GKE with GitOps via ArgoCD. Monitoring with Grafana and
+                Prometheus.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 06 / Side projects */}
-      <section className="section-spacing pt-0">
+      {/* Midday in a kitchen */}
+      <CaseStudy
+        id="trazea"
+        place="kitchen"
+        meta={`${trazea.role}, ${trazea.since} to present`}
+        link={{ href: trazea.url, label: 'trazea.es' }}
+        context="Spanish food safety regulation (APPCC) requires restaurants, bars and bakeries to keep traceability records. Most small businesses still do it on paper: slow, error-prone, and painful when an inspector asks for it."
+        built="The whole product, with AI tooling in the loop at every step: a FastAPI + PostgreSQL backend, Expo/React Native apps for iOS and Android, authentication, an OCR pipeline that reads expiry dates and supplier lot numbers from label photos, an Astro marketing site, and billing."
+        measuredLabel="Where it stands"
+        measured={[
+          'Published in both app stores',
+          'Favorable technical report from the Food Safety Service of the Xunta de Galicia',
+          'Pilot running in real venues, no revenue yet',
+          'OCR accuracy benchmarked against real photographs, not clean data',
+        ]}
+        tech={['Expo', 'React Native', 'FastAPI', 'PostgreSQL', 'OCR', 'Astro', 'Docker']}
+        evidence={<Ticket title="Registro" {...trazeaScan} className="relative md:-mt-[9vw] md:max-w-[25rem] md:ml-auto" />}
+      >
+        {trazea.name}
+      </CaseStudy>
+
+      {/* 23:47 in a clinic. Night from here on, in both themes. */}
+      <CaseStudy
+        id="aurasia"
+        className="after-dark bg-background"
+        place="clinic"
+        hour="night"
+        meta={`${aurasia.verb} since ${aurasia.since}, ${aurasia.status}`}
+        link={{ href: aurasia.url, label: 'aurasia.es' }}
+        context="Dental clinics lose the patients who write at 21:30 or on a Saturday: nobody answers until the clinic opens, and by then many have booked elsewhere."
+        built="An AI receptionist on WhatsApp for dental clinics in A Coruña and Ferrol. It answers outside business hours and when the phone is busy, proposes real slots from the clinic’s calendar, prepares the appointment request and hands it to the staff, who confirm it the next morning in the same chat. It introduces itself as an AI, escalates to a person with one tap, keeps every message on EU-only infrastructure and deletes texts after 30 days. The site publishes a sourced comparison against seven competitors, including what Aurasia does not do yet."
+        measuredLabel="Where it stands"
+        measured={[
+          `Live product at aurasia.es, ${aurasia.status}`,
+          'Public, sourced comparison against 7 competitors with public prices',
+          'Data in the EU only, messages deleted after 30 days, processor contract signed before any pilot',
+          'Limits published too: no audio messages, no appointment reminders yet',
+        ]}
+        tech={['WhatsApp Business API', 'LLM agent', 'Google Calendar', 'GDPR']}
+        evidence={
+          <>
+            <WallTalk {...aurasiaDemo} />
+            <Readout kind="fields" {...aurasiaComparison} />
+          </>
+        }
+      >
+        {aurasia.name}
+      </CaseStudy>
+
+      <section id="side" className="after-dark bg-background pb-24 md:pb-36 scroll-mt-16">
         <div className="container-wide">
-          <SectionAxis n="06" label="Side projects" />
+          <SectionAxis label="After hours: side projects" />
           <div className="grid md:grid-cols-2 gap-8">
             <article data-reveal>
               <h3 className="heading-3">DevUtil Toolkit</h3>
-              <p className="text-body-sm text-primary mt-2 max-w-[52ch]">
-                Developer utilities with a CLI and a web app — fuzzy search,
+              <p className="text-body mt-2 max-w-[52ch]">
+                Developer utilities with a CLI and a web app: fuzzy search,
                 categories, one-click copy. Open source.
               </p>
               <div className="mt-3 flex gap-5">
@@ -283,7 +240,7 @@ export default function Work() {
             </article>
             <article data-reveal style={{ '--i': 1 }}>
               <h3 className="heading-3">Wordle League</h3>
-              <p className="text-body-sm text-primary mt-2 max-w-[52ch]">
+              <p className="text-body mt-2 max-w-[52ch]">
                 Wordle leagues with friends, sharing daily results. Built in a
                 weekend at HackUPC 2022.
               </p>

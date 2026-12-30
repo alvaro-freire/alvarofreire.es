@@ -34,3 +34,11 @@ yarn-error.log*
 # visual audits (before/after screenshots, lighthouse json)
 /audit-antes
 /audit-despues
+
+# film: everything here is built by film/render.sh (the site's copies live in public/film)
+/film/assets/plates
+/film/assets/mix.wav
+/film/audio/build
+/film/renders
+/film/.hyperframes
+__pycache__

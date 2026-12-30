@@ -1,0 +1,71 @@
+{
+  "provider": "kokoro",
+  "lines": [
+    {
+      "id": "user",
+      "start": 0.85,
+      "end": 2.228,
+      "text": "This is one of my users."
+    },
+    {
+      "id": "collar",
+      "start": 2.95,
+      "end": 6.775,
+      "text": "She wears a GPS collar. Nine of us write the software behind it."
+    },
+    {
+      "id": "name",
+      "start": 7.62,
+      "end": 8.738,
+      "text": "I’m Álvaro Freire."
+    },
+    {
+      "id": "team",
+      "start": 9.12,
+      "end": 10.118,
+      "text": "I run that team."
+    },
+    {
+      "id": "trazea",
+      "start": 10.75,
+      "end": 15.278,
+      "text": "I co-founded Trazea: a cook photographs a label, and the record fills itself."
+    },
+    {
+      "id": "aurasia",
+      "start": 16.0,
+      "end": 20.918,
+      "text": "And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody there can."
+    },
+    {
+      "id": "farmer",
+      "start": 21.36,
+      "end": 22.058,
+      "text": "A farmer."
+    },
+    {
+      "id": "cook",
+      "start": 22.3,
+      "end": 22.929,
+      "text": "A cook."
+    },
+    {
+      "id": "recep",
+      "start": 23.2,
+      "end": 24.054,
+      "text": "A receptionist."
+    },
+    {
+      "id": "tuesday",
+      "start": 24.42,
+      "end": 26.238,
+      "text": "On a Tuesday, without thinking about it."
+    },
+    {
+      "id": "test",
+      "start": 26.95,
+      "end": 27.928,
+      "text": "That’s the test."
+    }
+  ]
+}

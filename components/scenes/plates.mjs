@@ -1,0 +1,173 @@
+/**
+ * The site's scenes, composed from the film's drawings. Each entry is one
+ * static file under /scenes (see app/scenes/[file]/route.js).
+ */
+import * as cowArt from '../../film/art/cow.mjs'
+import * as pa from '../../film/art/pasture.mjs'
+import { sideCow } from '../../film/art/herd.mjs'
+import * as ki from '../../film/art/kitchen.mjs'
+import * as cl from '../../film/art/clinic.mjs'
+import * as ar from '../../film/art/ares.mjs'
+import * as pe from '../../film/art/people.mjs'
+import * as wo from '../../film/art/workshop.mjs'
+import { rng, f } from '../../film/art/lib.mjs'
+import { sheet, night } from './print.mjs'
+
+const SIGNAL = '#E8B931'
+const g = (x, y, s, body, extra = '') => `<g transform="translate(${x} ${y}) scale(${s})" ${extra}>${body}</g>`
+const flip = (body) => `<g transform="translate(1200 0) scale(-1 1)">${body}</g>`
+
+const TAG = [SIGNAL, '#B98A17', '#6B5210', '#3B2E0B']
+const LAND = { tint: [96, 146, 176], hue: 0.3, level: 0.46, gamma: 1.75 }
+const COAT = { tint: [120, 160, 200], hue: 0.72, level: 0.62, gamma: 1.6, keep: TAG }
+
+// Night over the valley: drawn, not re-inked, because the day has no stars
+const nightSky = (x, y, w, h, seed = 5, n = 120) => {
+  const r = rng(seed)
+  let stars = ''
+  for (let i = 0; i < n; i++) stars += `<circle cx="${Math.round(x + r() * w)}" cy="${Math.round(y + Math.pow(r(), 1.4) * h * 0.52)}" r="${f(0.8 + r() * r() * 2.4)}" opacity="${f(0.3 + r() * 0.7)}"/>`
+  return `<linearGradient id="ns" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B121B"/><stop offset=".34" stop-color="#15222F"/><stop offset=".58" stop-color="#2B4152"/><stop offset="1" stop-color="#3A5260"/></linearGradient><path d="M${x} ${y}h${w}v${h}h${-w}z" fill="url(#ns)"/><g fill="#EDEEE8">${stars}</g>`
+}
+
+// ── The cow, front on ─────────────────────────────────────────────────
+const cowFront = () =>
+  cowArt.body() + cowArt.ear() + flip(cowArt.ear()) + cowArt.tag() + cowArt.horns() + cowArt.collar() + cowArt.jaw() + cowArt.head() + cowArt.muzzle()
+
+const COW_BOX = [0, 0, 1200, 1300]
+const cowDay = () => sheet({ box: COW_BOX, dot: 3.2, body: cowFront() })
+const cowNight = () => night(sheet({ box: COW_BOX, dot: 3.2, body: cowFront() }), COAT)
+
+// ── The valley, out of focus behind her ───────────────────────────────
+const VALLEY_BOX = [440, 80, 1920, 1080]
+const softly = '<filter id="soft" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="9"/></filter>'
+const valley = (hour) => {
+  const ink = hour === 'night' ? (s) => night(s, LAND) : (s) => s
+  const land = `${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(hour === 'night' ? 0.5 : 0.95)}${pa.midPlate()}${pa.nearPlate({ bare: true })}${pa.groundPlate({ bare: true })}${g(560, 850, 0.3, sideCow('graze'))}${g(1240, 760, 0.16, sideCow('stand', { tone: 1 }))}`
+  const lamps = hour === 'night' ? '<path d="M884 768h12v16h-12zM930 768h12v16h-12zM1000 772h9v11h-9z" fill="#F3C878"/>' : ''
+  return sheet({
+    box: VALLEY_BOX, plain: true, defs: softly,
+    body: `${hour === 'night' ? nightSky(...VALLEY_BOX) : pa.sky()}<g filter="url(#soft)">${ink(land)}${lamps}</g>`,
+  })
+}
+
+// ── Pasture: the same valley in focus. Frame space 1920 × 1080, wider ─
+const PASTURE_BOX = [-280, 40, 2420, 1100]
+const inFrame = (ox, oy, body) => `<g transform="translate(${-ox} ${-oy})">${body}</g>`
+const LIGHTS = { night: '<g fill="#F3C878"><path d="M444 690h9v11h-9zM478 690h9v11h-9zM548 696h7v8h-7z"/></g>' }
+
+// Kind, ground x, ground y, size, facing left, coat. The last five stand
+// under the five milestones of the home page: their collars are the waypoints.
+export const HERD = [
+  ['stand', 1156, 742, 0.115, 0, 0], ['graze', 800, 752, 0.12, 1, 1], ['stand', 1560, 700, 0.1, 1, 0],
+  ['stand', -62, 1040, 0.6, 0, 0], ['lie', 352, 1012, 0.54, 0, 2], ['stand', 846, 962, 0.45, 0, 1], ['graze', 1544, 1088, 0.8, 1, 0], ['stand', 1972, 934, 0.44, 1, 1],
+]
+const UNIT = { stand: [508, 190], graze: [494, 296], lie: [508, 322] }
+/** Where a cow's collar sits, in frame space: the live layer lights it. */
+export const collarOf = ([kind, x, y, k, left]) => {
+  const [ux, uy] = UNIT[kind]
+  return [x + (left ? -1 : 1) * (ux - 320) * k, y + (uy + 1 - 430) * k]
+}
+const animal = ([kind, x, y, k, left, tone]) =>
+  `<ellipse cx="${x}" cy="${y - 2 * k}" rx="${250 * k}" ry="${13 * k}" fill="#22382B" opacity="0.55"/><g transform="translate(${x + (left ? 320 : -320) * k} ${y - 430 * k}) scale(${left ? -k : k} ${k})">${sideCow(kind, { tone })}</g>`
+
+const at = (hour, day, dark) => (hour === 'night' ? night(day, dark) : day)
+const pastureBack = (hour) => sheet({
+  box: PASTURE_BOX,
+  body: (hour === 'night' ? nightSky(...PASTURE_BOX, 9, 170) + moon : inFrame(440, 80, pa.sky()) + g(1060, 226, 1, pa.sun())) + at(hour, inFrame(440, 80, pa.far()), LAND),
+})
+const moon = '<mask id="cr"><path d="M1700 60h300v240h-300z" fill="#000"/><circle cx="1836" cy="150" r="50" fill="#fff"/><circle cx="1858" cy="134" r="45" fill="#000"/></mask><circle cx="1836" cy="150" r="50" fill="#F2EBD0" mask="url(#cr)"/>'
+const pastureFront = (hour) => sheet({
+  box: PASTURE_BOX,
+  body: at(hour, inFrame(440, 80, pa.ridgePlate() + pa.rotorPlate() + pa.fog(hour === 'night' ? 0.4 : 0.95) + pa.midPlate()) + HERD.slice(0, 3).map(animal).join('') + inFrame(440, 80, pa.nearPlate() + pa.groundPlate()), LAND)
+    + (LIGHTS[hour] ?? '') + at(hour, HERD.slice(3).map(animal).join(''), COAT),
+})
+
+// ── Kitchen ───────────────────────────────────────────────────────────
+const KITCHEN_BOX = [-100, 60, 2160, 1040]
+const STEEL = { tint: [112, 138, 168], hue: 0.42, level: 0.3, gamma: 1.7, floor: [10, 14, 20], keep: ['#F3C878'] }
+const TIN = [1160, 262, 0.9]
+const PHONE = [1500, 250, 0.88]
+const kitchenBack = (hour) => sheet({
+  box: KITCHEN_BOX,
+  body: g(70, 40, 1, ki.outside(hour === 'night' ? 'night' : 'noon')) + at(hour, inFrame(240, 80, ki.wall()), STEEL) + (hour === 'night' ? '' : inFrame(240, 80, ki.shaft())),
+})
+const hood = '<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".5"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></linearGradient><filter id="soft" x="-.1" width="1.2"><feGaussianBlur stdDeviation="26 0"/></filter><path d="M1060 288H2060L2400 800H760Z" fill="url(#hood)" filter="url(#soft)"/><path d="M1100 284h860v8h-860z" fill="#FCE3AC"/>'
+const kitchenFront = (hour) => {
+  const lit = { ...STEEL, level: 0.72, gamma: 1.4, hue: 0.8, tint: [190, 164, 120] }
+  return sheet({
+    box: KITCHEN_BOX,
+    body: at(hour, inFrame(240, 80, ki.back()), STEEL) + at(hour, inFrame(240, 80, ki.counter()), { ...lit, level: 0.42, hue: 0.6 }) + (hour === 'night' ? hood : '')
+      + at(hour, g(...TIN, ki.tin()), { ...lit, level: 0.9 })
+      + g(...PHONE, at(hour, ki.handBack(), lit) + `<clipPath id="scr"><path d="M116 66h408v640h-408z"/></clipPath><g clip-path="url(#scr)"><path d="M116 66h408v640h-408z" fill="#2F5A43"/>${g(118, 128, 1.27, ki.label(0, 0))}</g>` + at(hour, ki.phone() + ki.fingers(), lit)),
+  })
+}
+/** The label's corners in the phone's screen, for the live OCR brackets. */
+export const READ = { x: PHONE[0] + 118 * PHONE[2], y: PHONE[1] + 128 * PHONE[2], w: 406 * PHONE[2], h: 559 * PHONE[2] }
+
+// ── Clinic, 23:47. One hour only: it is when the phone gets answered ──
+const CLINIC_BOX = [-100, 0, 2100, 1010]
+export const CLINIC_PHONE = [1580, 352]
+const hands = '<g transform="translate(1000 210)"><path d="M0 8V-40" stroke="#141926" stroke-width="8" stroke-linecap="round" transform="rotate(353.5)"/><path d="M0 12V-62" stroke="#141926" stroke-width="5.5" stroke-linecap="round" transform="rotate(282)"/><circle r="6" fill="#141926"/></g>'
+const clinicBack = () => sheet({ box: CLINIC_BOX, body: inFrame(240, 80, cl.outside() + cl.wall()) })
+const clinicFront = () => sheet({ box: CLINIC_BOX, body: g(910, 120, 1, cl.clock()) + hands + inFrame(240, 80, cl.desk(undefined, 250)) + g(...CLINIC_PHONE, 1, cl.phone()) })
+
+// ── Ares, at night ────────────────────────────────────────────────────
+const ARES_BOX = [-100, 40, 2160, 1070]
+const glints = () => {
+  const r = rng(12)
+  let d = ''
+  for (let i = 0; i < 46; i++) d += `M${Math.round(60 + r() * 1350)} ${Math.round(672 + r() * 150)}h${Math.round(26 + r() * 66)}`
+  return `<path d="${d}" stroke="#A8B4DC" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>`
+}
+const aresBack = () => sheet({ box: ARES_BOX, body: inFrame(240, 80, ar.sky()) })
+const aresFront = () => sheet({
+  box: ARES_BOX,
+  body: inFrame(240, 80, ar.shore() + ar.water()) + glints() + inFrame(240, 80, ar.pier())
+    + [['#B9503C', '#E4E1DC', 560, 770], ['#3E6C8C', '#D9D3C6', 820, 800], ['#D9D3C6', '#B9503C', 300, 800]].map(([hull, cabin, x, y]) => g(x + 10, y + 40, 1, ar.boat(hull, cabin))).join('')
+    + inFrame(240, 80, ar.village() + ar.lampGlow() + ar.promenade() + ar.rail() + ar.lamp()) + g(331, 346, 0.9, pe.me()),
+})
+
+// ── The bench in Abadín ───────────────────────────────────────────────
+const BENCH_BOX = [-100, 20, 2160, 1040]
+const SHED = { tint: [104, 128, 160], hue: 0.42, level: 0.34, gamma: 1.6, floor: [10, 13, 18], keep: ['#FCE3AC', '#F3C878'] }
+export const COLLARS = wo.COLLARS.map(([x, y, k]) => [x, y - 42 * k, k])
+const benchLight = '<radialGradient id="bl"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".62"/><stop offset=".45" stop-color="#F9DFA6" stop-opacity=".22"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></radialGradient><ellipse cx="1640" cy="640" rx="760" ry="470" fill="url(#bl)"/>'
+const benchBack = (hour) => sheet({
+  box: BENCH_BOX,
+  body: g(-120, 60, 1.12, ki.outside(hour === 'night' ? 'night' : 'noon')) + at(hour, inFrame(240, 80, wo.wall()), SHED) + (hour === 'night' ? benchLight : ''),
+})
+const benchFront = (hour) => sheet({ box: BENCH_BOX, body: at(hour, inFrame(240, 80, wo.tools() + wo.bench()), { ...SHED, hue: 0.8, level: 0.6, gamma: 1.45, tint: [180, 160, 120] }) })
+
+// ── The three who use it, from behind, each at work ───────────────────
+const PERSON_BOX = [420, 0, 900, 1080]
+const figure = (make) => g(0, 0, 1, make())
+const farmer = (hour) => sheet({
+  box: PERSON_BOX,
+  body: (hour === 'night' ? nightSky(...PERSON_BOX, 21, 70) : '') + at(hour, `<g transform="translate(-1640 -576) scale(1.745)">${hour === 'night' ? '' : pa.sky()}${pa.far()}${pa.ridgePlate()}${pa.rotorPlate()}${pa.fog(0.8)}${pa.midPlate()}${pa.nearPlate({ bare: true })}</g>`, LAND)
+    + at(hour, g(620, 347, 1.12, sideCow('stand')) + figure(pe.farmer), COAT),
+})
+const cook = (hour) => sheet({
+  box: PERSON_BOX,
+  body: g(70, 40, 1, ki.outside(hour === 'night' ? 'night' : 'noon')) + at(hour, inFrame(240, 80, ki.wall() + ki.back() + ki.counter()), STEEL) + (hour === 'night' ? hood : '')
+    + at(hour, g(1157, 293, 0.47, ki.ticket()) + figure(pe.cook), { ...STEEL, hue: 0.8, level: 0.8, gamma: 1.4, tint: [190, 164, 120] }),
+})
+const receptionist = (hour) => sheet({
+  box: PERSON_BOX,
+  body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING) + cl.desk(cl.MORNING)) + g(1185, 433, 0.6, cl.agenda()) + figure(pe.receptionist), { tint: [128, 146, 184], hue: 0.72, level: 0.74, gamma: 1.55, keep: ['#F3C878'] }),
+})
+
+/** viewBox of each stage, shared by its art and its live layer. */
+export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, ares: ARES_BOX }
+
+const both = (make) => ({ day: () => make('day'), night: () => make('night') })
+/** Every file the site serves: name → { day, night }, or night alone. */
+export const plates = {
+  cow: { day: cowDay, night: cowNight },
+  valley: both(valley),
+  'pasture-back': both(pastureBack), 'pasture-front': both(pastureFront),
+  'kitchen-back': both(kitchenBack), 'kitchen-front': both(kitchenFront),
+  'bench-back': both(benchBack), 'bench-front': both(benchFront),
+  farmer: both(farmer), cook: both(cook), receptionist: both(receptionist),
+  'clinic-back': { night: clinicBack }, 'clinic-front': { night: clinicFront },
+  'ares-back': { night: aresBack }, 'ares-front': { night: aresFront },
+}

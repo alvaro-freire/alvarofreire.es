@@ -1,45 +1,37 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import Film from '@/components/Film'
+import Art from '@/components/scenes/Art'
+import Stage from '@/components/scenes/Stage'
+import { boxes } from '@/components/scenes/plates.mjs'
+import * as live from '@/components/scenes/live'
+import { markup } from '@/components/scenes/markup'
 import SectionAxis from '@/components/SectionAxis'
-import Trace, { markDelay } from '@/components/Trace'
-import Pasture from '@/components/scenes/Pasture'
-import Readout from '@/components/Readout'
+import Ticket from '@/components/Ticket'
+import WallTalk from '@/components/WallTalk'
 import { getAllPosts, formatDate } from '@/lib/posts'
+import { film } from '@/lib/film'
 import { profile } from '@/lib/profile'
 import { aurasiaDemo, trazeaScan } from '@/lib/evidence'
 
 const [aurasia, trazea] = profile.ventures
 
-const YEARS = ['2022', '2023', '2024', '2025', '2026']
-
-// Trace waypoints: x = (year − 2022) × 160 viewBox units; y sits on the path.
+// Five milestones, one under each cow's collar (HERD in scenes/plates.mjs)
 const milestones = [
-  { year: '2022', fact: 'Joined Innogando · 10 people in total', x: 80, y: 112 },
-  { year: '2025', fact: 'From SSH deploys to Kubernetes', x: 600, y: 60 },
-  { year: '2026', fact: 'Head of Software', x: 648, y: 52 },
-  { year: '2026', fact: 'Trazea in both app stores', x: 672, y: 46 },
-  { year: 'Now', fact: profile.nowMilestone, x: 752, y: 28 },
+  { year: '2022', fact: 'Joined Innogando, 10 people in total' },
+  { year: '2025', fact: 'From SSH deploys to Kubernetes' },
+  { year: '2026', fact: 'Head of Software' },
+  { year: '2026', fact: 'Trazea in both app stores' },
+  { year: 'Now', fact: profile.nowMilestone },
 ]
 
 const production = [
   {
-    label: 'Slack agent',
-    body: 'Plain-language questions over internal databases, answered in Slack.',
-    result: 'hours → minutes',
-    detail: 'per answered question',
-  },
-  {
-    label: 'WhatsApp agent',
-    body: 'Customer support after hours. Hands over to a person when it isn’t sure.',
-    result: 'real customers',
-    detail: 'live in production',
-  },
-  {
     label: 'Team tooling',
     body: 'Shared Claude Code setup: context files, skills, hooks, subagents.',
     result: '9',
-    detail: 'engineers using it daily',
-    numeral: true,
+    count: 9,
+    detail: ['engineers', 'using it daily'],
   },
   {
     label: 'n8n ops',
@@ -47,25 +39,83 @@ const production = [
     result: '1,000',
     suffix: '+',
     count: 1000,
-    detail: 'qualified leads',
-    numeral: true,
+    detail: ['qualified', 'leads'],
+  },
+  {
+    label: 'Slack agent',
+    body: 'Plain-language questions over internal databases, answered in Slack.',
+    was: 'hours',
+    result: 'minutes',
+    detail: ['per answered', 'question'],
+  },
+  {
+    label: 'WhatsApp agent',
+    body: 'Customer support after hours. Hands over to a person when it isn’t sure.',
+    result: 'live',
+    detail: ['with real', 'customers'],
   },
 ]
+
+// Who the sentence is about: each from behind, with the thing at hand
+const users = [
+  { art: 'farmer', name: 'RUMI', href: '#innogando' },
+  { art: 'cook', name: trazea.name, href: '#trazea' },
+  { art: 'receptionist', name: aurasia.name, href: '#aurasia' },
+]
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: film.title,
+  description: film.description,
+  thumbnailUrl: 'https://alvarofreire.es/film/wide.webp',
+  contentUrl: 'https://alvarofreire.es/film/wide.mp4',
+  uploadDate: film.published,
+  duration: `PT${film.seconds}S`,
+  inLanguage: 'en',
+}
+
+function Facts({ items }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((f) => (
+        <li key={f} className="data-mark text-body-sm text-primary">{f}</li>
+      ))}
+    </ul>
+  )
+}
+
+function Out({ href, children }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="link-primary text-body">
+      {children} <span className="arrow-ext">↗</span>
+    </a>
+  )
+}
 
 export default function Home() {
   const posts = getAllPosts().slice(0, 3)
 
   return (
     <>
-      {/* Hero — the pasture plate. The headline sits in the sky; the field,
-          the herd and the GPS track sit below it. Phones stack the plate
-          between headline and paragraph so the first screen is both. */}
-      <section className="scene scene-pasture relative flex flex-col md:min-h-[min(calc(100svh-4rem),54rem)]">
-        <div className="container-wide relative z-10 order-1 pt-12 pb-8 md:order-none md:pt-20 md:pb-0">
-          <p className="mono-label mb-6">
-            {profile.location.coords} — {profile.location.town}, {profile.location.region}
-          </p>
-          <h1 className="heading-display max-w-[18ch]">
+      {/* One of my users, looking at you. Press play and she starts the film. */}
+      <Film>
+        <div className="hero-sky" aria-hidden="true"><Art name="valley" eager /></div>
+        <div className="hero-cow" aria-hidden="true">
+          <Art name="cow" eager />
+          <svg viewBox="0 0 1200 1300" className="art">
+            <g className="hero-lids">
+              <path d="M428 270C450 244 504 246 524 278C530 312 498 336 468 334C440 330 424 304 428 270Z" />
+              <path d="M772 270C750 244 696 246 676 278C670 312 702 336 732 334C760 330 776 304 772 270Z" />
+            </g>
+            <g className="hero-fix">
+              <circle cx="600" cy="884" r="62" className="live-halo" />
+              <circle cx="600" cy="884" r="20" className="live-dot" />
+            </g>
+          </svg>
+        </div>
+        <div className="container-wide relative pt-9 md:pt-[min(9svh,5.5rem)]">
+          <h1 className="heading-display">
             {profile.headlineLines.map((line, i) => (
               <span key={line} className="md:block">
                 {line}
@@ -73,239 +123,202 @@ export default function Home() {
               </span>
             ))}
           </h1>
+          <a href="/film/wide.mp4" data-film-play className="hero-play mt-6 md:mt-9">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+            <span className="leading-tight">
+              <span className="font-display font-bold text-h3 block">Play the film</span>
+              <span className="font-mono text-annotation">30 seconds, with sound</span>
+            </span>
+          </a>
         </div>
-        <div className="container-wide relative z-10 order-3 pt-8 md:order-none md:pt-7">
-          <p className="text-body text-primary max-w-[52ch]">
-            That’s RUMI, GPS collars made by Innogando in Abadín, Lugo, where nine
-            of us build the software. On my own time: Trazea, food traceability for
-            kitchens, not yet making money, and Aurasia, an AI WhatsApp receptionist
-            I’m testing with dental clinics.
-          </p>
-        </div>
+      </Film>
 
-        <div className="scene-sky relative order-2 h-[38svh] min-h-64 overflow-hidden md:absolute md:inset-0 md:order-none md:h-auto" aria-hidden="true">
-          <Pasture eager className="absolute inset-x-0 bottom-0 w-full h-[145%] md:h-[72%]" />
-          <div className="container-wide absolute inset-x-0 bottom-[6%] h-[34%] md:bottom-[5%] md:h-[19%]">
-            <Trace milestones={milestones} className="block w-full h-full" />
-          </div>
-        </div>
-      </section>
+      <div className="container-wide pb-14 md:pb-20">
+        <details className="transcript border-t border-border pt-3">
+          <summary className="mono-label cursor-pointer w-fit hover:text-primary py-1">Read the film instead</summary>
+          <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
+            {film.transcript.map(([seen, said]) => (
+              <li key={said}>
+                <p className="text-body-sm">{seen}</p>
+                <p className="text-body text-primary mt-1">“{said}”</p>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </div>
 
-      {/* The plate's ground line: time axis + waypoints (the trace's facts) */}
-      <section className="pb-14 md:pb-20">
-        <div className="container-wide">
-          <div className="tick-strip border-primary/60" aria-hidden="true" />
-          <div className="mt-1.5 grid grid-cols-5 font-mono text-annotation text-secondary" aria-hidden="true">
-            {YEARS.map((y) => (
-              <span key={y} className="border-l border-border pl-1.5">{y}</span>
-            ))}
+      {/* Dawn: the farm */}
+      <section id="innogando" className="scroll-mt-16">
+        <Stage place="pasture" box={boxes.pasture} live={live.pasture}>
+          <h2>RUMI</h2>
+        </Stage>
+        <dl className="milestones">
+          {milestones.map((m, i) => (
+            <div key={m.fact} data-reveal style={{ '--i': i + 1 }}>
+              <dt className="font-mono text-caption text-primary">{m.year}</dt>
+              <dd className="text-caption text-secondary">{m.fact}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="container-wide pt-12 pb-16 md:pt-16 md:pb-24 grid gap-x-8 gap-y-10 md:grid-cols-12">
+          <div className="md:col-span-7">
+            <p className="text-lead text-primary">
+              GPS collars for cattle, made by Innogando in Abadín, Lugo. Nine of us
+              build the software, and I run that team.
+            </p>
+            <p className="text-body mt-6 max-w-[58ch]">
+              On my own time: Trazea, food traceability for kitchens, not yet making
+              money, and Aurasia, an AI WhatsApp receptionist I’m testing with dental
+              clinics.
+            </p>
           </div>
-          <dl className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-4">
-            {milestones.map((m) => (
-              <div
-                key={`${m.year}-${m.fact}`}
-                className="data-mark trace-annotation"
-                style={{ animationDelay: `${markDelay(m.x)}s` }}
-              >
-                <dt className="mono-label text-primary!">{m.year}</dt>
-                <dd className="text-caption text-secondary mt-1">{m.fact}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-10 md:mt-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="reg-marks p-1 shrink-0">
-                <Image src="/alvaro.jpg" alt="Álvaro Freire" width={52} height={52} />
-              </div>
-              <p className="text-body-sm text-secondary">
+          <div className="md:col-span-5 lg:col-span-4 lg:col-start-9 flex gap-5 items-start">
+            <Image src="/alvaro.jpg" alt="Álvaro Freire" width={112} height={112} className="shrink-0" />
+            <div>
+              <p className="heading-3">{profile.name}</p>
+              <p className="text-body-sm mt-1">
                 {profile.role} at{' '}
                 <a href={profile.company.url} target="_blank" rel="noopener noreferrer" className="link-primary">
                   {profile.company.name}
                 </a>
-                {profile.ventures.map((v) => (
-                  <span key={v.name}>
-                    {' '}· {v.verb}{' '}
-                    <a href={v.url} target="_blank" rel="noopener noreferrer" className="link-primary">
-                      {v.name}
-                    </a>
-                  </span>
-                ))}
+                . I live in {profile.location.town}, on the Galician coast.{' '}
+                <Link href="/about" className="link-primary">More about me</Link>
               </p>
             </div>
-            <p className="mono-label shrink-0" aria-hidden="true">
-              Illustration · pasture, Lugo · <span className="when-light">dawn</span>
-              <span className="when-dark">night</span>
-            </p>
           </div>
         </div>
       </section>
 
-      {/* 01 / Built and running */}
-      <section id="in-production" className="section-spacing pt-10 md:pt-14 scroll-mt-24">
+      {/* What runs there */}
+      <section id="in-production" className="pb-20 md:pb-28 scroll-mt-24">
         <div className="container-wide">
-          <SectionAxis n="01" label="Built and running" />
-          <div className="flex flex-col">
+          <SectionAxis label="Built and running" />
+          <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 md:gap-y-20">
             {production.map((item, i) => (
-              <article
-                key={item.label}
-                className={`grid md:grid-cols-12 gap-x-8 gap-y-3 py-7 ${i > 0 ? 'border-t border-border' : ''}`}
-                data-reveal
-                style={{ '--i': i % 3 }}
-              >
-                <h3 className="mono-label text-primary! md:col-span-2 pt-1">{item.label}</h3>
-                <p className="text-body text-primary md:col-span-7 max-w-[58ch]">{item.body}</p>
-                <div className="md:col-span-3 md:text-right">
-                  {item.numeral ? (
-                    <p className="numeral text-primary! md:ml-auto">
-                      <span data-count={item.count ?? item.result}>{item.result}</span>
-                      {item.suffix}
-                      <span className="mono-label block mt-1.5">{item.detail}</span>
-                    </p>
-                  ) : (
-                    <p className="font-mono text-caption text-primary!">
-                      {item.result}
-                      <span className="mono-label block mt-1.5">{item.detail}</span>
-                    </p>
-                  )}
-                </div>
+              <article key={item.label} data-reveal style={{ '--i': i % 2 }}>
+                <p className="flex items-end gap-4">
+                  <span className="numeral">
+                    {item.was && <s className="block text-[0.42em] leading-none text-secondary decoration-[0.06em] mb-[0.12em]">{item.was}</s>}
+                    {item.count ? <span data-count={item.count}>{item.result}</span> : item.result}
+                    {item.suffix}
+                  </span>
+                  <span className="mono-label text-primary! pb-1">
+                    {item.detail[0]}<br />{item.detail[1]}
+                  </span>
+                </p>
+                <h3 className="heading-3 mt-5">{item.label}</h3>
+                <p className="text-body mt-1 max-w-[46ch]">{item.body}</p>
               </article>
             ))}
           </div>
+          <p className="text-body text-primary mt-16 max-w-[68ch]" data-reveal>
+            The longest-running one is CoWtrol, since 2022: Innogando’s internal
+            platform for stock, orders, assembly and support. It replaced five or
+            more disconnected tools. <Link href="/work#cowtrol" className="link-primary">How it was built</Link>
+          </p>
         </div>
       </section>
 
-      {/* 02 / Selected work */}
-      <section id="work" className="section-spacing pt-0 scroll-mt-24">
-        <div className="container-wide">
-          <SectionAxis n="02" label="Selected work" />
-          <div className="grid md:grid-cols-2 gap-8 md:gap-10">
-            {/* Aurasia — the current bet, shown as what it does */}
-            <article className="reg-marks border border-border bg-surface p-7 md:p-9 flex flex-col" data-reveal>
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="heading-2">{aurasia.name}</h3>
-                <span className="mono-label">{aurasia.since} — in testing</span>
-              </div>
-              <p className="text-body text-primary mt-4">
-                Answers a dental clinic’s WhatsApp when nobody there can, at 21:30 or
-                on a Saturday: it offers real slots and prepares the appointment, and
-                the staff confirm it in the morning. It says it’s an AI.
-              </p>
-              <ul className="mt-6 space-y-3">
-                <li className="data-mark text-body-sm text-primary">Live in A Coruña and Ferrol</li>
-                <li className="data-mark text-body-sm text-primary">
-                  Public comparison against 7 competitors
-                </li>
-                <li className="data-mark text-body-sm text-primary">EU-only data, deleted after 30 days</li>
-              </ul>
-              <Readout kind="chat" className="mt-7" {...aurasiaDemo} />
-              <div className="mt-6 flex flex-wrap gap-2">
-                {['WhatsApp Business API', 'LLM agent', 'Google Calendar', 'GDPR'].map((t) => (
-                  <span key={t} className="tag">{t}</span>
-                ))}
-              </div>
-              <a
-                href={aurasia.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-primary inline-block mt-auto pt-7 text-body-sm w-fit"
-              >
-                aurasia.es <span className="arrow-ext">↗</span>
-              </a>
-            </article>
-
-            {/* Trazea — the proof of end-to-end */}
-            <article className="reg-marks border border-border bg-surface p-7 md:p-9 flex flex-col" data-reveal style={{ '--i': 1 }}>
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="heading-2">{trazea.name}</h3>
-                <span className="mono-label">{trazea.role} · {trazea.since} — Present</span>
-              </div>
-              <p className="text-body text-primary mt-4">
-                Food traceability records (APPCC) for restaurant kitchens: photograph
-                the supplier label and the record fills itself. Backend, iOS and Android
-                apps, site and billing.
-              </p>
-              <ul className="mt-6 space-y-3">
-                <li className="data-mark text-body-sm text-primary">OCR measured against real label photos</li>
-                <li className="data-mark text-body-sm text-primary">
-                  Favorable technical report from the Food Safety Service of the Xunta de Galicia
-                </li>
-                <li className="data-mark text-body-sm text-primary">Pilot running in real venues</li>
-              </ul>
-              <Readout kind="fields" className="mt-7" {...trazeaScan} />
-              <div className="mt-6 flex flex-wrap gap-2">
-                {['FastAPI', 'PostgreSQL', 'Expo', 'OCR', 'Astro'].map((t) => (
-                  <span key={t} className="tag">{t}</span>
-                ))}
-              </div>
-              <a
-                href={trazea.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-primary inline-block mt-auto pt-7 text-body-sm w-fit"
-              >
-                trazea.es <span className="arrow-ext">↗</span>
-              </a>
-            </article>
-          </div>
-
-          {/* CoWtrol — internal platform, case study on /work */}
-          <article className="grid md:grid-cols-12 gap-x-8 gap-y-3 mt-10 pt-8 border-t border-border" data-reveal>
-            <div className="md:col-span-3">
-              <h3 className="heading-3">CoWtrol</h3>
-              <p className="mono-label mt-1">Innogando · 2022 — Present</p>
-            </div>
-            <p className="text-body text-primary md:col-span-6 max-w-[58ch]">
-              Internal platform for stock, orders, assembly and support at Innogando.
+      {/* Midday: a kitchen */}
+      <section id="trazea" className="scroll-mt-16">
+        <Stage place="kitchen" box={boxes.kitchen} live={live.kitchen}>
+          <h2>{trazea.name}</h2>
+        </Stage>
+        <div className="container-wide pb-20 md:pb-28 grid gap-x-8 gap-y-12 md:grid-cols-12">
+          <div className="md:col-span-7 pt-10 md:pt-14">
+            <p className="text-lead text-primary">
+              A cook photographs the supplier’s label and the food safety record
+              (APPCC) fills itself.
             </p>
-            <div className="md:col-span-3 md:text-right">
-              <p className="data-mark md:inline-block text-body-sm text-primary text-left">Replaced 5+ disconnected tools</p>
-              <Link href="/work#cowtrol" className="link-primary block mt-3 text-body-sm">
-                Read more <span className="arrow">→</span>
-              </Link>
+            <p className="text-body mt-6 max-w-[58ch]">
+              I co-founded it in {trazea.since}: backend, iOS and Android apps, site and
+              billing.
+            </p>
+            <div className="mt-8">
+              <Facts
+                items={[
+                  'OCR measured against real label photos',
+                  'Favorable technical report from the Food Safety Service of the Xunta de Galicia',
+                  'Pilot running in real venues',
+                ]}
+              />
             </div>
-          </article>
+            <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+              <Out href={trazea.url}>trazea.es</Out>
+              <Link href="/work#trazea" className="link-primary text-body">The case study</Link>
+            </p>
+          </div>
+          <Ticket title="Registro" {...trazeaScan} className="md:col-span-5 lg:col-span-4 lg:col-start-9 md:-mt-[7vw] relative" />
         </div>
       </section>
 
-      {/* 03 / Writing — only once there is a published post */}
-      {posts.length > 0 && (
-        <section id="writing" className="section-spacing pt-0 scroll-mt-24">
-          <div className="container-wide">
-            <SectionAxis n="03" label="Writing" />
-            <div className="flex flex-col max-w-content">
-              {posts.map((post, i) => (
-                <article
-                  key={post.slug}
-                  className={`py-5 ${i > 0 ? 'border-t border-border' : ''}`}
-                  data-reveal
-                  style={{ '--i': i }}
-                >
-                  <h3 className="heading-3">
-                    <Link href={`/blog/${post.slug}`} className="hover:text-accent transition-colors">
-                      {post.title}
-                    </Link>
-                  </h3>
-                  <p className="mono-label mt-2">{formatDate(post.date)} · {post.readingMinutes} min</p>
-                </article>
-              ))}
+      {/* 23:47, a clinic: night in both themes */}
+      <section id="aurasia" className="after-dark bg-background scroll-mt-16">
+        <Stage place="clinic" box={boxes.clinic} hour="night" live={live.clinic}>
+          <h2>{aurasia.name}</h2>
+        </Stage>
+        <div className="container-wide pt-10 pb-20 md:pt-16 md:pb-28 grid gap-x-8 gap-y-14 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <p className="text-lead text-primary">
+              It answers a dental clinic’s WhatsApp when nobody there can, at 21:30
+              or on a Saturday.
+            </p>
+            <p className="text-body mt-6">
+              It offers real slots and prepares the appointment, and the staff
+              confirm it in the morning. It says it’s an AI. I’m building it now,
+              and it’s {aurasia.status}.
+            </p>
+            <div className="mt-8">
+              <Facts items={['Live in A Coruña and Ferrol', 'Public comparison against 7 competitors', 'EU-only data, deleted after 30 days']} />
             </div>
-            <Link href="/blog" className="link-primary inline-block mt-8 text-body-sm">
-              Go to the blog <span className="arrow">→</span>
-            </Link>
+            <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+              <Out href={aurasia.url}>aurasia.es</Out>
+              <Link href="/work#aurasia" className="link-primary text-body">The case study</Link>
+            </p>
+          </div>
+          <WallTalk {...aurasiaDemo} className="md:col-span-6 md:col-start-7" />
+        </div>
+      </section>
+
+      {/* A Tuesday */}
+      <section id="tuesday" className="pt-20 md:pt-32 pb-20 md:pb-32 scroll-mt-16">
+        <div className="container-wide">
+          <h2 className="heading-1 max-w-[23ch]">
+            {profile.why[0]} <span className="block">{profile.why[1]}</span>
+          </h2>
+          <div className="three mt-12 md:mt-20 -mx-4 md:mx-0" data-reveal>
+            {users.map((u) => (
+              <figure key={u.art}>
+                <div className="three-plate" aria-hidden="true"><Art name={u.art} /></div>
+                <figcaption className="mt-3">
+                  <a href={u.href} className="heading-3 hover:text-accent transition-colors">{u.name}</a>
+                </figcaption>
+              </figure>
+            ))}
+            <svg viewBox="0 0 1000 388" className="three-thread" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live.three) }} />
+          </div>
+        </div>
+      </section>
+
+      {/* Writing: only once there is a published post */}
+      {posts.length > 0 && (
+        <section id="writing" className="pt-20 md:pt-28 scroll-mt-24">
+          <div className="container-wide">
+            <SectionAxis label="Writing" />
+            {posts.map((post, i) => (
+              <article key={post.slug} className={`py-5 max-w-content ${i > 0 ? 'border-t border-border' : ''}`} data-reveal style={{ '--i': i }}>
+                <h3 className="heading-3">
+                  <Link href={`/blog/${post.slug}`} className="hover:text-accent transition-colors">{post.title}</Link>
+                </h3>
+                <p className="mono-label mt-2">{formatDate(post.date)}, {post.readingMinutes} min</p>
+              </article>
+            ))}
+            <Link href="/blog" className="link-primary inline-block mt-8 text-body-sm">All posts</Link>
           </div>
         </section>
       )}
 
-      {/* Now */}
-      <section id="now" className="section-spacing pt-0 scroll-mt-24">
-        <div className="container-wide">
-          <SectionAxis n={posts.length > 0 ? '04' : '03'} label="Now" />
-          <div className="max-w-content" data-reveal>
-            <p className="text-body text-primary">{profile.nowBody}</p>
-            <p className="font-mono text-caption text-secondary mt-6">{profile.nowFootnote}</p>
-          </div>
-        </div>
-      </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   )
 }

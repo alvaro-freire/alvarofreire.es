@@ -1,0 +1,347 @@
+/**
+ * Thirty seconds, drawn as a function of time.
+ *
+ * Every world is a stack of plates at different depths; one perspective
+ * camera moves through them, and nothing remembers the previous frame:
+ * renderAt(t) derives everything from t. Coordinates are "frame space",
+ * 1920 × 1080. HyperFrames seeks it; ?t=12.5 freezes a frame in a browser.
+ */
+(() => {
+  const root = document.getElementById('root'), stage = document.getElementById('stage'), type = document.getElementById('type')
+  const BASE = document.currentScript.src.replace(/film\.js.*$/, '')
+  const VW = +root.dataset.width, VH = +root.dataset.height, TALL = VH > VW
+  root.style.width = VW + 'px'; root.style.height = VH + 'px'
+  root.classList.toggle('tall', TALL)
+
+  // ── Time and easing ────────────────────────────────────────────────────
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+  const lerp = (a, b, k) => a + (b - a) * k
+  const bez = (x1, y1, x2, y2) => (x) => {
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    let lo = 0, hi = 1, u = x
+    for (let i = 0; i < 24; i++) { const X = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3; if (X < x) lo = u; else hi = u; u = (lo + hi) / 2 }
+    return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3
+  }
+  const move = bez(0.6, 0, 0.2, 1), out = (x) => (x >= 1 ? 1 : 1 - 2 ** (-10 * clamp(x))), leave = bez(0.7, 0, 0.9, 0.5), soft = bez(0.4, 0, 0.4, 1), pull = bez(0.45, 0, 0.12, 1), dive = bez(0.7, 0, 0.75, 0.85), linear = (x) => x
+  const seg = (t, a, d, e = out) => e(clamp((t - a) / d))
+  const between = (t, a, b) => t >= a && t < b
+
+  // ── Small DOM kit ──────────────────────────────────────────────────────
+  const el = (tag, cls, parent, html = '') => { const n = document.createElement(tag); if (cls) n.className = cls; n.innerHTML = html; parent.append(n); return n }
+  const NS = 'http://www.w3.org/2000/svg'
+  const svgEl = (parent, w, h, html) => { const n = document.createElementNS(NS, 'svg'); n.setAttribute('width', w); n.setAttribute('height', h); n.innerHTML = html; parent.append(n); return n }
+  const pick = (wide, tall) => (TALL ? tall : wide)
+  const show = (n, on) => n.classList.toggle('off', !on)
+  const tf = (n, x, y, s = 1, r = 0) => { n.style.transform = `translate(${x.toFixed(3)}px,${y.toFixed(3)}px)${s === 1 ? '' : ` scale(${s.toFixed(5)})`}${r ? ` rotate(${r.toFixed(3)}deg)` : ''}` }
+  const op = (n, o) => { n.style.opacity = o >= 0.999 ? '' : o.toFixed(3) }
+  const img = (name, w, parent) => { const n = el('img', '', parent); n.src = `${BASE}assets/plates/${name}.png`; n.style.width = w + 'px'; n.alt = ''; return n }
+  const group = (parent, id) => { const g = el('div', '', parent); g.id = id; return g }
+
+  // ── Camera: w = magnification of the plane at depth 1, C = its centre ──
+  const V = [960, 474]
+  const camera = (w, cx, cy) => ({ w, Z: 1 - 1 / w, c: [(V[0] + (cx - V[0]) * w - 960) / w, (V[1] + (cy - V[1]) * w - 540) / w] })
+  const project = (cam, D, x, y) => { const q = D - cam.Z, s = D / q; return [V[0] + (x - V[0]) * s - cam.c[0] / q, V[1] + (y - V[1]) * s - cam.c[1] / q, s] }
+  /** keys: [t, w, cx, cy, ease into this key]. Zooms turn around a fixed point: the centre is linear in 1/w. */
+  const flight = (keys) => (t) => {
+    let i = keys.findIndex((k) => k[0] > t)
+    if (i === 0) return camera(...keys[0].slice(1, 4))
+    if (i < 0) return camera(...keys.at(-1).slice(1, 4))
+    const a = keys[i - 1], b = keys[i], e = (b[4] ?? move)((t - a[0]) / (b[0] - a[0]))
+    const w = Math.exp(lerp(Math.log(a[1]), Math.log(b[1]), e))
+    const k = Math.abs(a[1] - b[1]) < 0.12 ? e : (1 / w - 1 / a[1]) / (1 / b[1] - 1 / a[1])
+    return camera(w, lerp(a[2], b[2], k), lerp(a[3], b[3], k))
+  }
+  /** Sprites: { n: node, D: depth, x, y: top left in frame space, k: scale } */
+  const put = (cam, sp, dx = 0, dy = 0, dk = 1, r = 0) => {
+    const q = sp.D - cam.Z
+    if (q < 0.035) return show(sp.n, false)
+    const [x, y, s] = project(cam, sp.D, sp.x + dx, sp.y + dy)
+    show(sp.n, true); tf(sp.n, x, y, s * (sp.k ?? 1) * dk, r)
+  }
+  const fix = (parent) => { const n = el('div', 'fix', parent, '<b></b><i></i>'); return n }
+  /** A fix acquires: the dot snaps in, one ring leaves. */
+  const ping = (n, t, t0, size = 1) => {
+    show(n, t >= t0); if (t < t0) return
+    const a = seg(t, t0, 0.35), r = clamp((t - t0) / 0.95)
+    n.children[1].style.transform = `scale(${(size * lerp(0.2, 1, a)).toFixed(3)})`
+    n.children[0].style.transform = `scale(${(size * lerp(0.15, 1.5, out(r))).toFixed(3)})`; n.children[0].style.opacity = (r >= 1 ? 0 : (1 - r) ** 1.4).toFixed(3)
+  }
+  const line = (parent, w, h, d, width = 7) => { const s = svgEl(parent, w, h, `<path class="track" pathLength="1000" d="${d}" style="stroke-width:${width}"/>`); s.p = s.firstChild; s.p.style.strokeDasharray = '1000 1100'; return s }
+  const draw = (s, k) => { show(s, k > 0.002); s.p.style.strokeDashoffset = (1000 * (1 - k)).toFixed(2) }
+
+  // ══ World 1 · the valley ═══════════════════════════════════════════════
+  const valley = group(stage, 'valley'), back = group(valley, 'valley-back')
+  const PA = [-440, -80], P = (name, D, parent = valley) => ({ n: img(name, 2800, parent), D, x: PA[0], y: PA[1] })
+  const sky = P('pa-sky', 1e6, back)
+  const noonSky = { n: el('div', '', back), D: 1e6, x: PA[0], y: PA[1] }
+  noonSky.n.style.cssText = 'width:2800px;height:1240px;background:linear-gradient(#BFD5DA,#D5E3DF 45%,#EAEFE3 62%)'
+  const sun = { n: img('pa-sun', 420, back), D: 400, x: 0, y: 0 }
+  const far = P('pa-far', 24, back)
+  const name = { n: el('div', 'd', back, TALL ? 'Álvaro<br>Freire' : 'Álvaro Freire'), D: 18, x: TALL ? 520 : 214, y: 0 }
+  name.n.id = 'name'
+  const ridge = P('pa-ridge', 12, back)
+  const TURBINES = [[1128, 482, 118], [1262, 460, 128], [1402, 442, 136], [1546, 440, 142], [1700, 408, 150], [1856, 382, 158], [2020, 356, 166], [560, 542, 92], [700, 546, 96]]
+  const rotors = { n: svgEl(back, 2800, 1240, TURBINES.map(([x, y, h]) => `<g data-x="${x + 440}" data-y="${y - h - 1 + 80}"><path d="M0 0C2 -${h * 0.2} 3 -${h * 0.4} .6 -${h * 0.56}L-1 -${h * 0.56}C-2.6 -${h * 0.3} -2 -8 0 0Z" fill="#8FA296"/><path transform="rotate(120)" d="M0 0C2 -${h * 0.2} 3 -${h * 0.4} .6 -${h * 0.56}L-1 -${h * 0.56}C-2.6 -${h * 0.3} -2 -8 0 0Z" fill="#8FA296"/><path transform="rotate(240)" d="M0 0C2 -${h * 0.2} 3 -${h * 0.4} .6 -${h * 0.56}L-1 -${h * 0.56}C-2.6 -${h * 0.3} -2 -8 0 0Z" fill="#8FA296"/></g>`).join('')), D: 12, x: PA[0], y: PA[1] }
+  const fog = P('pa-fog', 8, back), mid = P('pa-mid', 5, back)
+  const near = P('pa-near', 2, back), ground = P('pa-ground', 1.22, back)
+
+  const soil = { n: el('div', '', back), D: 1.22, x: PA[0] - 600, y: PA[1] + 1230 }
+  soil.n.style.cssText = 'width:4200px;height:1600px;background:#2C4A39'
+
+  // Herd: kind, ground x, ground y, size, facing left
+  const HERD = [['stand', 1156, 742, 0.115, 0], ['graze', 800, 752, 0.12, 1], ['stand', 1560, 700, 0.1, 1], ['graze', 470, 884, 0.31, 1], ['stand', 1766, 902, 0.36, 1], ['stand', 1290, 936, 0.44, 0], ['lie', 1140, 1030, 0.66, 0], ['graze', 1622, 1052, 0.82, 1]]
+  const ORDER = [5, 3, 0, 1, 4, 6, 2, 7]
+  const UNIT = { stand: [548, 230], graze: [534, 336], lie: [548, 362] }
+  const herd = HERD.map(([kind, x, y, k, flip], i) => {
+    const D = clamp(0.62 / k, 1.02, 5.6), n = el('div', '', k < 0.4 ? back : valley), im = img(`herd-${kind}`, 720, n), f = fix(n), u = UNIT[kind]
+    if (flip) im.style.transform = 'translate(720px,0) scaleX(-1)'
+    f.style.transform = `translate(${flip ? 720 - u[0] : u[0]}px,${u[1]}px)`
+    return { n, f, D, x: x - 360 * k, y: y - 470 * k, k, at: i }
+  })
+  // The one who looks at you
+  const HK = 0.34, hero = { n: el('div', '', valley), D: 1, x: 800 - 600 * HK, y: 1056 - 1690 * HK, k: HK }
+  const cow = {}
+  for (const part of ['body', 'collar', 'ear', 'tag', 'ear2', 'horns', 'head', 'muzzle', 'jaw', 'lids']) cow[part] = img(`cow-${part.replace('2', '')}`, 1200, part === 'body' || part === 'collar' ? hero.n : (cow.top ??= el('div', '', hero.n)))
+  cow.led = fix(hero.n); cow.led.style.transform = 'translate(600px,884px)'
+  const trail = { n: line(valley, 2800, 1240, 'M1240 862C1330 930 1440 1012 1600 994C1780 974 1810 862 1940 844C2070 826 2110 930 2240 900C2340 878 2370 800 2480 790C2600 780 2700 830 2800 806', 8), D: 1.12, x: PA[0], y: PA[1] }
+
+  const valleyCam = flight([[0, 3.25, 736, 640], [1.7, 3.4, 742, 642, linear], [2.6, 3.5, 756, 690, soft], [5.05, 1, 960, 540, move], [7.1, 1.025, 966, 540, linear], [8.3, 1.03, 966, 512, soft], [10.2, 1.05, 990, 508, linear], [30, 1.05, 990, 508]].map(([t, w, x, y, e]) => (TALL ? [t, w * (t < 3 ? 0.9 : 1), t < 3 ? x + 64 : 960, t < 3 ? y - 12 : 604, e] : [t, w, x, y, e])))
+
+  // ══ World 2 · the kitchen ══════════════════════════════════════════════
+  const kitchen = group(stage, 'kitchen')
+  const K = (n, D) => ({ n: img(n, 2400, kitchen), D, x: -240, y: -80 })
+  const kWall = K('ki-wall', 1), kShaft = K('ki-shaft', 1), kBack = K('ki-back', 0.97)
+  const ticket = { n: el('div', '', kitchen), D: 0.96, x: 800, y: 336, k: 0.71 }
+  img('ki-ticket', 560, ticket.n)
+  const VALUES = [['Aceite AOVE', 208], ['L-2026-0847', 320], ['15/03/2026', 432], ['Lote detectado', 544]].map(([v, y], i) => { const n = el('div', `m val${i === 3 ? ' ok' : ''}`, ticket.n, v); n.style.left = '54px'; n.style.top = y - 2 + 'px'; n.len = v.length + (i === 3 ? 2 : 0); return n })
+  const kCounter = K('ki-counter', 0.92)
+  const tin = { n: img('ki-tin', 460, kitchen), D: 0.9, x: 1235, y: 262, k: 0.84 }
+  const phone = { n: el('div', '', kitchen), D: 0.8, x: 1560, y: 300, k: 0.8 }
+  img('ki-hand', 640, phone.n)
+  const view = el('div', 'view', phone.n); view.style.cssText = 'left:116px;top:66px;width:408px;height:640px'
+  const vTin = img('ki-tin', 460, view), vLabel = img('ki-label', 320, view)
+  const flash = el('div', '', view); flash.style.cssText = 'width:408px;height:640px;background:#fff'
+  const br = svgEl(view, 408, 640, ''); br.style.width = '408px'
+  img('ki-phone', 640, phone.n); img('ki-fingers', 640, phone.n)
+
+  const PANE = [490, 140], WP = 7.8
+  const kitchenCam = flight(pick(
+    [[9.9, WP, ...PANE], [11.15, 1, 1010, 540, pull], [13.2, 1.38, 1412, 604, soft], [13.62, 1.4, 1412, 604, linear], [14.35, 1.84, 1062, 556, move], [15.2, 1.88, 1058, 556, linear], [16.02, WP, ...PANE, dive]],
+    [[9.9, WP, ...PANE], [11.15, 1, 980, 540, pull], [13.2, 1.2, 1580, 600, soft], [13.62, 1.21, 1580, 600, linear], [14.35, 1.72, 1010, 590, move], [15.2, 1.76, 1008, 590, linear], [16.02, WP, ...PANE, dive]]))
+  const shade = el('div', '', stage); shade.style.cssText = 'left:-500px;top:-200px;width:3000px;height:1500px;mix-blend-mode:multiply'
+
+  // ══ World 3 · the clinic ═══════════════════════════════════════════════
+  const clinic = group(stage, 'clinic')
+  const L = (n, D) => ({ n: img(n, 2400, clinic), D, x: -240, y: -80 })
+  const dusk = el('div', '', clinic); dusk.style.cssText = 'left:-500px;top:-500px;width:3000px;height:2200px;background:#141C33'
+  const cOut = L('cl-outside', 1.24), cWall = L('cl-wall', 1)
+  const beam = { n: el('div', '', clinic), D: 1, x: pick(1180, 900), y: pick(-80, 150) }
+  beam.n.style.cssText = 'width:1100px;height:1000px;background:radial-gradient(closest-side at 46% 40%,rgba(120,150,214,.46),rgba(110,140,205,.2) 55%,rgba(110,140,205,0))'
+  const clock = { n: el('div', '', clinic), D: 1, x: pick(900, 1156), y: pick(120, 24) }
+  img('cl-clock', 190, clock.n)
+  svgEl(clock.n, 190, 190, `<g transform="translate(90 90)"><path d="M0 8V-40" stroke="#141926" stroke-width="8" stroke-linecap="round" transform="rotate(353.5)"/><path id="mh" d="M0 12V-62" stroke="#141926" stroke-width="5.5" stroke-linecap="round" transform="rotate(282)"/><circle r="6" fill="#141926"/></g>`)
+  const SAY = [
+    ['23:47', '“Hola, ¿tenéis hueco el sábado para una limpieza?”', '', 118], ['Aurasia, an AI, answers', 'El sábado tengo hueco a las 10:30 y a las 12:00.', 'agent', 320], ['23:48', '“10:30, perfecto”', '', 526],
+  ].map(([who, text, cls, y]) => ({ n: el('div', `say ${cls}`, clinic, `<div class="m">${who}</div><p>${text}</p>`), D: 1, x: pick(1372, 1150), y: pick(y, y * 0.93 + 148) }))
+  const cDesk = L('cl-desk', 0.93)
+  const cPhone = { n: el('div', '', clinic), D: 0.92, x: pick(1118, 880), y: 352 }
+  img('cl-phone', 240, cPhone.n)
+  const lit = el('div', '', cPhone.n); lit.style.cssText = 'left:54px;top:12px;width:132px;height:340px;border-radius:18px;background:linear-gradient(#E9EFFB,#C4D3F2);overflow:hidden'
+  const BUB = [[10, 64, 92, 46, '#fff'], [30, 122, 92, 62, '#8FA9DE'], [10, 196, 74, 32, '#fff']].map(([x, y, w, h, c]) => { const n = el('div', '', lit); n.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:13px;background:${c}`; return n })
+  const bar = el('div', '', lit); bar.style.cssText = 'width:132px;height:44px;background:#5B76B4'
+  const face = el('div', '', lit); face.style.cssText = 'left:12px;top:11px;width:22px;height:22px;border-radius:50%;background:#C4D3F2'
+  const glow = { n: el('div', '', clinic), D: 0.92, x: pick(638, 400), y: -30 }
+  glow.n.style.cssText = 'width:1200px;height:1200px;background:radial-gradient(closest-side,rgba(170,195,245,.42),rgba(140,170,230,.13) 45%,rgba(140,170,230,0));mix-blend-mode:screen'
+  const chairs = L('cl-chairs', 0.8)
+  const clinicCam = flight([[15.94, 5.4, 640, 360], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.08, 1.02), pick(1262, 1318), pick(500, 540), soft]])
+
+  // ══ The three · match cuts, then a wall ════════════════════════════════
+  const wall = group(stage, 'wall'), paper = el('div', '', wall); paper.id = 'paper'
+  const FX = [1190, 560], CUT = [21.25, 22.1875, 23.125, 24.3]
+  const plates = [
+    ['farmer', 'RUMI', (p) => { const n = img('herd-stand', 720, p); return { n, x: FX[0] - 548 * 1.12, y: FX[1] - 230 * 1.12, k: 1.12 } }],
+    ['cook', 'Trazea', (p) => { const n = el('div', '', p); img('ki-ticket', 560, n); VALUES.slice(0, 3).forEach((v) => n.append(v.cloneNode(true))); const ok = el('div', 'm val', n, 'Lote detectado'); ok.style.left = '96px'; ok.style.top = '542px'; return { n, x: FX[0] - 70 * 0.47, y: FX[1] - 569 * 0.47, k: 0.47 } }],
+    ['receptionist', 'Aurasia', (p) => { const n = img('cd-agenda', 420, p); return { n, x: FX[0] - 8 * 0.8, y: FX[1] - 212 * 0.8, k: 0.8 } }],
+  ].map(([id, product, thing], i) => {
+    const n = el('div', 'plate', wall), inner = el('div', '', n), bg = img(`sh-${id}`, 1920, inner), obj = thing(inner), who = img(`pe-${id}`, 1920, inner), f = fix(inner); bg.style.top = '-80px'
+    f.style.transform = `translate(${FX[0]}px,${FX[1]}px)`
+    const cap = el('div', 'd cap', wall, product)
+    return { n, inner, bg, obj, who, f, cap, i }
+  })
+  const GAP = pick(24, 82), SC = pick(0.62, 0.5), CROP = pick([520, 0], [112, 44])
+  const REST = (i) => pick([60 + 608 * i, 150, 584, 670], [508, -52 + 388 * i, 904, 306])
+  const at = (i) => [REST(i)[0] + (FX[0] - CROP[0]) * SC, REST(i)[1] + (FX[1] - CROP[1]) * SC]
+  const [f0, f1, f2] = [at(0), at(1), at(2)]
+  const thread = line(wall, 2600, 1300, pick(
+    `M-30 ${f0[1] + 70}C120 ${f0[1] + 120} 300 ${f0[1] - 70} ${f0}C${f0[0] + 200} ${f0[1] + 58} ${f1[0] - 260} ${f1[1] + 110} ${f1}C${f1[0] + 210} ${f1[1] - 90} ${f2[0] - 240} ${f2[1] - 60} ${f2}C${f2[0] + 60} ${f2[1] + 30} 1850 ${f2[1] + 96} 1900 ${f2[1] + 116}`,
+    `M440 ${f0[1] + 60}C600 ${f0[1] + 110} 780 ${f0[1] - 60} ${f0}C${f0[0] + 220} ${f0[1] + 70} ${f1[0] - 420} ${f1[1] - 130} ${f1}C${f1[0] + 330} ${f1[1] + 100} ${f2[0] - 360} ${f2[1] - 120} ${f2}C${f2[0] + 120} ${f2[1] + 50} 1300 ${f2[1] - 30} 1500 ${f2[1] + 10}`), 8)
+  if (TALL) thread.style.zIndex = 2
+
+  // ══ World 4 · Ares ═════════════════════════════════════════════════════
+  const ares = group(stage, 'ares'), aIn = el('div', '', ares)
+  const A = (n, D) => ({ n: img(n, 2400, aIn), D, x: -240, y: -80 })
+  const aSky = A('ar-sky', 1e6), aShore = A('ar-shore', 9), aWater = A('ar-water', 4)
+  const glints = { n: svgEl(aIn, 2400, 1240, Array.from({ length: 46 }, (_, i) => { const a = Math.sin(i * 127.1) * 43758.5453, u = a - Math.floor(a), b = Math.sin(i * 311.7) * 24634.6345, v = b - Math.floor(b); return `<path data-p="${(u * 6.28).toFixed(2)}" d="M${(300 + u * 1350).toFixed(0)} ${(752 + v * 150).toFixed(0)}h${(26 + v * 66).toFixed(0)}" stroke="#A8B4DC" stroke-width="${(2 + v * 1.8).toFixed(1)}" stroke-linecap="round"/>` }).join('')), D: 4, x: -240, y: -80 }
+  const aPier = A('ar-pier', 2.4)
+  const boats = [['ar-boat1', 560, 770], ['ar-boat2', 820, 800], ['ar-boat3', 300, 800]].map(([n, x, y]) => ({ n: img(n, 280, aIn), D: 1.7, x, y }))
+  const aVillage = A('ar-village', 1.9), aGlow = A('ar-lampglow', 1), aProm = A('ar-promenade', 1), aRail = A('ar-rail', 1), aLamp = A('ar-lamp', 1)
+  const lampOff = { n: svgEl(aIn, 200, 100, '<path d="M0 34h88l-14 16h-60z" fill="#3A4468"/>'), D: 1, x: 256, y: 380 }
+  const night = el('div', '', aIn) // under the track: the light goes out, the track does not
+  const home = { n: line(aIn, 2400, 1240, `M0 830C120 836 240 850 360 834C500 816 620 786 740 800C850 812 884 870 892 950C898 1020 880 1060 910 1124`, 8), D: 1, x: -240, y: -80 }
+  const ME = [520, 1044], me = { n: img('pe-me', 420, aIn), D: 0.96, x: ME[0] - 189, y: ME[1] - 684 * 1.02, k: 0.9 }
+  const homeFixAt = [ME[0] + 150, 1044]
+  const homeFix = { n: fix(aIn), D: 1, x: homeFixAt[0], y: homeFixAt[1] }
+  night.style.cssText = 'left:-300px;top:-200px;width:2600px;height:1600px;background:radial-gradient(circle at 780px 740px,rgba(10,15,34,.72),rgba(10,15,34,.5) 420px,rgba(10,15,34,0) 1050px)'
+  const endName = el('div', 'd light', aIn, 'Álvaro Freire'); endName.id = 'endname'
+  const endUrl = el('div', 'm light', aIn, 'alvarofreire.es'); endUrl.id = 'endurl'
+  const endAt = el('div', 'm light', aIn, '43.43° N · 8.24° W · Ares'); endAt.id = 'endat'
+  const aresCam = flight(pick([[25.9, 1, 960, 566], [30, 1.04, 952, 588, linear]], [[25.9, 1.002, 780, 540], [30, 1.04, 770, 548, linear]]))
+
+  // ══ Type in the corner ═════════════════════════════════════════════════
+  const tag = (name, sub, from, to, cls = 'light') => ({ n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
+  const tags = [
+    tag('RUMI', 'GPS collars for cattle', 3.25, 7.0), tag('Head of Software', 'Innogando, makers of RUMI', 8.5, 9.98),
+    tag('Trazea', 'co-founder, food traceability', 11.0, 15.15, ''), tag('Aurasia', 'building it now, in tests with dental clinics', 16.9, 21.25),
+  ]
+  const place = el('div', 'place', type, '<div class="m">43.36° N · 7.47° W\nAbadín, Lugo</div>')
+  const count = el('div', '', type, '9'), countL = el('div', 'm', type, 'people write\nthe software')
+  count.id = 'count'; countL.id = 'countl'
+  const CORNER = TALL ? [64, 1202] : [96, 896]
+
+  /** Type arrives by rising out of its own baseline, and leaves the same way. */
+  const rise = (n, x, y, h, t, from, to, d = 0.55) => {
+    const on = t >= from && t < to; show(n, on); if (!on) return
+    const a = seg(t, from, d), b = seg(t, to - 0.32, 0.32, leave), dy = (1 - a) * h - b * h * 0.6
+    tf(n, x, y + dy); n.style.clipPath = `inset(${Math.max(0, -dy)}px -20px ${Math.max(0, dy)}px -20px)`; op(n, 1 - b)
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  const FIXES = [4.78, 4.94, 5.1, 5.26, 5.42, 5.58, 5.74, 5.9]
+  const ROWS = [13.9, 14.25, 14.6, 14.95]
+
+  function drawValley(t) {
+    const on = t < 16.06; show(valley, on); if (!on) return
+    const cam = valleyCam(t), kc = kitchenCam(t)
+    // Through the kitchen window: the same valley, seen from further and further in
+    if (t < 9.9) valley.style.transform = ''
+    else {
+      const u = clamp((kc.w - 1) / (WP - 1)), W = [350, 240], S = project(kc, 1, ...W), m = 0.5 * kc.w ** (Math.log(2) / Math.log(WP))
+      const S0 = project(camera(WP, ...PANE), 1, ...W), pt = [lerp(1330 + (S[0] - 350) * 0.1, S0[0], u), lerp(560, S0[1], u)]
+      valley.style.transform = `translate(${S[0] - pt[0] * m}px,${S[1] - pt[1] * m}px) scale(${m})`
+    }
+    const inWindow = t > 11.2
+    const blur = 11 * (1 - seg(t, 2.9, 1.7, soft)); back.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px)` : ''
+    put(cam, sky); put(cam, noonSky); const noon = seg(t, 10.0, 1.0, soft); op(noonSky.n, noon); show(noonSky.n, noon > 0)
+    const up = seg(t, 7.2, 1.5, out); put(cam, sun, TALL ? 1010 : 1296, lerp(620, 246, up)); op(sun.n, 1 - noon)
+    put(cam, far)
+    const nm = seg(t, 7.42, 1.05, out); show(name.n, t > 7.4 && t < 10.9); op(name.n, 1 - seg(t, 10.5, 0.4, linear))
+    if (t > 7.4 && t < 10.9) put(cam, name, 0, lerp(620, TALL ? 18 : 214, nm))
+    put(cam, ridge); put(cam, rotors)
+    for (const [i, g] of [...rotors.n.children].entries()) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) rotate(${(t * 58 + i * 47) % 360})`)
+    put(cam, fog, Math.sin(t * 0.23) * 40 + t * 9 - 60); op(fog.n, 1 - noon * 0.8)
+    put(cam, mid); put(cam, near); put(cam, ground); put(cam, soil)
+    for (const h of herd) {
+      const breathe = 1 + Math.sin(t * 2.1 + h.at * 1.9) * 0.0022
+      put(cam, h, 0, 0, breathe); ping(h.f, t, FIXES[ORDER.indexOf(h.at)], h.k < 0.2 ? 2.7 : h.k < 0.4 ? 1.5 : 1)
+    }
+    // She chews, blinks, and moves one ear
+    put(cam, hero)
+    if (cam.w > 0.99 && !inWindow) {
+      const ch = t * 6.6, bite = 0.5 - 0.5 * Math.cos(ch), side = Math.sin(ch) * (0.6 + 0.4 * Math.sin(t * 0.7))
+      const nod = Math.sin(t * 1.1) * 0.5 + seg(t, 0.35, 0.7, soft) * 1.6 - seg(t, 2.25, 0.6, soft) * 2.2
+      cow.top.style.transformOrigin = '600px 780px'; cow.top.style.transform = `translate(${Math.sin(t * 0.9) * 3}px,${(bite * -3).toFixed(2)}px) rotate(${nod.toFixed(3)}deg)`
+      cow.jaw.style.transform = `translate(${(side * 15).toFixed(2)}px,${(bite * 17).toFixed(2)}px)`; cow.muzzle.style.transform = `translate(${(side * 4).toFixed(2)}px,${(bite * -3).toFixed(2)}px)`
+      const lid = (t0, a = 0.07, h = 0.05, b = 0.13) => clamp(Math.min((t - t0) / a, 1 - (t - t0 - a - h) / b)); const close = Math.max(0, lid(0.62), lid(2.28), lid(2.62), lid(4.3), lid(6.9))
+      show(cow.lids, close > 0.02); cow.lids.style.transformOrigin = '600px 250px'; cow.lids.style.transform = `scaleY(${close.toFixed(3)})`
+      const flick = (t0) => (t < t0 ? 0 : Math.exp(-(t - t0) * 5) * Math.sin((t - t0) * 27)); const e1 = flick(1.25) + flick(3.5) * 0.7, e2 = flick(1.62) * 0.4
+      cow.ear.style.transformOrigin = '385px 290px'; cow.ear.style.transform = `rotate(${(e1 * 17).toFixed(3)}deg)`
+      cow.tag.style.transformOrigin = '385px 290px'; cow.tag.style.transform = `rotate(${(e1 * 17 + (t > 1.3 ? flick(1.31) * 5 : 0)).toFixed(3)}deg)`
+      cow.ear2.style.transformOrigin = '600px 290px'; cow.ear2.style.transform = `scaleX(-1) rotate(${(e2 * 9).toFixed(3)}deg)`
+    }
+    ping(cow.led, t, 2.5, t < 4 ? 1.35 : lerp(1.35, 1.6, seg(t, 4, 1)))
+    put(cam, trail); draw(trail.n, seg(t, 6.05, 3.2, soft))
+    if (t > 10.6) op(trail.n, 1 - seg(t, 10.6, 0.3, linear)); else op(trail.n, 1)
+  }
+
+  function drawKitchen(t) {
+    const on = between(t, 9.9, 16.06); show(kitchen, on); show(shade, on && t > 14.9); if (!on) return
+    const cam = kitchenCam(t)
+    put(cam, kWall); put(cam, kShaft); op(kShaft.n, 1 - seg(t, 15.0, 0.6, soft)); put(cam, kBack); put(cam, ticket); put(cam, kCounter); put(cam, tin)
+    const arrive = seg(t, 11.15, 1.15, out), go = seg(t, 13.72, 0.62, leave), hold = Math.sin(t * 2.3) * 3, press = clamp(Math.min((t - 13.3) / 0.1, (13.62 - t) / 0.16))
+    put(cam, phone, (1 - arrive) * 330 + go * 380 + hold, (1 - arrive) * 900 + go * 900 + Math.cos(t * 1.7) * 3 + press * 5, 1, (1 - arrive) * 9 + go * 10); if (go >= 1 || arrive <= 0) show(phone.n, false)
+    // The viewfinder searches, then settles on the label
+    const settle = seg(t, 12.0, 1.0, move), wob = 1 - seg(t, 12.7, 0.4, soft), vx = lerp(-90, 0, settle) + Math.sin(t * 5) * 5 * wob, vy = lerp(70, 0, settle) + Math.cos(t * 4.1) * 5 * wob, vs = lerp(0.86, 1.06, settle)
+    tf(vTin, 204 + vx - 230 * vs, 322 + vy - 350 * vs, vs * 1.0); tf(vLabel, 204 + vx - 160 * vs, 322 + vy - 250 * vs, vs); show(vLabel, false)
+    const lock = seg(t, 12.62, 0.6, move), sn = seg(t, 13.28, 0.12, linear), m = lerp(26, 42, lock) - sn * 5, a = 64, top = lerp(40, 96, lock) - sn * 5
+    br.innerHTML = t > 11.7 && t < 13.75 ? `<path class="br" style="opacity:${lerp(0.55, 1, lock)}" d="M${m} ${top + a}V${top}H${m + a}M${408 - m - a} ${top}H${408 - m}V${top + a}M${408 - m} ${640 - top - a}V${640 - top}H${408 - m - a}M${m + a} ${640 - top}H${m}V${640 - top - a}"/>` : ''
+    op(flash, t < 13.44 ? 0 : (1 - seg(t, 13.44, 0.34, soft)) * 0.96); show(flash, t >= 13.42 && t < 13.8)
+    VALUES.forEach((n, i) => { const k = clamp(Math.ceil(((t - ROWS[i]) / 0.24) * n.len) / n.len); show(n, k > 0); n.style.clipPath = `inset(-6px ${((1 - k) * 100).toFixed(2)}% -6px -6px)` })
+    // The day runs out
+    const d1 = seg(t, 14.95, 0.55, soft), d2 = seg(t, 15.4, 0.52, soft), mix = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)))
+    shade.style.background = `rgb(${mix(mix([255, 255, 255], [240, 176, 122], d1), [56, 70, 126], d2)})`
+  }
+
+  function drawClinic(t) {
+    const on = between(t, 15.9, 21.25); show(clinic, on); if (!on) return
+    op(clinic, seg(t, 15.9, 0.16, linear))
+    const cam = clinicCam(t); put(cam, cOut); put(cam, cWall); put(cam, clock); put(cam, cDesk)
+    const buzz = between(t, 16.5, 16.76) || between(t, 16.86, 17.12) ? Math.sin(t * 190) * 2.6 : 0; put(cam, cPhone, buzz)
+    const wake = seg(t, 16.52, 0.3, soft), on2 = wake * (1 + 0.16 * (between(t, 17.9, 18.4) ? 1 - seg(t, 17.95, 0.4) : 0)); op(lit, wake); show(lit, wake > 0)
+    put(cam, glow); op(glow.n, Math.min(1, on2)); show(glow.n, wake > 0); put(cam, beam); op(beam.n, seg(t, 16.7, 0.7, soft)); show(beam.n, t > 16.7)
+    SAY.forEach((s, i) => { const t0 = [16.95, 17.95, 19.6][i], a = seg(t, t0, 0.5); show(BUB[i], t >= t0 - 0.08); BUB[i].style.scale = lerp(0.6, 1, seg(t, t0 - 0.08, 0.3)); show(s.n, t >= t0); if (t >= t0) { put(cam, s, 0, (1 - a) * 26); op(s.n, seg(t, t0, 0.22, linear) * (i === 0 ? lerp(1, 0.72, seg(t, 17.95, 0.5)) : 1)); s.n.style.setProperty('--bar', seg(t, t0 + 0.05, 0.5, move)) } })
+    put(cam, chairs)
+  }
+
+  function drawWall(t) {
+    const on = between(t, 21.25, 26.95); show(wall, on); if (!on) return
+    const e = seg(t, CUT[3], 0.85, move), gx = between(t, 25.9, 30) ? aresRect(t).x - pick(1884, 1480) : 0
+    tf(wall, gx, 0); tf(paper, -600, -200); show(paper, t > CUT[3] - 0.05)
+    plates.forEach((p, i) => {
+      const live = t >= CUT[i] && (t < CUT[i + 1] || t >= CUT[3]); show(p.n, live); show(p.cap, false); if (!live) return
+      const rest = REST(i), age = t - CUT[i], pulling = t >= CUT[3], base = pick(1, 1.075), drift = base * (1 + 0.034 * out(age / 1.5) * (pulling ? 0 : 1))
+      // The third plate shrinks off the frame, and the other two hang beside it at the same scale
+      const FULL = pick([0, 0, 1920, 1080], [0, -80, 1920, 1240])
+      const s = pulling ? Math.exp(lerp(Math.log(base * 1.034), Math.log(SC), e)) : drift, m = s / SC, last = FULL.map((v, j) => lerp(v, REST(2)[j], e))
+      const r = !pulling ? FULL : i === 2 ? last : pick([last[0] - (2 - i) * (584 + GAP) * m, last[1], 584 * m, last[3]], [last[0], last[1] - (2 - i) * (306 + GAP) * m, last[2], 306 * m])
+      const own = [r[0] + (FX[0] - CROP[0]) * s, r[1] + (FX[1] - CROP[1]) * s], F2 = [0, 1].map((j) => (!pulling ? FX[j] : i === 2 ? lerp(FX[j], at(2)[j], e) : own[j]))
+      p.n.style.width = r[2] + 'px'; p.n.style.height = r[3] + 'px'; tf(p.n, r[0], r[1]); tf(p.inner, F2[0] - r[0] - FX[0] * s, F2[1] - r[1] - FX[1] * s, s)
+      const push = out(age / 0.9); tf(p.who, (1 - push) * -26, (1 - push) * 14); tf(p.obj.n, p.obj.x, p.obj.y, p.obj.k)
+      ping(p.f, t, CUT[i] + 0.02, 1.25)
+      const c0 = [24.72, 24.98, 25.24][i]; if (t >= c0) { rise(p.cap, r[0], r[1] + r[3] + pick(30, 14), 70, t, c0, 99) }
+    })
+    draw(thread, seg(t, 24.5, 1.35, bez(0.5, 0, 0.7, 1))); if (t < CUT[3]) show(thread, false)
+  }
+
+  const aresRect = (t) => { const e = seg(t, 25.9, 1.0, move); return TALL ? { x: lerp(1480, 0, e), y: -80, w: 1920, h: 1240, e: 1 } : { x: lerp(1884, 0, e), y: lerp(150, 0, e), w: lerp(584, 1920, e), h: lerp(670, 1080, e), e } }
+  function drawAres(t) {
+    const on = t >= 25.9; show(ares, on); if (!on) return
+    const r = aresRect(t), s = Math.exp(lerp(Math.log(SC), 0, r.e)); ares.style.cssText = `position:absolute;left:0;top:0;overflow:hidden;width:${r.w}px;height:${r.h}px;transform:translate(${r.x}px,${r.y}px)`
+    tf(aIn, lerp(-190 * SC, 0, r.e), pick(0, 80), s)
+    const cam = aresCam(t), dark = seg(t, 29.35, 0.09, linear)
+    put(cam, aSky); put(cam, aShore); put(cam, aWater); put(cam, glints); put(cam, aPier)
+    for (const g of glints.n.children) g.setAttribute('opacity', (0.12 + 0.5 * Math.max(0, Math.sin(t * 1.9 + +g.dataset.p * 3)) ** 2).toFixed(3))
+    boats.forEach((b, i) => put(cam, b, Math.sin(t * 0.5 + i) * 3, Math.sin(t * 1.5 + i * 2) * 4, 1, Math.sin(t * 1.2 + i * 1.7) * 0.9))
+    put(cam, aVillage); put(cam, aGlow); op(aGlow.n, 1 - dark); put(cam, aProm); put(cam, aRail); put(cam, aLamp); put(cam, lampOff); show(lampOff.n, dark > 0.5)
+    put(cam, me); me.n.style.filter = dark ? `brightness(${1 - 0.52 * dark})` : ''; op(night, dark); show(night, dark > 0)
+    put(cam, home); draw(home.n, seg(t, 26.1, 1.42, bez(0.45, 0, 0.3, 1))); put(cam, homeFix); ping(homeFix.n, t, 27.48, 1.2); if (t < 27.48) show(homeFix.n, false)
+    rise(endName, ...pick([742, 262], [540, 96]), 140, t, 27.0, 99, 0.7); rise(endUrl, ...pick([748, 414], [545, 240]), 60, t, 27.35, 99); rise(endAt, ...pick([722, 1022], [886, 1072]), 60, t, 27.7, 99)
+  }
+
+  function drawType(t) {
+    for (const g of tags) rise(g.n, ...CORNER, 140, t, g.from, g.to)
+    rise(place, ...(TALL ? [64, 64] : [96, 84]), 110, t, -1, 2.55)
+    const c0 = 4.62, n = 1 + FIXES.filter((f) => t >= f).length
+    count.textContent = n; rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 236 : 268, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)
+  }
+
+  function renderAt(t) {
+    t = clamp(t, 0, 29.999)
+    if (TALL) { const k = 1350 / 1240; tf(stage, VW / 2 - 960 * k, 80 * k, k) }
+    drawValley(t); drawKitchen(t); drawClinic(t); drawWall(t); drawAres(t); drawType(t)
+  }
+
+  window.addEventListener('hf-seek', (e) => renderAt(e.detail.time))
+  window.renderAt = renderAt
+  renderAt(+new URLSearchParams(location.search).get('t') || 0)
+})()

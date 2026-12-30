@@ -27,6 +27,23 @@
   --color-code-text-rgb: 237 238 232;
 }
 
+/* After dark — the last places of the day are seen at night in both themes,
+   so the page around them goes dark too: same tokens, night values, scoped
+   to the element. Clinic wall first, the ría's water at the end. */
+.after-dark {
+  color-scheme: dark;
+  --color-background-rgb: 21 27 41;
+  --color-primary-rgb: 237 238 232;
+  --color-secondary-rgb: 160 171 194;
+  --color-accent-rgb: 150 205 173;
+  --color-border-rgb: 52 63 88;
+  --color-surface-rgb: 30 38 57;
+}
+
+.after-dark-deep {
+  --color-background-rgb: 18 25 48;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
@@ -74,17 +91,17 @@
 
   /* Reading column / page container */
   --container-content: 720px;
-  --container-content-wide: 1080px;
+  --container-content-wide: 1280px;
 
   /* Fluid type scale */
-  /* Poster scale: the home headline is set over the scene's sky */
-  --text-display: clamp(2.5rem, 1rem + 5.4vw, 5.75rem);
-  --text-display--line-height: 0.98;
+  /* The home headline, set in the sky beside the cow */
+  --text-display: clamp(2.5rem, 1.35rem + 3.35vw, 5rem);
+  --text-display--line-height: 1;
   --text-display--letter-spacing: -0.015em;
   --text-display--font-weight: 800;
 
-  --text-h1: clamp(1.875rem, 1.4rem + 2.1vw, 2.75rem);
-  --text-h1--line-height: 1.1;
+  --text-h1: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+  --text-h1--line-height: 1;
   --text-h1--letter-spacing: -0.01em;
   --text-h1--font-weight: 800;
 
@@ -98,8 +115,13 @@
   --text-h3--letter-spacing: 0;
   --text-h3--font-weight: 700;
 
-  --text-numeral: clamp(2rem, 1.6rem + 1.8vw, 3rem);
-  --text-numeral--line-height: 1;
+  /* What a chapter opens with, before the detail */
+  --text-lead: clamp(1.25rem, 1.05rem + 0.85vw, 1.75rem);
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.005em;
+
+  --text-numeral: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  --text-numeral--line-height: 0.82;
   --text-numeral--font-weight: 700;
 
   --text-body: 1.0625rem;
@@ -111,9 +133,9 @@
   --text-caption: 0.875rem;
   --text-caption--line-height: 1.5;
 
-  --text-annotation: 0.75rem;
+  --text-annotation: 0.8125rem;
   --text-annotation--line-height: 1.5;
-  --text-annotation--letter-spacing: 0.08em;
+  --text-annotation--letter-spacing: 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -192,9 +214,10 @@
   font-stretch: 68%;
 }
 
-/* Mono annotation label — axis captions, tags, meta */
+/* Mono annotation — what an instrument prints next to a reading: places,
+   hours, dates, sources. Sentence case, like the film's captions. */
 @utility mono-label {
-  @apply font-mono text-annotation uppercase text-secondary;
+  @apply font-mono text-annotation text-secondary;
 }
 
 @utility text-body-primary {
@@ -212,7 +235,7 @@
 
 /* Contact channels, set large in the display face */
 @utility channel-link {
-  @apply font-display text-h2 text-primary underline decoration-accent/30 hover:decoration-accent underline-offset-[6px] decoration-2 break-words;
+  @apply font-display text-[clamp(1.375rem,0.8rem+2.6vw,3rem)] leading-tight font-bold text-primary underline decoration-accent/30 hover:decoration-accent underline-offset-[6px] decoration-2 break-words;
   font-stretch: 110%;
 }
 
@@ -282,12 +305,7 @@
   /* Section axis — tick-marked baseline with a mono label.
      Never a bare rule: the ticks + label are what make it an axis. */
   .section-axis {
-    @apply relative flex items-center gap-3 text-left;
-  }
-
-  .section-axis::before {
-    content: '';
-    @apply block h-2 w-px bg-primary;
+    @apply relative flex items-center gap-5 text-left;
   }
 
   .section-axis::after {
@@ -348,7 +366,7 @@
 
   /* Tags / pills — mono annotations, not rounded pills */
   .tag {
-    @apply inline-block font-mono text-annotation uppercase text-secondary border border-border px-2 py-0.5;
+    @apply inline-block font-mono text-annotation text-secondary border border-border px-2 py-0.5;
   }
 
   /* Minimal box (kept for transitional pages; flat, no shadow) */
@@ -370,7 +388,7 @@
 
   /* Skip link — first element in body, visible only on focus */
   .skip-link {
-    @apply absolute left-4 top-4 z-100 -translate-y-24 bg-primary text-background px-4 py-2 font-mono text-annotation uppercase
+    @apply absolute left-4 top-4 z-100 -translate-y-24 bg-primary text-background px-4 py-2 font-mono text-annotation
            focus:translate-y-0 transition-transform;
   }
 
@@ -442,7 +460,7 @@
   }
 
   .prose-post th {
-    @apply font-mono text-annotation uppercase text-secondary text-left border-b border-primary py-2 pr-4;
+    @apply font-mono text-annotation text-secondary text-left border-b border-primary py-2 pr-4;
   }
 
   .prose-post td {
@@ -456,29 +474,9 @@
   color: #171B18;
 }
 
-/* Hero trace: drawn once on load. Default state is the finished trace;
-   the animation only exists when motion is allowed. */
-@media (prefers-reduced-motion: no-preference) {
-  .trace-path {
-    stroke-dasharray: 2000;
-    stroke-dashoffset: 2000;
-    animation: draw-trace 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
-  }
-
-  .trace-dot {
-    opacity: 0;
-    animation: fade-dot 0.4s ease-out forwards;
-  }
-
-  @keyframes draw-trace {
-    to { stroke-dashoffset: 0 }
-  }
-
-  @keyframes fade-dot {
-    to { opacity: 1 }
-  }
+@keyframes fade-dot {
+  to { opacity: 1 }
 }
-
 
 /* ------------------------------------------------------------------ */
 /* Evidence figures, readouts and schematics                             */
@@ -512,7 +510,7 @@
   }
 
   .readout-who {
-    @apply text-annotation uppercase tracking-[0.08em] text-code-text/55;
+    @apply text-annotation text-code-text/55;
   }
 
   .readout-agent .readout-who {
@@ -541,7 +539,7 @@
   }
 
   .readout-key {
-    @apply text-annotation uppercase tracking-[0.08em] text-code-text/55;
+    @apply text-annotation text-code-text/55;
   }
 
   .readout-value {
@@ -562,7 +560,7 @@
   }
 
   .readout-footer {
-    @apply font-mono text-annotation uppercase tracking-[0.08em] text-code-text/55 mt-5 pt-3 border-t border-code-text/15;
+    @apply font-mono text-annotation tracking-[0.08em] text-code-text/55 mt-5 pt-3 border-t border-code-text/15;
   }
 
   /* Schematic — integration diagram */
@@ -580,8 +578,6 @@
   .schematic-label {
     font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     fill: var(--color-secondary);
   }
 
@@ -600,36 +596,18 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Scenes — illustrated plates of the places the software runs.          */
-/* Light theme is the daytime hour of the place, dark theme the night:    */
-/* same drawing, other inks (see components/scenes/Scene.js). Live-layer  */
-/* tokens use light-dark(), which follows the `color-scheme` set by the   */
-/* theme cascade above, so one declaration covers system + toggle.        */
-/* Signal yellow appears only where the scene shows data (collar fixes,   */
-/* the GPS track, an OCR read). Lamps, windows and the sun use --lamp.    */
+/* Stages — the places the software runs, full-bleed, with a name         */
+/* standing in each (components/scenes/Stage.js). The art is static SVG,   */
+/* one file per hour: light theme is the hour a place is used, dark theme  */
+/* its night. Here: proportions, crops, and the live layer over the art.   */
 /* ------------------------------------------------------------------ */
 @layer components {
-  .scene svg {
-    display: block;
+  .art {
+    @apply absolute inset-0 block w-full h-full select-none;
   }
 
-  /* Sky: starts at the page background so the fixed header melts into it */
-  .scene-sky {
-    background: linear-gradient(
-      to bottom,
-      var(--color-background) 0%,
-      var(--color-background) 18%,
-      var(--sky-low) 100%
-    );
-  }
-
-  /* Art layer: the <picture> follows the system preference; an explicit
-     theme from the toggle swaps in the forced (lazy) image instead. */
-  .art-auto img,
-  .art-forced {
-    @apply absolute inset-0 w-full h-full object-cover select-none;
-  }
-
+  /* The <picture> follows the system preference; an explicit theme from
+     the toggle swaps in the forced (lazy) image instead. */
   .art-forced,
   :root[data-theme] .art-auto {
     display: none;
@@ -640,41 +618,353 @@
     display: block;
   }
 
-  /* The art layer of each scene is a static SVG file per hour, inked from
-     components/scenes/palette.js. What stays here are the tokens of the
-     live layer drawn inline over it: these follow the theme in the page. */
-  .scene-pasture {
-    --sky-low: light-dark(rgb(236 226 205), rgb(31 48 49));
-    --halo: light-dark(rgb(232 185 49 / 0), rgb(232 185 49 / 0.24));
-    --waypoint: light-dark(rgb(242 243 239), rgb(237 238 232));
+  /* --ratio is the drawing's; --focus, the x (0–1) a phone keeps in the
+     middle of its narrower crop. --name-*: the name's size (% of the
+     stage's width), left edge and baseline. */
+  .stage {
+    @apply relative overflow-hidden;
+    height: var(--height, 118vw);
   }
 
-  .scene-clinic {
-    --object: light-dark(rgb(44 50 58), rgb(32 36 44));
-    --screen: light-dark(rgb(214 230 250), rgb(206 226 255));
-    --glow: light-dark(rgb(196 218 255 / 0.3), rgb(170 200 255 / 0.34));
-    --hand: light-dark(rgb(30 34 40), rgb(200 204 210));
+  .stage-art {
+    @apply absolute top-0 h-full;
+    aspect-ratio: var(--ratio);
+    left: 50%;
+    transform: translateX(calc(var(--focus) * -100%));
   }
 
-  .scene-ria {
-    --halo: rgb(232 185 49 / 0.25);
-    --fix-ring: light-dark(rgb(242 243 239), rgb(237 238 232));
+  .stage-name {
+    @apply absolute whitespace-nowrap font-display text-primary;
+    font-size: calc(var(--name) * 1vw);
+    font-weight: 800;
+    font-stretch: 116%;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    bottom: var(--name-y);
+    left: calc(var(--focus) * 100% - 50vw + 1.25rem);
   }
 
-  .sc-signal { fill: var(--color-signal); }
-  .sc-halo { fill: var(--halo); }
-  .sc-waypoint { color: var(--waypoint); }
-  .sc-object { fill: var(--object); }
-  .sc-screen { fill: var(--screen); }
-  .sc-glow-stop { stop-color: var(--glow); }
-  .sc-hand-dot { fill: var(--hand); }
-  .sc-hand { stroke: var(--hand); fill: none; }
-  .sc-read { stroke: var(--color-signal); fill: none; }
-  .sc-fix-ring { stroke: var(--fix-ring); fill: none; }
+  .stage-name :is(h1, h2, h3, p) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
 
-  /* Plate frame: hairline, reg marks come from .reg-marks */
-  .plate {
-    @apply border border-border;
+  .stage-caption {
+    @apply mono-label absolute right-5 bottom-4 md:right-8 md:bottom-5 text-code-text m-0;
+  }
+
+  .stage-pasture { --ratio: 2420 / 1100; --focus: 0.45; --name: 29; --name-y: 49%; }
+  .stage-kitchen { --ratio: 2160 / 1040; --focus: 0.765; --name: 23; --name-y: 0%; }
+  .stage-clinic { --ratio: 2100 / 1010; --focus: 0.735; --name: 21.6; --name-y: 0%; }
+  .stage-bench { --ratio: 2160 / 1040; --focus: 0.5; --name: 19; --name-y: 0%; }
+  .stage-ares { --ratio: 2160 / 1070; --focus: 0.36; --name: 12.4; --name-y: 72%; }
+
+  /* Phones: in the three rooms there is no wall left for the name beside
+     the subject, so it stands above the picture and sinks behind it. */
+  @media (max-width: 767px) {
+    :is(.stage-kitchen, .stage-clinic, .stage-bench) {
+      --height: calc(104vw + var(--name) * 0.86vw);
+
+      .stage-art {
+        top: calc(var(--name) * 0.86vw);
+        height: 104vw;
+      }
+
+      .stage-name {
+        bottom: calc(100% - var(--name) * 0.16vw);
+      }
+
+      .stage-art > div:first-child {
+        @apply absolute inset-0;
+        z-index: 0;
+      }
+
+      .stage-name {
+        z-index: -1;
+      }
+    }
+  }
+
+  @media (min-width: 768px) {
+    .stage {
+      height: auto;
+      aspect-ratio: var(--ratio);
+      --focus: 0.5;
+    }
+
+    .stage-name {
+      left: var(--name-x);
+    }
+
+    .stage-pasture { --name: 24; --name-x: 7.4%; --name-y: 43.5%; }
+    .stage-kitchen { --name: 15.4; --name-x: 5.5%; --name-y: 41%; }
+    .stage-clinic { --name: 13.6; --name-x: 29.5%; --name-y: 43%; }
+    .stage-bench { --name: 11.6; --name-x: 30%; --name-y: 58%; }
+    .stage-ares { --name: 8.8; --name-x: 31.5%; --name-y: 70%; }
+  }
+
+  /* Live layer: the data marks, in the art's coordinates */
+  .live-track,
+  .live-read {
+    @apply text-signal;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .live-track.thin { stroke-width: 3; }
+  .live-read { stroke-linecap: butt; stroke-width: 10; }
+  .live-dot { fill: var(--color-signal); }
+  .live-ring { fill: none; stroke: var(--color-signal); stroke-width: 5; }
+  .live-halo { fill: --alpha(var(--color-signal) / 26%); }
+  .live-screen { mix-blend-mode: normal; }
+
+  /* The three who use it, one line through what each of them has at hand */
+  .three {
+    @apply relative grid grid-cols-3;
+    gap: 1.5%;
+  }
+
+  .three-plate {
+    @apply relative block overflow-hidden;
+    aspect-ratio: 900 / 1080;
+  }
+
+  .three-thread {
+    @apply absolute inset-x-0 top-0 w-full pointer-events-none;
+    aspect-ratio: 1000 / 388;
+  }
+
+  /* The contact page already says it, larger */
+  body:has(.contact) .footer-write {
+    @apply invisible;
+  }
+
+  .footer-mail {
+    @apply inline-block font-display text-primary underline decoration-accent/40 hover:decoration-accent decoration-2 mt-2;
+    font-size: clamp(1.5rem, 0.6rem + 4.3vw, 4rem);
+    font-stretch: 112%;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-underline-offset: 0.14em;
+  }
+
+  /* The pasture's five facts, each hanging from its cow's collar */
+  .milestones {
+    @apply container-wide grid grid-cols-2 gap-x-6 gap-y-5 pt-6;
+
+    > div { @apply border-l-2 border-signal pl-3; }
+  }
+
+  @media (min-width: 768px) {
+    .milestones {
+      @apply max-w-none px-0 gap-0 pt-0;
+      /* Column lines sit at the collars' x: 13.7, 30.3, 50, 69.6 and 89.6% */
+      grid-template-columns: 16.6vw 19.7vw 19.6vw 20vw 0;
+      margin-left: 13.7vw;
+      width: auto;
+
+      > div { @apply pt-5 pr-4; }
+
+      /* The last cow stands at the edge: her fact reads back from the line */
+      > div:last-child {
+        @apply border-l-0 border-r-2 pl-0 pr-3 text-right;
+        width: 10vw;
+        margin-left: -10vw;
+      }
+
+      > div:nth-child(4) { max-width: 10.5vw; }
+    }
+  }
+
+  /* ── The film: still, video and the day as a timeline ─────────────── */
+  .film {
+    @apply bg-background text-primary;
+    --bar: 9.75rem;
+  }
+
+  .film-frame {
+    @apply relative overflow-hidden bg-background;
+    height: calc(100svh - 4rem - var(--bar, 0rem));
+    min-height: 31rem;
+    max-height: 62rem;
+    transition: background-color 500ms;
+  }
+
+  .film:not([data-state='idle']) .film-frame {
+    @apply bg-code-bg;
+  }
+
+  .film-still,
+  .film-video {
+    @apply absolute inset-0 w-full h-full;
+    transition: opacity 500ms ease-out;
+  }
+
+  .film-video {
+    @apply object-contain opacity-0 pointer-events-none;
+  }
+
+  .film:is([data-state='playing'], [data-state='paused']) {
+    .film-video { @apply opacity-100 pointer-events-auto cursor-pointer; }
+    .film-still { @apply opacity-0 pointer-events-none; }
+  }
+
+  .hero-sky .art {
+    @apply object-cover;
+    object-position: 50% 100%;
+  }
+
+  /* She stands on the right, looking at you; phones put her under the words */
+  .hero-cow {
+    @apply absolute;
+    aspect-ratio: 1200 / 1300;
+    height: 72%;
+    left: 50%;
+    top: 40%;
+    transform: translateX(-50%);
+  }
+
+  @media (min-width: 768px) {
+    .hero-cow {
+      height: 118%;
+      left: auto;
+      right: -7%;
+      top: 4%;
+      transform: none;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .hero-cow { right: 0; }
+  }
+
+  .hero-lids {
+    fill: light-dark(rgb(189 122 64), rgb(94 77 58));
+    opacity: 0;
+  }
+
+  .hero-play {
+    @apply inline-flex items-center gap-4 bg-primary text-background pl-5 pr-7 py-3.5 hover:bg-accent;
+  }
+
+  .film-bar {
+    @apply container-wide;
+  }
+
+  .film-axis {
+    @apply relative h-16;
+  }
+
+  .film-ticks {
+    @apply absolute inset-x-0 top-0 h-2.5 border-t border-primary;
+    background-image:
+      linear-gradient(to right, var(--color-primary) 1px, transparent 1px),
+      linear-gradient(to right, --alpha(var(--color-primary) / 45%) 1px, transparent 1px);
+    background-size: calc((100% - 1px) / 6) 10px, calc((100% - 1px) / 30) 5px;
+    background-repeat: repeat-x;
+  }
+
+  .film-played {
+    @apply absolute inset-x-0 -top-0.5 h-[5px] bg-signal origin-left;
+    transform: scaleX(var(--played, 0));
+  }
+
+  .film-axis input {
+    @apply absolute inset-x-0 -top-3 z-10 h-7 w-full m-0 opacity-0 cursor-pointer;
+  }
+
+  .film-axis:has(input:focus-visible) .film-ticks {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 6px;
+  }
+
+  .film-chapters li {
+    @apply absolute top-3;
+  }
+
+  .film-chapters button {
+    @apply font-mono text-annotation text-secondary hover:text-primary cursor-pointer py-2 whitespace-nowrap;
+    transition: color 200ms;
+  }
+
+  .film-row {
+    @apply flex flex-wrap items-center content-start gap-x-4 h-25 -mt-3;
+  }
+
+  .film-key {
+    @apply grid place-items-center size-11 shrink-0 cursor-pointer text-primary hover:text-accent;
+  }
+
+  .film-row > .film-key {
+    @apply -ml-3 -mr-3;
+  }
+
+  .film-key[aria-pressed='false'] .film-cc {
+    @apply text-secondary border-transparent;
+  }
+
+  .film-cc {
+    @apply font-mono text-annotation leading-none border border-current px-1 py-0.5;
+  }
+
+  .film-time {
+    @apply font-mono text-annotation text-secondary tabular-nums shrink-0;
+  }
+
+  /* What is being said. Phones give it its own line, under the keys. */
+  .film-line {
+    @apply order-last w-full text-body-sm text-primary text-balance;
+    line-height: 1.3;
+  }
+
+  @media (min-width: 768px) {
+    .film { --bar: 8.25rem; }
+    .film-row { @apply flex-nowrap h-17 -mt-2 pb-3 content-center; }
+    .film-line { @apply order-none flex-1 w-auto min-w-0 text-center; }
+  }
+
+  .film[data-state='idle'] .film-line {
+    @apply text-secondary md:text-right;
+  }
+
+  .film-keys {
+    @apply flex shrink-0 -mr-2.5 ml-auto;
+  }
+
+  .film:fullscreen {
+    @apply flex flex-col;
+
+    .film-frame {
+      @apply flex-1 h-auto max-h-none min-h-0;
+    }
+  }
+
+  /* Paper ticket: a record as the kitchen would pin it up */
+  .ticket {
+    /* Paper is paper: at night it only gets less light */
+    --color-surface-rgb: 252 251 246;
+    --color-primary-rgb: 23 27 24;
+    --color-secondary-rgb: 91 97 89;
+    @apply relative bg-surface text-primary px-7 pt-9 pb-10;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
+  }
+
+  .ticket-row {
+    @apply grid items-baseline;
+    grid-template-columns: 6rem 1fr;
+    @apply border-b border-dashed border-secondary/50 pt-4 pb-2;
+  }
+
+  /* A conversation, set on the wall */
+  .wall-line {
+    @apply text-lead text-primary m-0;
+  }
+
+  .wall-agent {
+    @apply border-l-4 border-signal pl-5;
   }
 }
 
@@ -737,57 +1027,83 @@
 
   /* Readout lines settle one by one when their figure is revealed */
   html.js [data-reveal] .readout-line,
-  html.js [data-reveal] .readout-field {
+  html.js [data-reveal] .readout-field,
+  html.js [data-reveal] .settle {
     transition: opacity 260ms ease-out calc(160ms + var(--i, 0) * 90ms);
   }
 
   html.js [data-reveal]:not([data-revealed]) .readout-line,
-  html.js [data-reveal]:not([data-revealed]) .readout-field {
+  html.js [data-reveal]:not([data-revealed]) .readout-field,
+  html.js [data-reveal]:not([data-revealed]) .settle {
     opacity: 0;
   }
 
   html.js [data-revealed='instant'] .readout-line,
-  html.js [data-revealed='instant'] .readout-field {
+  html.js [data-revealed='instant'] .readout-field,
+  html.js [data-revealed='instant'] .settle {
     transition: none;
   }
 
-  /* Plate stories — one beat each, once, when the plate is revealed.
-     Kitchen: the OCR brackets close around the lot line.
-     Clinic: the phone screen (and its light on the wall) comes on.
-     Workshop: the collars on the bench acquire signal one by one. */
-  html.js .scene[data-reveal] .sc-read path {
-    stroke-dasharray: 100;
-    transition: stroke-dashoffset 640ms cubic-bezier(0.2, 0.7, 0.2, 1) 380ms;
+  /* Stages: the name rises from behind what stands in front of it, then
+     the place's data acquires. Once, when the stage scrolls into view. */
+  html.js .stage[data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
   }
 
-  html.js .scene[data-reveal]:not([data-revealed]) .sc-read path {
+  html.js .stage[data-reveal] .stage-name {
+    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 300ms ease-out;
+  }
+
+  html.js .stage[data-reveal]:not([data-revealed]) .stage-name {
+    transform: translateY(55%);
+    opacity: 0;
+  }
+
+  html.js :is(.stage, .three)[data-reveal] .live-fix {
+    transition: opacity 260ms ease-out calc(500ms + var(--i, 0) * 260ms);
+  }
+
+  html.js :is(.stage, .three)[data-reveal] :is(.live-track, .live-read) {
+    stroke-dasharray: 100;
+    transition: stroke-dashoffset 1500ms cubic-bezier(0.4, 0, 0.2, 1) 400ms;
+  }
+
+  html.js .stage[data-reveal] .live-read {
+    transition: stroke-dashoffset 640ms cubic-bezier(0.2, 0.7, 0.2, 1) 700ms;
+  }
+
+  html.js .stage[data-reveal] .live-screen {
+    transition: opacity 520ms ease-out 700ms;
+  }
+
+  html.js :is(.stage, .three)[data-reveal]:not([data-revealed]) :is(.live-fix, .live-screen) {
+    opacity: 0;
+  }
+
+  html.js :is(.stage, .three)[data-reveal]:not([data-revealed]) :is(.live-track, .live-read) {
     stroke-dashoffset: 100;
   }
 
-  html.js .scene-clinic[data-reveal] :is(.sc-screen, .sc-glow) {
-    transition: opacity 520ms ease-out 420ms;
-  }
-
-  html.js .scene-clinic[data-reveal]:not([data-revealed]) :is(.sc-screen, .sc-glow) {
-    opacity: 0.12;
-  }
-
-  html.js .scene-workshop[data-reveal] .sc-signal {
-    transition: opacity 260ms ease-out calc(360ms + var(--i, 0) * 120ms);
-  }
-
-  html.js .scene-workshop[data-reveal]:not([data-revealed]) .sc-signal {
-    opacity: 0;
-  }
-
-  html.js .scene[data-revealed='instant'] :is(.sc-read path, .sc-screen, .sc-glow, .sc-signal) {
+  html.js :is(.stage, .three)[data-revealed='instant'] :is(.stage-name, .live-fix, .live-track, .live-read, .live-screen) {
     transition: none;
   }
 
-  /* Hero milestone annotations appear as the trace reaches their dot */
-  html.js .trace-annotation {
+  /* The home still: her collar gets a fix, and she blinks */
+  .hero-fix {
     opacity: 0;
-    animation: fade-dot 0.4s ease-out forwards;
+    animation: fade-dot 400ms ease-out 700ms forwards;
+  }
+
+  .hero-lids {
+    transform-origin: 50% 0;
+    animation: blink 200ms ease-in-out 1500ms 2 alternate;
+  }
+
+  @keyframes blink {
+    from { opacity: 0; transform: scaleY(0.2) }
+    30% { opacity: 1 }
+    to { opacity: 1; transform: scaleY(1) }
   }
 
   /* Mobile menu: panel and links settle in (uses @starting-style, no JS) */

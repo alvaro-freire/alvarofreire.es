@@ -1,67 +1,46 @@
 import Link from 'next/link'
+import Stage from '@/components/scenes/Stage'
+import { boxes } from '@/components/scenes/plates.mjs'
+import { ares } from '@/components/scenes/live'
 import { profile, publicChannels, email } from '@/lib/profile'
 
 const social = publicChannels.filter((c) => c.href.startsWith('http'))
 
+/**
+ * Every page ends where the day does: Ares, at night, in both themes.
+ * The yellow line that crosses the site stops there.
+ */
 export default function Footer({ links }) {
   return (
-    <footer>
-      <div className="tick-strip border-border" aria-hidden="true" />
-      <div className="container-wide py-12 md:py-16">
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-10">
-          {/* Left — wordmark + line */}
-          <div>
-            <Link
-              href="/"
-              className="font-display text-[0.9375rem] font-extrabold uppercase tracking-[0.04em] text-primary hover:text-accent transition-colors"
-              style={{ fontStretch: '116%' }}
-            >
-              {profile.name}
-            </Link>
-            <p className="text-body-sm text-secondary mt-3 max-w-[340px]">
-              Projects and notes from {profile.location.town}, {profile.location.region}.
-            </p>
-            <p className="mono-label mt-4">{profile.location.coords}</p>
+    <footer className="after-dark after-dark-deep bg-background">
+      <Stage place="ares" box={boxes.ares} hour="night" live={ares}>
+        <p>{profile.name}</p>
+      </Stage>
+      <div className="container-wide pt-10 pb-10 md:pt-14">
+        <div className="grid gap-x-8 gap-y-10 md:grid-cols-12 md:items-end">
+          <div className="footer-write md:col-span-8">
+            <p className="text-body">Write to me. Email is the reliable channel.</p>
+            <a href={email.href} className="footer-mail">{email.value}</a>
           </div>
-
-          {/* Right — contact */}
-          <div className="flex flex-col gap-3">
-            <span className="mono-label">Contact</span>
-            <a href={email.href} className="link-primary text-body-sm w-fit">
-              {email.value}
-            </a>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-1">
-              {social.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-annotation uppercase text-secondary hover:text-primary transition-colors inline-block py-1"
-                >
-                  {s.label}&nbsp;<span className="arrow-ext">↗</span>
-                </a>
-              ))}
-            </div>
-          </div>
+          <p className="mono-label md:col-span-4 md:text-right">
+            {profile.location.coords}
+            <br />
+            {profile.location.town}, {profile.location.region}
+          </p>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-10 pt-6 border-t border-border flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <p className="font-mono text-annotation text-secondary">
-            © {new Date().getFullYear()} {profile.name}
-          </p>
-          <div className="flex items-center gap-6">
+        <div className="mt-12 md:mt-16 pt-5 border-t border-border flex flex-col md:flex-row md:items-center md:justify-between gap-x-8 gap-y-3">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
             {links.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className="font-mono text-annotation uppercase text-secondary hover:text-primary transition-colors inline-block py-1"
-              >
-                {n.label}
-              </Link>
+              <Link key={n.href} href={n.href} className="link-subtle text-body-sm inline-block py-1.5">{n.label}</Link>
             ))}
-          </div>
+            {social.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="link-subtle text-body-sm inline-block py-1.5">
+                {s.label} <span className="arrow-ext">↗</span>
+              </a>
+            ))}
+          </nav>
+          <p className="mono-label">© {new Date().getFullYear()} {profile.name}</p>
         </div>
       </div>
     </footer>

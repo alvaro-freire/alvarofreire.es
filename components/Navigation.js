@@ -30,7 +30,7 @@ export default function Navigation({ links }) {
   const isActive = (href) => pathname === href || pathname.startsWith(`${href}/`)
 
   const linkClasses = (href) =>
-    `font-mono text-annotation uppercase transition-colors inline-block py-2 ${
+    `text-body-sm transition-colors inline-block py-2 ${
       isActive(href)
         ? 'text-accent underline decoration-signal decoration-2 underline-offset-8'
         : 'text-secondary hover:text-primary'
@@ -46,7 +46,7 @@ export default function Navigation({ links }) {
           {/* Wordmark */}
           <Link
             href="/"
-            className="font-display text-[0.9375rem] font-extrabold uppercase tracking-[0.04em] text-primary hover:text-accent transition-colors py-2"
+            className="font-display text-h3 font-extrabold tracking-[-0.01em] text-primary hover:text-accent transition-colors py-2"
             style={{ fontStretch: '116%' }}
           >
             Álvaro Freire
@@ -114,7 +114,7 @@ export default function Navigation({ links }) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`mobile-menu-link ${linkClasses(link.href)} py-3 text-sm`}
+                className={`mobile-menu-link ${linkClasses(link.href)} py-3 font-display! text-h2! font-bold`}
                 style={{ '--i': i }}
                 aria-current={isActive(link.href) ? 'page' : undefined}
               >

@@ -49,7 +49,7 @@ const description = metaDescription
 export const metadata = {
   title: {
     default: 'Álvaro Freire',
-    template: '%s — Álvaro Freire',
+    template: '%s, Álvaro Freire',
   },
   description,
   metadataBase: new URL('https://alvarofreire.es'),

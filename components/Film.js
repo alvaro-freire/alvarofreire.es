@@ -1,0 +1,196 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { film } from '@/lib/film'
+
+const clock = (s) => `0:${String(Math.floor(s)).padStart(2, '0')}`
+const AV1 = 'video/webm; codecs="av01.0.08M.10, opus"'
+
+const icons = {
+  play: 'M7 4.5v15l12.5-7.5z',
+  pause: 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z',
+  sound: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15 9a4 4 0 0 1 0 6M17.5 6.5a7.6 7.6 0 0 1 0 11',
+  muted: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5l5 5M20.5 9.5l-5 5',
+  expand: 'M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15',
+}
+const Icon = ({ name, solid }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill={solid ? 'currentColor' : 'none'} stroke={solid ? 'none' : 'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d={icons[name]} />
+  </svg>
+)
+
+/**
+ * Film — the home page's first screen and its player. `children` is the
+ * still: the cow, the headline and a link marked `data-film-play` that
+ * points to the MP4, so without JS it opens the file. With JS the film
+ * plays in the same frame, and when it ends the still comes back.
+ *
+ * Nothing is downloaded until someone presses play. The timeline is the
+ * day the film goes through: chapters are its hours, and the yellow line
+ * is the playhead. Progress is written to a CSS variable each frame, not
+ * to state, so playing re-renders nothing but the caption.
+ */
+export default function Film({ children }) {
+  const root = useRef(null)
+  const video = useRef(null)
+  const range = useRef(null)
+  const time = useRef(null)
+  const [state, setState] = useState('idle') // idle · loading · playing · paused
+  const [muted, setMuted] = useState(false)
+  const [captions, setCaptions] = useState(true)
+  const [cue, setCue] = useState('')
+  const open = state !== 'idle'
+
+  // The playhead
+  useEffect(() => {
+    if (!open) return undefined
+    let frame
+    const tick = () => {
+      const t = video.current.currentTime
+      root.current.style.setProperty('--played', t / film.seconds)
+      if (document.activeElement !== range.current || state === 'playing') range.current.value = t
+      time.current.textContent = clock(t)
+      frame = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(frame)
+  }, [open, state])
+
+  const play = (from) => {
+    const v = video.current
+    if (!v.src) {
+      const cut = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide'
+      v.src = `/film/${cut}.${v.canPlayType(AV1) === 'probably' ? 'webm' : 'mp4'}`
+      v.onerror = () => {
+        if (!v.src.endsWith('.webm')) return setState('idle')
+        v.src = `/film/${cut}.mp4`
+        v.play().catch(() => {})
+      }
+    }
+    if (from !== undefined) v.currentTime = from
+    if (state === 'idle') setState('loading')
+    v.play().catch(() => {})
+  }
+
+  const close = () => {
+    video.current.pause()
+    video.current.currentTime = 0
+    root.current.style.setProperty('--played', 0)
+    range.current.value = 0
+    if (document.fullscreenElement) document.exitFullscreen()
+    setState('idle')
+    setCue('')
+  }
+
+  const toggle = () => (state === 'playing' ? video.current.pause() : play())
+
+  const seek = (t) => {
+    if (open) video.current.currentTime = t
+    else play(t)
+  }
+
+  // Element fullscreen keeps these controls; iPhone only knows its own player
+  const fullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else if (root.current.requestFullscreen) root.current.requestFullscreen()
+    else video.current.webkitEnterFullscreen?.()
+  }
+
+  const onStill = (e) => {
+    if (!e.target.closest('[data-film-play]')) return
+    e.preventDefault()
+    play(0)
+  }
+
+  const onTrack = (el) => {
+    if (!el) return
+    el.track.mode = 'hidden' // the line under the picture shows them, not the picture
+    el.track.oncuechange = () => setCue(el.track.activeCues?.[0]?.text ?? '')
+  }
+
+  return (
+    <section
+      ref={root}
+      className="film"
+      data-state={state}
+      aria-label={`Film: ${film.title}`}
+      onKeyDown={(e) => open && e.key === 'Escape' && close()}
+    >
+      <div className="film-frame">
+        <div className="film-still" inert={open} onClick={onStill}>{children}</div>
+        <video
+          ref={video}
+          className="film-video"
+          playsInline
+          preload="none"
+          tabIndex={-1}
+          onClick={toggle}
+          onPlaying={() => setState('playing')}
+          onPause={() => open && !video.current.ended && setState('paused')}
+          onEnded={() => setTimeout(close, 900)}
+        >
+          {open && <track ref={onTrack} kind="captions" src="/film/captions.vtt" srcLang="en" label="English" default />}
+        </video>
+      </div>
+
+      <div className="film-bar">
+        <div className="film-axis">
+          <div className="film-ticks" aria-hidden="true" />
+          <div className="film-played" aria-hidden="true" />
+          <input
+            ref={range}
+            type="range"
+            min="0"
+            max={film.seconds}
+            step="any"
+            defaultValue="0"
+            aria-label="Position in the film, in seconds"
+            onChange={(e) => seek(Number(e.target.value))}
+          />
+          <ol className="film-chapters">
+            {film.chapters.map((c) => (
+              <li key={c.at} style={{ left: `${(c.at / film.seconds) * 100}%` }}>
+                <button type="button" onClick={() => play(c.at)} aria-label={`Play from ${clock(c.at)}: ${c.label}`}>
+                  <span className="hidden lg:inline">{c.label}</span>
+                  <span className="lg:hidden">{c.short}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="film-row">
+          <button type="button" className="film-key" onClick={toggle} aria-label={state === 'playing' ? 'Pause' : 'Play the film'}>
+            <Icon name={state === 'playing' ? 'pause' : 'play'} solid />
+          </button>
+          <p className="film-time"><span ref={time}>0:00</span> / {clock(film.seconds)}</p>
+          <p className="film-line" aria-hidden={open}>
+            {open ? captions && cue : 'Drawn, scored and animated in code. The voice is synthetic.'}
+          </p>
+          {open && (
+            <div className="film-keys">
+              <button type="button" className="film-key" aria-pressed={captions} aria-label="Captions" onClick={() => setCaptions(!captions)}>
+                <span className="film-cc" aria-hidden="true">CC</span>
+              </button>
+              <button
+                type="button"
+                className="film-key"
+                aria-pressed={muted}
+                aria-label="Mute"
+                onClick={() => {
+                  video.current.muted = !muted
+                  setMuted(!muted)
+                }}
+              >
+                <Icon name={muted ? 'muted' : 'sound'} />
+              </button>
+              <button type="button" className="film-key" aria-label="Full screen" onClick={fullscreen}>
+                <Icon name="expand" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
