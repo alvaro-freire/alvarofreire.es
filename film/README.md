@@ -62,16 +62,16 @@ matter more than the microphone. The time is the most each line can take.
 | Line | At most |
 |---|---|
 | This is one of my users. | 2.0 s |
-| She wears a GPS collar. Nine of us write the software behind it. | 4.6 s |
+| She wears a GPS collar. Nine of us write its software. | 4.6 s |
 | I’m Álvaro Freire. | 1.4 s |
 | I run that team. | 1.5 s |
 | I co-founded Trazea: a cook photographs a label, and the record fills itself. | 5.2 s |
-| And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody there can. | 5.3 s |
+| And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody can. | 5.3 s |
 | A farmer. | 0.8 s |
 | A cook. | 0.8 s |
 | A receptionist. | 1.1 s |
-| They use it on a Tuesday, without thinking about it. | 2.6 s |
-| That’s the test. | 2.3 s |
+| They use it on a Tuesday, without thinking about it. | 3.1 s |
+| That’s the test. | 1.8 s |
 
 ```bash
 python film/audio/voice.py --provider recording --take <file>

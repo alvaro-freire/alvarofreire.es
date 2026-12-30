@@ -32,10 +32,12 @@ SHOTS:   (s)
          in, and the agent's line grows down past the last answer and out of
          the frame: it is the thread that comes into the next shot.
   21.25  A farmer. A cook. A receptionist. Three match cuts, the fix never moves.
+         Each looks up at what is on their right.
   24.40  The three side by side, one line through them. It runs behind the
-         people and moves with the plates, never over them.
-  26.25  Ares. The line comes ashore, runs along the quay on the ground and
-         stops ahead of him. Name, address. The street lamp goes out.
+         people and moves with the plates, never over them. By 25.9 all three
+         are back at work: "without thinking about it".
+  25.90  Ares. The line crosses into it in one stroke, runs along the quay on
+         the ground and stops ahead of him; he looks up at the water. Name, address. The street lamp goes out.
          The fix stays.
 BANNED:  black void, glow for its own sake, particles, everything centred,
          fade-and-slide-up, floating cards, phone mockups with fake UI, faces,

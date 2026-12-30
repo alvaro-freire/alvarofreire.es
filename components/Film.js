@@ -37,6 +37,8 @@ const Icon = ({ name, solid }) => (
  * is the playhead. Progress is written to its transform each frame, not to
  * state, so playing re-renders nothing but the caption. Everything can be
  * interrupted halfway: closed while it opens, reopened while it closes.
+ * `closing` is the picture fading into the still, with her where the film
+ * begins; `idle`, her walk back.
  */
 export default function Film({ children }) {
   const root = useRef(null)
@@ -47,12 +49,12 @@ export default function Film({ children }) {
   const played = useRef(null)
   const sleep = useRef(null)
   const end = useRef(null)
-  const [state, setState] = useState('idle') // idle · loading · playing · paused
+  const [state, setState] = useState('idle') // idle · loading · playing · paused · closing
   const [muted, setMuted] = useState(false)
   const [captions, setCaptions] = useState(true)
   const [cue, setCue] = useState('')
   const [chapter, setChapter] = useState(-1)
-  const open = state !== 'idle'
+  const open = state !== 'idle' && state !== 'closing'
 
   // The playhead
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function Film({ children }) {
     const v = video.current
     clearTimeout(end.current)
     const cut = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide'
-    if (state === 'idle') {
+    if (!open) {
       // From where she stands in the layout, not from where a close still has her
       const cow = root.current.querySelector('.hero-cow')
       const ground = cow.offsetParent.getBoundingClientRect()
@@ -95,22 +97,26 @@ export default function Film({ children }) {
         v.play().catch(() => {})
       }
     }
-    if (from !== undefined) v.currentTime = from
-    if (state === 'idle') setState('loading')
+    if (from !== undefined || !open) v.currentTime = from ?? 0
+    if (!open) setState('loading')
     v.play().catch(() => {})
   }
 
   const close = () => {
     clearTimeout(end.current)
     video.current.pause()
-    video.current.currentTime = 0
     played.current.style.transform = ''
     range.current.value = 0
     time.current.textContent = clock(0)
     if (document.fullscreenElement) document.exitFullscreen()
-    setState('idle')
+    setState('closing')
     setCue('')
     setChapter(-1)
+    // The last frame fades into the still first; only then does she walk back
+    end.current = setTimeout(() => {
+      video.current.currentTime = 0
+      setState('idle')
+    }, 340)
   }
 
   const toggle = () => (state === 'playing' ? video.current.pause() : play())

@@ -10,8 +10,8 @@
     {
       "id": "collar",
       "start": 2.95,
-      "end": 6.775,
-      "text": "She wears a GPS collar. Nine of us write the software behind it."
+      "end": 6.247,
+      "text": "She wears a GPS collar. Nine of us write its software."
     },
     {
       "id": "name",
@@ -28,14 +28,14 @@
     {
       "id": "trazea",
       "start": 10.75,
-      "end": 15.554,
+      "end": 15.605,
       "text": "I co-founded Trazea: a cook photographs a label, and the record fills itself."
     },
     {
       "id": "aurasia",
       "start": 16.0,
-      "end": 20.918,
-      "text": "And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody there can."
+      "end": 20.775,
+      "text": "And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody can."
     },
     {
       "id": "farmer",
@@ -58,13 +58,13 @@
     {
       "id": "tuesday",
       "start": 24.4,
-      "end": 26.799,
+      "end": 27.356,
       "text": "They use it on a Tuesday, without thinking about it."
     },
     {
       "id": "test",
-      "start": 27.05,
-      "end": 28.028,
+      "start": 27.62,
+      "end": 28.598,
       "text": "That’s the test."
     }
   ]

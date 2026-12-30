@@ -31,8 +31,11 @@ def kokoro():
     # Half Michael, half Puck: the warmth of one, the inflection of the other
     voice = 0.5 * k.get_voice_style("am_michael") + 0.5 * k.get_voice_style("am_puck")
     def say(line):
-        a, sr = k.create(line["say"], voice=voice, speed=line["speed"], is_phonemes=True, trim=False)
-        return a.astype("float64"), sr
+        out = []
+        for part in line["say"].split(" | "): # a held breath
+            a, sr = k.create(part, voice=voice, speed=line["speed"], is_phonemes=True, trim=False)
+            out += [np.zeros(int(0.3 * sr))] * bool(out) + [tighten(a.astype("float64"), sr)]
+        return np.concatenate(out), sr
     return say
 
 

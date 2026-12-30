@@ -18,7 +18,7 @@ cut() { # name, composition flag, web width:height, poster second
   $HF render . $2 -q looks -o "renders/$1.mp4"
   # Audio straight from the mix, not from the render's own AAC
   local in=(-i "renders/$1.mp4" -i assets/mix.wav -map 0:v -map 1:a -t 30)
-  ffmpeg -v error -y "${in[@]}" -vf "scale=$3:flags=lanczos" -c:v libx264 -preset veryslow -crf 27 -profile:v high -pix_fmt yuv420p -tune animation -x264-params keyint=60 -movflags +faststart -c:a aac -aac_tns 0 -b:a 160k -ar 48000 "$out/$1.mp4"
+  ffmpeg -v error -y "${in[@]}" -vf "scale=$3:flags=lanczos" -c:v libx264 -preset veryslow -crf 26 -profile:v high -pix_fmt yuv420p -tune animation -x264-params keyint=60:aq-mode=3:aq-strength=0.9 -movflags +faststart -c:a aac -aac_tns 0 -b:a 160k -ar 48000 "$out/$1.mp4"
   ffmpeg -v error -y "${in[@]}" -vf "scale=$3:flags=lanczos" -c:v libsvtav1 -preset 4 -crf 42 -g 60 -pix_fmt yuv420p10le -svtav1-params film-grain=0:tune=0 -c:a libopus -b:a 112k "$out/$1.webm"
   ffmpeg -v error -y -ss "$4" -i "renders/$1.mp4" -frames:v 1 -vf "scale=$3:flags=lanczos" -c:v libwebp -quality 78 "$out/$1.webp"
   # The mix peaks at -1.2 dBTP: an encoder that adds a click (ffmpeg's AAC did, with TNS) goes over

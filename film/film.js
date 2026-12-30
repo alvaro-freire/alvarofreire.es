@@ -148,7 +148,7 @@
   svgEl(clock.n, 190, 190, `<g transform="translate(90 90)"><path d="M0 8V-40" stroke="#141926" stroke-width="8" stroke-linecap="round" transform="rotate(353.5)"/><path id="mh" d="M0 12V-62" stroke="#141926" stroke-width="5.5" stroke-linecap="round" transform="rotate(282)"/><circle r="6" fill="#141926"/></g>`)
   const SX = pick(1338, 1116) // the agent's bar; what is said starts 34 further in
   const SAY = [
-    ['23:47', '“Hola, ¿tenéis hueco el sábado para una limpieza?”', '', 118], ['Aurasia, an AI, answers', 'El sábado tengo hueco a las 10:30 y a las 12:00.', 'agent', 320], ['23:48', '“10:30, perfecto”', '', 526],
+    ['23:47, a patient writes', '“Hola, ¿tenéis hueco el sábado para una limpieza?”', '', 118], ['Aurasia, an AI, answers', 'El sábado tengo hueco a las 10:30 y a las 12:00.', 'agent', 320], ['23:48, booked', '“10:30, perfecto”', '', 526],
   ].map(([who, text, cls, y]) => ({ n: el('div', `say ${cls}`, clinic, `<div class="m">${who}</div><p>${text}</p>`), D: 1, x: SX, y: pick(y, y * 0.93 + 148) }))
   const cDesk = L('cl-desk', 0.93)
   const cPhone = { n: el('div', '', clinic), D: 0.92, x: pick(1118, 880), y: 352 }
@@ -164,6 +164,23 @@
   const chairs = L('cl-chairs', 0.8)
   const clinicCam = flight([[15.97, 5.4, 640, 330], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.2, 1.05), pick(1346, 1316), pick(504, 548), bez(0.35, 0, 0.75, 0.8)]])
 
+  // ══ From the wall into Ares ════════════════════════════════════════════
+  // The panel slides in at the size of the others and becomes the frame. The line crosses its edge in one stroke:
+  // where Ares has it on that edge, this frame, is where the wall's end goes.
+  const GATE = pick(1884, 1480), GATE_AT = 25.9
+  const aresRect = (t) => { const e = seg(t, GATE_AT, 1.0, move); return TALL ? { x: lerp(GATE, 0, e), y: -80, w: 1920, h: 1240, s: 1 } : { x: lerp(GATE, 0, e), y: lerp(150, 0, e), w: lerp(584, 1920, e), h: lerp(670, 1080, e), s: Math.exp(lerp(Math.log(0.62), 0, e)) } }
+  const aresCam = flight(pick([[25.9, 1, 960, 566], [30, 1.04, 952, 588, linear]], [[26.5, 1.002, 720, 540], [27.5, 1.01, 668, 542, move], [30, 1.04, 660, 548, linear]]))
+  // Along the railing and down to the ground; on a phone it comes along the ground
+  const HOME = pick('M-160 834C-100 828 -50 828 0 830C120 834 250 836 338 880C430 926 420 1088 540 1120C650 1146 800 1140 940 1130', 'M-160 1160C60 1158 240 1160 400 1146C560 1132 760 1140 940 1130')
+  const homePath = document.createElementNS(NS, 'path'); homePath.setAttribute('d', HOME)
+  const HOME_LEN = homePath.getTotalLength()
+  /** Height and slope of the line at the panel's left edge, and how much of it is still to the left of it. */
+  const gate = (t) => {
+    const cam = aresCam(Math.max(t, GATE_AT)), r = aresRect(t), q = (l) => { const p = homePath.getPointAtLength(l), [x, y] = project(cam, 1, p.x - 240, p.y - 80); return [x * r.s, r.y + (y + pick(0, 80)) * r.s] }
+    let lo = 0, hi = HOME_LEN * 0.6; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (q(m)[0] < 0) lo = m; else hi = m }
+    const a = q(lo), b = q(lo + 12); return { y: a[1], m: (b[1] - a[1]) / (b[0] - a[0]), k: lo / HOME_LEN }
+  }
+
   // ══ The three · match cuts, then a wall ════════════════════════════════
   const wall = group(stage, 'wall'), paper = el('div', '', wall); paper.id = 'paper'
   const FX = [1190, 560], CUT = [21.25, 22.1875, 23.125, 24.3]
@@ -172,10 +189,11 @@
     ['cook', 'Trazea', (p) => { const n = el('div', '', p); img('ki-ticket', 560, n); VALUES.slice(0, 3).forEach((v) => n.append(v.cloneNode(true))); const ok = el('div', 'm val', n, 'Lote detectado'); ok.style.left = '122px'; ok.style.top = '542px'; return { n, x: FX[0] - 70 * 0.47, y: FX[1] - 569 * 0.47, k: 0.47 } }],
     ['receptionist', 'Aurasia', (p) => { const n = img('cd-agenda', 420, p); const k = pick(0.72, 0.6); return { n, x: FX[0] - 8 * k, y: FX[1] - 212 * k, k } }],
   ].map(([id, product, thing], i) => {
-    const n = el('div', 'plate', wall), inner = el('div', '', n), bg = img(`sh-${id}`, 1920, inner), obj = thing(inner), reach = svgEl(inner, 1920, 1240, ''), who = img(`pe-${id}`, 1920, inner), f = fix(inner); bg.style.top = '-80px'
+    const n = el('div', 'plate', wall), inner = el('div', '', n), bg = img(`sh-${id}`, 1920, inner), obj = thing(inner), reach = svgEl(inner, 1920, 1240, ''), who = el('div', '', inner), heads = Array.from({ length: 8 }, (_, k) => img(`pe-${id}-${k}`, 440, who)), f = fix(inner); bg.style.top = '-80px'
+    img(`pe-${id}`, 1920, who); for (const h of heads) { h.style.left = '540px'; h.style.top = '40px'; h.style.transformOrigin = '220px 440px' }
     f.style.transform = `translate(${FX[0]}px,${FX[1]}px)`
     const cap = el('div', 'd cap', wall, product)
-    return { n, inner, bg, obj, who, reach, f, cap, i }
+    return { n, inner, bg, obj, who, heads, reach, f, cap, i }
   })
   const GAP = pick(24, 82), SC = pick(0.62, 0.5), CROP = pick([520, 0], [112, 44])
   const REST = (i) => pick([60 + 608 * i, 150, 584, 670], [508, -52 + 388 * i, 904, 306])
@@ -183,14 +201,19 @@
   const [f0, f1, f2] = [at(0), at(1), at(2)]
   // It hangs from what each of them has at hand. Behind them, in front of their place.
   const hang = ([ax, ay], [bx, by], d) => `C${ax + 40} ${ay + d * 1.05} ${ax + d} ${ay + d} ${(ax + bx) / 2} ${ay + d}C${bx - d} ${by + d} ${bx - 26} ${by + d * 1.1} ${bx} ${by}`
+  /** The end of the wall's line: down from the diary, then level with the line in Ares. */
+  const tail = (t) => {
+    const { y, m } = gate(t), [x0, y0] = f2, end = `${GATE - 90} ${y - m * 90} ${GATE + 16} ${y + m * 16}`
+    return TALL ? `C${x0 + 8} ${y0 + 60} ${x0 - 6} ${y - 6} ${x0 + 90} ${y}C${x0 + 200} ${y + 6} ${end}` : `C${x0 + 4} ${lerp(y0, y, 1.04)} ${end}`
+  }
   const RUN = pick([
     `M-30 ${f0[1] + 188}C150 ${f0[1] + 214} ${f0[0] - 26} ${f0[1] + 216} ${f0}`, hang(f0, f1, 194), hang(f1, f2, 194),
-    `C${f2[0] + 14} ${f2[1] + 90} ${f2[0] + 30} ${f2[1] + 156} ${f2[0] + 90} ${f2[1] + 160}C${f2[0] + 220} ${f2[1] + 170} 1840 ${f2[1] + 126} 1900 ${f2[1] + 116}`,
+    tail(0),
   ], [
     `M440 ${f0[1] + 24}C640 ${f0[1] + 44} ${f0[0] - 40} ${f0[1] + 60} ${f0}`,
     `C${f0[0] + 60} ${f0[1] + 120} ${f0[0] + 260} ${f0[1] + 150} ${f0[0] + 110} ${f0[1] + 210}C${f1[0] - 110} ${f1[1] - 90} ${f1[0] - 170} ${f1[1] - 70} ${f1}`,
     `C${f1[0] + 230} ${f1[1] + 190} ${f2[0] - 210} ${f2[1] - 200} ${f2}`,
-    `C${f2[0] + 8} ${f2[1] + 60} ${f2[0] - 6} ${f2[1] + 106} ${f2[0] + 90} ${f2[1] + 110}C${f2[0] + 220} ${f2[1] + 116} 1400 ${f2[1] + 90} 1500 ${f2[1] + 90}`,
+    tail(0),
   ])
   const DASH = 'class="track" pathLength="1000" stroke-dasharray="1000 1100"'
   const thread = svgEl(wall, 2600, 1300, `<path ${DASH} d="${RUN.join('')}"/>`); paper.after(thread); thread.p = thread.firstChild
@@ -205,11 +228,20 @@
     const [a, b] = pts, k = 230 / Math.hypot(b[0] - a[0], b[1] - a[1])
     const enter = TALL ? '' : `M-60 856C170 856 ${a[0] - (b[0] - a[0]) * k} ${a[1] - (b[1] - a[1]) * k} ${a}`
     p.reach.innerHTML = `<path ${DASH} d="${enter}${pts.map((q, j) => `${j || enter ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('')}"/>`
+    if (i === 2) p.before = p.reach.firstChild.getAttribute('d').split('L').slice(0, Math.ceil((marks[2] - n) / 2) + (enter ? 1 : 0)).join('L')
     const path = p.reach.p = p.reach.firstChild, own = path.cloneNode(); own.removeAttribute('pathLength')
     const total = own.getTotalLength(), after = (ALL - marks[i]) / SC
     p.mark = 1 - after / total // where the hand is, along the plate's own path
     p.next = p.mark + (i < 2 ? (marks[i + 1] - marks[i]) / SC / total : 1 - p.mark)
   })
+  /** While Ares opens, the end of the line follows it: on the wall, and in the third plate. */
+  const follow = (t) => {
+    const p = plates[2], [x, y] = at(2), pts = []
+    whole.setAttribute('d', RUN.slice(0, 3).join('') + tail(t)); thread.p.setAttribute('d', whole.getAttribute('d'))
+    const len = whole.getTotalLength(), local = (q) => `${(FX[0] + (q.x - x) / SC).toFixed(1)} ${(FX[1] + (q.y - y) / SC).toFixed(1)}`
+    for (let l = marks[2]; l < len; l += 4) pts.push(local(whole.getPointAtLength(l)))
+    p.reach.p.setAttribute('d', p.before + 'L' + pts.join('L'))
+  }
   /** How much of the line plate i shows: up to the mark just after the cut, out of the frame by the next one. */
   const reached = (p, t) => {
     const c = CUT[p.i]
@@ -228,21 +260,21 @@
   const aVillage = A('ar-village', 1.9), aGlow = A('ar-lampglow', 1), aProm = A('ar-promenade', 1), aRail = A('ar-rail', 1), aLamp = A('ar-lamp', 1)
   const lampOff = { n: svgEl(aIn, 200, 100, '<path d="M0 34h88l-14 16h-60z" fill="#3A4468"/>'), D: 1, x: 256, y: 380 }
   const night = el('div', '', aIn) // under the track: the light goes out, the track does not
-  const home = { n: line(aIn, 2400, 1240, `M-160 828C-100 828 -50 828 0 830C120 834 250 836 338 880C430 926 420 1088 540 1120C650 1146 800 1140 940 1130`, 8), D: 1, x: -240, y: -80 }
-  const ME = [520, 1044], me = { n: img('pe-me', 420, aIn), D: 0.96, x: ME[0] - 189, y: ME[1] - 684 * 1.02, k: 0.9 }
+  const home = { n: line(aIn, 2400, 1240, HOME, 8), D: 1, x: -240, y: -80 }
+  const ME = [520, 1044], me = { n: el('div', '', aIn), D: 0.96, x: ME[0] - 189, y: ME[1] - 684 * 1.02, k: 0.9 }
+  const myHead = img('pe-me-head', 420, me.n); img('pe-me', 420, me.n); myHead.style.transformOrigin = '210px 196px'
   const homeFixAt = [700, 1050]
   const homeFix = { n: fix(aIn), D: 1, x: homeFixAt[0], y: homeFixAt[1] }
   night.style.cssText = 'left:-300px;top:-200px;width:2600px;height:1600px;background:radial-gradient(circle at 780px 740px,rgba(10,15,34,.72),rgba(10,15,34,.5) 420px,rgba(10,15,34,0) 1050px)'
   const endName = el('div', 'd light', aIn, 'Álvaro Freire'); endName.id = 'endname'
   const endUrl = el('div', 'm light', aIn, 'alvarofreire.es'); endUrl.id = 'endurl'
   const endAt = el('div', 'm light', aIn, '43.43° N · 8.24° W · Ares'); endAt.id = 'endat'
-  const aresCam = flight(pick([[25.9, 1, 960, 566], [30, 1.04, 952, 588, linear]], [[25.9, 1.002, 668, 540], [30, 1.04, 660, 548, linear]]))
 
   // ══ Type in the corner ═════════════════════════════════════════════════
-  const tag = (name, sub, from, to, cls = 'light') => ({ n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
+  const tag = (name, sub, from, to, cls = 'light') => ({ sub, n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
   const tags = [
     tag('RUMI', 'GPS collars for cattle', pick(3.25, 4.15), 7.0), tag('Head of Software', 'Innogando, makers of RUMI', 8.5, 9.98, 'light narrow'),
-    tag('Trazea', 'co-founder, food traceability', 11.0, 13.75, ''), tag('Aurasia', 'building it now, in tests with dental clinics', 16.9, 21.25),
+    tag('Trazea', pick('co-founder, food traceability', 'co-founder,<br>food traceability'), 11.0, 13.75, ''), tag('Aurasia', 'building it now, in tests with dental clinics', 16.9, 21.25),
   ]
   const place = el('div', 'place', type, '<div class="m">43.36° N · 7.47° W\nAbadín, Lugo</div>')
   const count = el('div', '', type, '9'), countL = el('div', 'm', type, 'people write\nthe software')
@@ -338,7 +370,8 @@
   function drawWall(t) {
     const on = between(t, 21.25, 26.95); show(wall, on); if (!on) return
     const ink = (p, n, width) => { p.style.strokeDashoffset = (1000 * (1 - n)).toFixed(2); p.style.strokeWidth = width.toFixed(3) }
-    const e = seg(t, CUT[3], 0.85, move), gx = between(t, 25.9, 30) ? aresRect(t).x - pick(1884, 1480) : 0
+    const e = seg(t, CUT[3], 0.85, move), gx = aresRect(t).x - GATE
+    follow(t)
     tf(wall, gx, 0); tf(paper, -600, -200); show(paper, t > CUT[3] - 0.05)
     plates.forEach((p, i) => {
       const live = t >= CUT[i] && (t < CUT[i + 1] || t >= CUT[3]); show(p.n, live); show(p.cap, false); if (!live) return
@@ -351,6 +384,9 @@
       p.n.style.width = r[2] + 'px'; p.n.style.height = r[3] + 'px'; tf(p.n, r[0], r[1]); tf(p.inner, F2[0] - r[0] - FX[0] * s, F2[1] - r[1] - FX[1] * s, s)
       ink(p.reach.p, reached(p, t), 8 / s) // eight pixels on screen, near or far
       if (i === 2) { tf(thread, last[0] - REST(2)[0] * m, last[1] - REST(2)[1] * m, m); ink(thread.p, lerp(marks[2] / ALL, 1, (reached(p, t) - p.mark) / (1 - p.mark)), 8 / m) } // it moves with the plates
+      // Each looks up at the thing, and by the time they are side by side is back at work
+      const look = seg(t, CUT[i] + 0.1, 0.46, move) - seg(t, 24.98 + i * 0.16, 0.6, move), pose = Math.round(look * 7)
+      p.heads.forEach((h, j) => { show(h, j === pose); if (j === pose) h.style.transform = `translate(${(look * 9).toFixed(2)}px,${(look * 5).toFixed(2)}px) rotate(${(look * 5.5).toFixed(3)}deg)` })
       const push = out(age / 0.9); tf(p.who, (1 - push) * -26, (1 - push) * 14); tf(p.obj.n, p.obj.x, p.obj.y, p.obj.k)
       ping(p.f, t, CUT[i] + 0.2, 1.25)
       const c0 = [24.72, 24.98, 25.24][i]; if (t >= c0) { rise(p.cap, r[0], r[1] + r[3] + pick(30, 14), 70, t, c0, 99) }
@@ -358,23 +394,24 @@
     show(thread, t >= CUT[3])
   }
 
-  const aresRect = (t) => { const e = seg(t, 25.9, 1.0, move); return TALL ? { x: lerp(1480, 0, e), y: -80, w: 1920, h: 1240, e: 1 } : { x: lerp(1884, 0, e), y: lerp(150, 0, e), w: lerp(584, 1920, e), h: lerp(670, 1080, e), e } }
   function drawAres(t) {
     const on = t >= 25.9; show(ares, on); if (!on) return
-    const r = aresRect(t), s = Math.exp(lerp(Math.log(SC), 0, r.e)); ares.style.cssText = `position:absolute;left:0;top:0;overflow:hidden;width:${r.w}px;height:${r.h}px;transform:translate(${r.x}px,${r.y}px)`
-    tf(aIn, lerp(-190 * SC, 0, r.e), pick(0, 80), s)
+    const r = aresRect(t); ares.style.cssText = `position:absolute;left:0;top:0;overflow:hidden;width:${r.w}px;height:${r.h}px;transform:translate(${r.x}px,${r.y}px)`
+    tf(aIn, 0, pick(0, 80), r.s)
     const cam = aresCam(t), dark = seg(t, 29.35, 0.09, linear)
     put(cam, aSky); put(cam, aShore); put(cam, aWater); put(cam, glints); put(cam, aPier)
     for (const g of glints.n.children) g.setAttribute('opacity', (0.12 + 0.5 * Math.max(0, Math.sin(t * 1.9 + +g.dataset.p * 3)) ** 2).toFixed(3))
     boats.forEach((b, i) => put(cam, b, Math.sin(t * 0.5 + i) * 3, Math.sin(t * 1.5 + i * 2) * 4, 1, Math.sin(t * 1.2 + i * 1.7) * 0.9))
     put(cam, aVillage); put(cam, aGlow); op(aGlow.n, 1 - dark); put(cam, aProm); put(cam, aRail); put(cam, aLamp); put(cam, lampOff); show(lampOff.n, dark > 0.5)
+    // He looks down at the line coming; when it stops by him, up and out
+    const look = 1 - seg(t, 27.56, 0.9, move); myHead.style.transform = `translate(${(look * 5).toFixed(2)}px,${(look * 12).toFixed(2)}px) rotate(${(look * 10 - (1 - look) * 1.5).toFixed(3)}deg)`
     put(cam, me); me.n.style.filter = dark ? `brightness(${1 - 0.52 * dark})` : ''; op(night, dark); show(night, dark > 0)
-    put(cam, home); draw(home.n, seg(t, 26.1, 1.42, bez(0.45, 0, 0.3, 1))); put(cam, homeFix); ping(homeFix.n, t, 27.48, 1.2); if (t < 27.48) show(homeFix.n, false)
+    put(cam, home); draw(home.n, lerp(gate(t).k, 1, seg(t, GATE_AT, 1.58, bez(0.35, 0.1, 0.3, 1)))); put(cam, homeFix); ping(homeFix.n, t, 27.48, 1.2); if (t < 27.48) show(homeFix.n, false)
     rise(endName, ...pick([742, 262], [540, 96]), 140, t, 27.0, 99, 0.7); rise(endUrl, ...pick([748, 414], [545, 240]), 60, t, 27.35, 99); rise(endAt, ...pick([722, 1022], [545, 1088]), 60, t, 27.7, 99)
   }
 
   function drawType(t) {
-    for (const g of tags) rise(g.n, ...CORNER, 140, t, g.from, g.to)
+    for (const g of tags) rise(g.n, CORNER[0], CORNER[1] - (g.sub.includes('<br>') ? 44 : 0), 184, t, g.from, g.to)
     rise(place, ...(TALL ? [64, 64] : [96, 84]), 110, t, -1, pick(2.55, 1.98))
     const c0 = 4.5 // whole by the word "nine"; then the collars light, one by one
     rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 236 : 268, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)

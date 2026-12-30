@@ -350,7 +350,7 @@ An instrument doesn't fade in decoratively: it powers on, acquires signal and se
 | Motion | Where | Duration / easing |
 |---|---|---|
 | Her collar gets its fix, then she blinks twice (`.hero-fix`, `.hero-lids`) | Home hero, once on load | 400ms at 0.7s / 200ms × 2 at 1.5s |
-| Still ↔ video in the same frame: the words leave, the still closes to the picture's edges while she walks to her place in it, then the video comes in over her; and backwards | Player, on play and at the end | 180ms, 420ms, 250ms |
+| Still ↔ video in the same frame: the words leave, the still closes to the picture's edges while she walks to her place in it, then the video comes in over her. Back: the last frame fades into the still first, then she walks (`closing`, then `idle`) | Player, on play and at the end | 180ms, 420ms, 250ms; back 320ms, 420ms |
 | The name rises from behind what stands in front of it | Every `<Stage>`, once on reveal | 900ms, `cubic-bezier(.2,.7,.2,1)` |
 | The place's data acquires: collars one by one (260ms), the track draws (1500ms), OCR brackets close (640ms), the clinic phone lights (520ms) | Live layer of the stage | after the name, 400–700ms delay |
 | Reveal: opacity 0.001 → 1, `translateY(8px)` → 0, staggered by `--i` (50ms, capped at 6) | Any `[data-reveal]` element below the fold | 320ms, `cubic-bezier(.2,.7,.2,1)` |

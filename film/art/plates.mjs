@@ -18,6 +18,12 @@ const herd = (kind, tone) => () => ({ w: 720, h: 500, scale: 1, svg: svg(720, 50
 const G8 = grainFilter('grain', 0.8)
 const room = (m, make, bg) => () => ({ w: m.W, h: m.H, scale: 1, bg, svg: svg(m.W, m.H, make(), G8 + FONTS) })
 const small = (w, h, make, scale = 1) => () => ({ w, h, scale, svg: svg(w, h, make(), G8 + FONTS) })
+// A head apart from its body, in eight poses: from the work to what is on the right
+export const POSES = 8, HEAD = [540, 40, 440, 560]
+const person = (name) => ({
+  [`pe-${name}`]: small(1920, 1120, () => pe[name](0, 'body')),
+  ...Object.fromEntries(Array.from({ length: POSES }, (_, i) => [`pe-${name}-${i}`, () => ({ w: HEAD[2], h: HEAD[3], scale: 1, svg: svg(HEAD[2], HEAD[3], pe[name](i / (POSES - 1), 'head'), G8, HEAD.join(' ')) })])),
+})
 const pasture = (make, bg) => () => ({ w: pa.W, h: pa.H, scale: 1, bg, svg: svg(pa.W, pa.H, make(), G8) })
 
 export const plates = {
@@ -46,7 +52,7 @@ export const plates = {
   'cl-clock': small(190, 190, cl.clock, 1.5), 'cl-phone': small(240, 430, cl.phone, 1.5),
   'cd-outside': room(cl, cl.outsideDay), 'cd-wall': room(cl, () => cl.wall(cl.MORNING)), 'cd-desk': room(cl, () => cl.desk(cl.MORNING)),
   'cd-agenda': small(420, 520, cl.agenda, 1.5),
-  'pe-farmer': small(1920, 1120, pe.farmer), 'pe-cook': small(1920, 1120, pe.cook), 'pe-receptionist': small(1920, 1120, pe.receptionist), 'pe-me': small(420, 760, pe.me, 1.5),
+  ...person('farmer'), ...person('cook'), ...person('receptionist'), 'pe-me': small(420, 760, () => pe.me('body'), 1.5), 'pe-me-head': small(420, 760, () => pe.me('head'), 1.5),
   'ar-sky': room(ar, ar.sky), 'ar-shore': room(ar, ar.shore), 'ar-water': room(ar, ar.water), 'ar-pier': room(ar, ar.pier), 'ar-village': room(ar, ar.village),
   'ar-promenade': room(ar, ar.promenade), 'ar-rail': room(ar, ar.rail), 'ar-lamp': room(ar, ar.lamp), 'ar-lampglow': room(ar, ar.lampGlow),
   'ar-boat1': small(280, 200, () => `<g transform="translate(10 40)">${ar.boat('#B9503C', '#E4E1DC')}</g>`), 'ar-boat2': small(280, 200, () => `<g transform="translate(10 40)">${ar.boat('#3E6C8C', '#D9D3C6')}</g>`), 'ar-boat3': small(280, 200, () => `<g transform="translate(10 40)">${ar.boat('#D8D4CE', '#8FA5B8')}</g>`),

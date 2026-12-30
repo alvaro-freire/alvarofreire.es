@@ -1,4 +1,5 @@
 """Voice over music: ducking, a dip for the consonants, loudness. Writes film/assets/mix.wav."""
+import json
 from pathlib import Path
 import numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy import signal
@@ -13,6 +14,12 @@ up, dn = np.exp(-1 / (.05 * SR)), np.exp(-1 / (.35 * SR)); g = np.zeros(n); s = 
 for i in range(n): c = up if key[i] > s else dn; s = c * s + (1 - c) * key[i]; g[i] = s
 sos = signal.butter(1, [900, 4200], "band", fs=SR, output="sos"); mid = signal.sosfiltfilt(sos, m, axis=0)
 m = (m - mid * (g * .45)[:, None]) * (10 ** (-7 * g / 20))[:, None]; x = x * (10 ** (-2.0 * g / 20))[:, None]
+# Where nobody speaks for half a second, the music comes forward: before the name, before the answer, at the end
+said = json.loads((B.parent / "timing.json").read_text())["lines"]; lift = np.zeros(n)
+for a, b in zip([l["end"] for l in said], [l["start"] for l in said[1:]] + [29.4]):
+    if b - a < .5: continue
+    i, j = int((a + .02) * SR), int((b - .1) * SR); r = int(.14 * SR); lift[i:j] = np.minimum(1, np.minimum(np.arange(j - i), np.arange(j - i)[::-1]) / r)
+m = m * db(3.5 * lift)[:, None]
 # a breath of room on the voice so it sits in the picture
 r = np.random.default_rng(2); t = np.arange(int(.35 * SR)) / SR; ir = r.standard_normal((len(t), 2)) * np.exp(-6.9 * t / .35)[:, None]; ir = signal.sosfilt(signal.butter(1, 3500, "low", fs=SR, output="sos"), ir, axis=0); ir /= np.sqrt((ir ** 2).sum(0)).mean()
 vs = np.repeat(v[:, None], 2, 1); vs = vs + np.stack([signal.fftconvolve(v, ir[:, c])[:n] for c in (0, 1)], 1) * .055

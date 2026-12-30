@@ -92,6 +92,26 @@ it forward". What was still wrong:
 - The first thing on the list needs Álvaro: **"I'm Álvaro Freire" should be said
   by Álvaro.** The timings and the script are ready for a recording or a clone.
 
+## 7. The sign-off, by someone new
+Picture 9, storytelling 8.5, craft 8, sound 8 (measured), and "yes" to releasing
+it as it was. No blockers; eight smaller things, all done:
+- **The people were statues** next to a cow that blinks. The farmer, the cook
+  and the receptionist look up at what is on their right and go back to work
+  before the line about not thinking about it. A head from behind turns by
+  moving what is on the back of it round and keeping its outline: eight drawn
+  poses each. Álvaro looks down at the line coming and, when it stops, up at the water.
+- **The line broke between the wall and Ares** for a quarter of a second, out at
+  one height and in at another. The end of the wall's line is worked out from
+  Ares, frame by frame, in both cuts. On phones it runs along the ground.
+- **The key line was rushed** (250 words a minute). It has three seconds and a
+  breath after "Tuesday", and two lines before it lost three words.
+- The music never came forward. It does wherever nobody speaks for half a second.
+- An English viewer had to read Spanish in the clinic: the labels tell it now.
+- Phones: a strip without railing at the edge of Ares; the Trazea label over the cuff.
+- MP4 only: rings of blocks on the clinic's wall (`aq-mode=3`).
+- Player: the end cut from the harbour to a cow already walking. The last frame
+  fades into the still, and then she goes back.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.
