@@ -1,16 +1,22 @@
 {
-  "note": "The film's narration. `at` is seconds from the start of the film, `say` is Kokoro phonemes (the names in Spanish ones: a speech recognizer hears them right that way, see hear.py), ` | ` a held breath, `text` is what captions and ElevenLabs read.",
+  "note": "The film's narration, in both languages. `at` is seconds from the start of the film: each phrase starts on its picture (`at_es` where Spanish needs its own). A voice is an ElevenLabs id; `take` picks one of its readings (the seed), for the whole language. `say_en` spells a name the way it sounds.",
+  "voices": {
+    "en": { "name": "Warren", "id": "7QN34D2r3hCNwbOYIeK0", "take": 3 },
+    "es": { "name": "Bruno", "id": "4mVASlUICSxTVtqA3wLZ", "take": 4 }
+  },
   "lines": [
-    { "id": "user",    "at": 0.85,  "speed": 1.0,  "text": "This is one of my users.", "say": "ðˌɪs ɪz wˈʌn ʌv mI jˈuzəɹz." },
-    { "id": "collar",  "at": 2.95,  "speed": 1.0,  "text": "She wears a GPS collar. Nine of us write its software.", "say": "ʃi wˈɛɹz ɐ ʤˌipˌiˈɛs kˈɑləɹ. nˈIn ʌv ˌʌs ɹˈIt ɪts sˈɔftwˌɛɹ." },
-    { "id": "name",    "at": 7.62,  "speed": 0.98, "text": "I’m Álvaro Freire.", "say": "ˌIm ˈalvaɾo fɾˈejɾe." },
-    { "id": "team",    "at": 9.12,  "speed": 1.0,  "text": "I run that team.", "say": "ˈI ɹˈʌn ðæt tˈim." },
-    { "id": "trazea",  "at": 10.75, "speed": 1.0,  "text": "I co-founded Trazea: a cook photographs a label, and the record fills itself.", "say": "ˈI kˌOfˈWndᵻd tɾaθˈea. ɐ kˈʊk fˈOTəɡɹˌæfs ɐ lˈAbᵊl, ænd ðə ɹˈɛkəɹd fˈɪlz ɪtsˈɛlf." },
-    { "id": "aurasia", "at": 16.0,  "speed": 1.0,  "text": "And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody can.", "say": "ænd ˌIm bˈɪldɪŋ awɾˈasja. ɪt ˈænsəɹz ɐ dˈɛntᵊl klˈɪnɪks wˈʌtsˌæp wˌɛn nˈObˌɑdi kˈæn." },
-    { "id": "farmer",  "at": 21.36, "speed": 0.98, "text": "A farmer.", "say": "ɐ fˈɑɹməɹ." },
-    { "id": "cook",    "at": 22.3,  "speed": 0.98, "text": "A cook.", "say": "ɐ kˈʊk." },
-    { "id": "recep",   "at": 23.2,  "speed": 1.0,  "text": "A receptionist.", "say": "ɐ ɹəsˈɛpʃənɪst." },
-    { "id": "tuesday", "at": 24.4,  "speed": 0.94, "text": "They use it on a Tuesday, without thinking about it.", "say": "ðA jˈuz ɪt ˌɔn ɐ tˈuzdˌA, | wɪðˌWt θˈɪŋkɪŋ əbˈWt ɪt." },
-    { "id": "test",    "at": 27.62, "speed": 0.95, "text": "That’s the test.", "say": "ðˈæts ðə tˈɛst." }
+    { "id": "user",     "at": 0.85,  "en": "This is one of our users.", "es": "Es una de nuestras usuarias." },
+    { "id": "collar",   "at": 2.95,  "en": "She wears a GPS collar.", "es": "Lleva un collar GPS." },
+    { "id": "team",     "at": 4.75,  "en": "More than ten of us write its software.", "es": "Lo programamos más de diez ingenieros." },
+    { "id": "where",    "at": 7.9,   "en": "So her farmer knows where she is.", "es": "Así, el ganadero sabe dónde está." },
+    { "id": "cooks",    "at": 10.75, "en": "Trazea is for cooks.", "say_en": "Tra-THAY-ah is for cooks.", "es": "Trazea es para cocinas." },
+    { "id": "label",    "at": 12.95, "en": "One photo of the label, and the record fills itself.", "es": "Una foto, y el registro se rellena solo." },
+    { "id": "aurasia",  "at": 16.1, "at_es": 16.0,  "en": "Aurasia is still being tested.", "say_en": "Aurásia is still being tested.", "es": "Aurasia aún está en pruebas." },
+    { "id": "whatsapp", "at": 18.1, "at_es": 18.28,  "en": "It answers a dental clinic’s WhatsApp when nobody can.", "es": "Contesta el WhatsApp de la clínica cuando nadie puede." },
+    { "id": "farmer",   "at": 21.36, "en": "A farmer.", "es": "Un ganadero." },
+    { "id": "cook",     "at": 22.3, "at_es": 22.36,  "en": "A cook.", "es": "Una cocinera." },
+    { "id": "recep",    "at": 23.2, "at_es": 23.42,  "en": "A receptionist.", "es": "Una recepcionista." },
+    { "id": "tuesday",  "at": 24.5, "at_es": 24.85,  "en": "On a busy Tuesday, they shouldn’t even notice it’s there.", "es": "Un martes cualquiera, no deberían ni notarlo." },
+    { "id": "test",     "at": 27.75, "at_es": 27.85, "en": "That’s the test.", "es": "De eso se trata." }
   ]
 }

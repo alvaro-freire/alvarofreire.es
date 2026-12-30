@@ -51,7 +51,7 @@ export const CUTS = [
 const PHONES = '<path d="M-61 -296C-64 -412 64 -412 61 -296" stroke="#262B26" stroke-width="12" fill="none"/><path d="M-76 -314h22v54h-22a10 10 0 0 1 -9 -10v-34a10 10 0 0 1 9 -10ZM76 -314h-22v54h22a10 10 0 0 0 9 -10v-34a10 10 0 0 0 -9 -10Z" fill="#262B26"/><path d="M-79 -304v34M79 -304v34" stroke="#66736F" stroke-width="4"/>'
 
 // Hair far enough from the skin it stands on: dark, light, shine
-const HAIR = { black: ['#1D1A1C', '#0B090A', '#5A555A'], brown: ['#3B2619', '#1E120B', '#7A5A44'], chestnut: ['#542C19', '#2D160B', '#965F3F'], ginger: ['#A8431C', '#69250C', '#DD8250'], straw: ['#E0CB95', '#A78A50', '#F8ECC6'], grey: ['#C3C1B9', '#85837B', '#F0EFE9'] }
+export const HAIR = { black: ['#1D1A1C', '#0B090A', '#5A555A'], brown: ['#3B2619', '#1E120B', '#7A5A44'], chestnut: ['#542C19', '#2D160B', '#965F3F'], ginger: ['#A8431C', '#69250C', '#DD8250'], straw: ['#E0CB95', '#A78A50', '#F8ECC6'], grey: ['#C3C1B9', '#85837B', '#F0EFE9'] }
 export const PEOPLE = [
   [['#E6B793', '#AE7A58'], ['ginger', 'chestnut', 'straw', 'brown', 'grey', 'black']],
   [['#D39A74', '#9C6243'], ['brown', 'black', 'chestnut', 'brown', 'black', 'grey']],

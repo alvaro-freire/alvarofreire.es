@@ -1,67 +1,65 @@
 """
-Narration. Three providers, same timing file.
+Narration, in English and in Spanish.
 
-  python film/audio/voice.py                          local Kokoro-82M (free, offline)
-  python film/audio/voice.py --provider recording --take <file>   someone reading the script (see take.py)
-  python film/audio/voice.py --provider elevenlabs --voice <voice_id>
+  python film/audio/voice.py                         both, from the readings in takes/
+  python film/audio/voice.py en --take <file>        someone reading the script (see take.py)
 
-Kokoro needs `pip install kokoro-onnx soundfile scipy pyloudnorm` and the two
-model files from github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0)
-in $KOKORO_DIR. ElevenLabs reads ELEVENLABS_API_KEY. A recording needs what
-hear.py needs, and nothing leaves this machine.
+The voices are ElevenLabs'. Each reads its whole script in one go, the way a
+person would, and the reading is cut where the service says each line starts.
+Readings are kept in takes/: a new one is asked for (and paid for) only when a
+line, the voice or its `take` changes in script.json. ELEVENLABS_API_KEY is
+needed then, unless a proxy adds the key. A recording needs what hear.py needs,
+and nothing leaves this machine.
 
-Writes build/voice/<id>.wav (48 kHz mono, dry), build/voice.wav (treated, placed
-on the film's clock), timing.json and captions.vtt.
+Writes, per language, build/voice.<lang>.wav (treated, placed on the film's
+clock) and captions.<lang>.vtt; and timing.json for both.
 """
-import argparse, json, os, sys, urllib.request, io
+import argparse, base64, hashlib, json, os, sys, urllib.error, urllib.request
 from pathlib import Path
 import numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy import signal
 
 HERE = Path(__file__).parent
-BUILD = HERE / "build"
+BUILD, TAKES = HERE / "build", HERE / "takes"
 SR, TOTAL = 48000, 30.0
-LINES = json.loads((HERE / "script.json").read_text())["lines"]
+SCRIPT = json.loads((HERE / "script.json").read_text())
 
 
-def kokoro():
-    from kokoro_onnx import Kokoro
-    d = Path(os.environ.get("KOKORO_DIR", HERE / "models"))
-    k = Kokoro(str(d / "kokoro-v1.0.onnx"), str(d / "voices-v1.0.bin"))
-    # Half Michael, half Puck: the warmth of one, the inflection of the other
-    voice = 0.5 * k.get_voice_style("am_michael") + 0.5 * k.get_voice_style("am_puck")
-    def say(line):
-        out = []
-        for part in line["say"].split(" | "): # a held breath
-            a, sr = k.create(part, voice=voice, speed=line["speed"], is_phonemes=True, trim=False)
-            out += [np.zeros(int(0.3 * sr))] * bool(out) + [tighten(a.astype("float64"), sr)]
-        return np.concatenate(out), sr
-    return say
+def lines(lang):
+    return [{"id": l["id"], "at": l.get(f"at_{lang}", l["at"]), "text": l[lang], "say": l.get(f"say_{lang}", l[lang])} for l in SCRIPT["lines"]]
 
 
-def elevenlabs(voice_id):
-    key = os.environ.get("ELEVENLABS_API_KEY", "set-by-proxy")
-    def say(line):
-        i = LINES.index(line)
-        body = {
-            "text": line["text"], "model_id": "eleven_multilingual_v2",
-            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "speed": line["speed"]},
-            "previous_text": " ".join(l["text"] for l in LINES[:i]) or None,
-            "next_text": " ".join(l["text"] for l in LINES[i + 1:]) or None,
-        }
+def reading(lang, said):
+    """The whole script in one take, and when each character of it starts and ends."""
+    voice, text = SCRIPT["voices"][lang], "\n\n".join(l["say"] for l in said)
+    body = json.dumps({"text": text, "model_id": "eleven_multilingual_v2", "seed": voice["take"],
+                       "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": True, "speed": 1.0}}).encode()
+    of, f = hashlib.sha1(voice["id"].encode() + body).hexdigest()[:10], TAKES / lang
+    if not f.with_suffix(".json").exists() or json.loads(f.with_suffix(".json").read_text())["of"] != of:
         req = urllib.request.Request(
-            f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=pcm_24000",
-            data=json.dumps(body).encode(), headers={"xi-api-key": key, "content-type": "application/json"})
-        pcm = np.frombuffer(urllib.request.urlopen(req).read(), dtype="<i2")
-        return pcm / 32768.0, 24000
-    return say
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice['id']}/with-timestamps?output_format=pcm_48000",
+            data=body, headers={"xi-api-key": os.environ.get("ELEVENLABS_API_KEY", "set-by-proxy"), "content-type": "application/json"})
+        try: r = json.loads(urllib.request.urlopen(req, timeout=180).read())
+        except urllib.error.HTTPError as e: sys.exit(f"ElevenLabs: {e.code} {e.read().decode()[:300]}")
+        al = r["alignment"]
+        if "".join(al["characters"]) != text: sys.exit("The timings are not of this text")
+        TAKES.mkdir(exist_ok=True)
+        sf.write(f.with_suffix(".flac"), np.frombuffer(base64.b64decode(r["audio_base64"]), "<i2"), SR, subtype="PCM_16")
+        at, spans = 0, []
+        for l in said:
+            spans.append([al["character_start_times_seconds"][at], al["character_end_times_seconds"][at + len(l["say"]) - 1]])
+            at += len(l["say"]) + 2
+        f.with_suffix(".json").write_text(json.dumps({"of": of, "voice": voice["name"], "spans": spans}) + "\n")
+    a, _ = sf.read(f.with_suffix(".flac")); spans = json.loads(f.with_suffix(".json").read_text())["spans"]
+    # From halfway into the pause before a line to halfway into the one after
+    cuts = [0] + [(p[1] + n[0]) / 2 for p, n in zip(spans, spans[1:])] + [len(a) / SR]
+    return {l["id"]: tighten(a[int(i * SR): int(j * SR)], SR) for l, i, j in zip(said, cuts, cuts[1:])}
 
 
-def recording(path):
+def recording(path, said, lang):
     import take
-    lines = take.cut(path, LINES)
-    ends = [l["at"] - 0.08 for l in LINES[1:]] + [TOTAL - 0.6]
-    return lambda l: (take.fit(tighten(lines[l["id"]], take.SR), ends[LINES.index(l)] - l["at"]), take.SR)
+    got, ends = take.cut(path, said, lang), [l["at"] - 0.08 for l in said[1:]] + [TOTAL - 0.6]
+    return {l["id"]: take.fit(tighten(got[l["id"]], take.SR), e - l["at"]) for l, e in zip(said, ends)}
 
 
 def tighten(a, sr):
@@ -103,25 +101,22 @@ def stamp(t): return f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{t % 60:06
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--provider", default="kokoro"); ap.add_argument("--voice"); ap.add_argument("--take")
-    o = ap.parse_args()
-    say = {"kokoro": kokoro, "recording": lambda: recording(o.take or sys.exit("--take <file> is required")),
-           "elevenlabs": lambda: elevenlabs(o.voice or sys.exit("--voice <voice_id> is required"))}[o.provider]()
-    (BUILD / "voice").mkdir(parents=True, exist_ok=True)
-    meter, out, timing = pyln.Meter(SR), np.zeros(int(TOTAL * SR)), []
-    for l in LINES:
-        a, sr = say(l)
-        a = signal.resample_poly(tighten(a, sr), SR, sr)
-        sf.write(BUILD / "voice" / f"{l['id']}.wav", a, SR)
-        a = treat(a)
-        pad = np.concatenate([a, np.zeros(max(0, SR // 2 - len(a)))])
-        a = a * 10 ** ((-19 - meter.integrated_loudness(np.tile(pad, 3))) / 20)
-        i = int(l["at"] * SR); out[i:i + len(a)] += a[: len(out) - i]
-        timing.append({"id": l["id"], "start": l["at"], "end": round(l["at"] + len(a) / SR, 3), "text": l["text"]})
-        print(f"{l['id']:8s} {l['at']:6.2f} → {timing[-1]['end']:6.2f}")
-    for a, b in zip(timing, timing[1:]):
-        if a["end"] > b["start"] + 0.05: print(f"!! {a['id']} runs {a['end'] - b['start']:.2f} s into {b['id']}: it has to fit in {b['start'] - a['start']:.1f} s")
-    sf.write(BUILD / "voice.wav", out, SR)
-    (HERE / "timing.json").write_text(json.dumps({"provider": o.provider, "lines": timing}, indent=2, ensure_ascii=False) + "\n")
-    vtt = "WEBVTT\n\n" + "\n\n".join(f"{stamp(t['start'])} --> {stamp(min(t['end'] + 0.25, n['start'] if n else TOTAL))}\n{t['text']}" for t, n in zip(timing, timing[1:] + [None]))
-    (HERE / "captions.vtt").write_text(vtt + "\n")
+    ap = argparse.ArgumentParser(); ap.add_argument("lang", nargs="*"); ap.add_argument("--take")
+    o = ap.parse_args(); langs = o.lang or list(SCRIPT["voices"]); BUILD.mkdir(exist_ok=True)
+    kept = HERE / "timing.json"; timing = json.loads(kept.read_text()) if kept.exists() else {}
+    for lang in langs:
+        said = lines(lang); got = recording(o.take, said, lang) if o.take else reading(lang, said)
+        meter, out, times = pyln.Meter(SR), np.zeros(int(TOTAL * SR)), []
+        # One gain for the whole reading: a voice drops at the end of a thought, and that stays
+        whole = treat(np.concatenate([got[l["id"]] for l in said])); gain = 10 ** ((-19 - meter.integrated_loudness(whole)) / 20)
+        for l in said:
+            a = treat(got[l["id"]]) * gain
+            i = int(l["at"] * SR); out[i:i + len(a)] += a[: len(out) - i]
+            times.append({"id": l["id"], "start": l["at"], "end": round(l["at"] + len(a) / SR, 3), "text": l["text"]})
+        print(lang, "  ".join(f"{t['id']} {t['start']:.2f}–{t['end']:.2f}" for t in times))
+        for a, b in zip(times, times[1:] + [{"id": "the end", "start": TOTAL - 0.5}]):
+            if a["end"] > b["start"] - 0.03: print(f"!! {lang} {a['id']} runs {a['end'] - b['start']:+.2f} s into {b['id']}")
+        sf.write(BUILD / f"voice.{lang}.wav", out, SR); timing[lang] = times
+        vtt = "WEBVTT\n\n" + "\n\n".join(f"{stamp(t['start'])} --> {stamp(min(t['end'] + 0.25, n['start'] if n else TOTAL))}\n{t['text']}" for t, n in zip(times, times[1:] + [None]))
+        (HERE / f"captions.{lang}.vtt").write_text(vtt + "\n")
+    kept.write_text(json.dumps(timing, indent=2, ensure_ascii=False) + "\n")

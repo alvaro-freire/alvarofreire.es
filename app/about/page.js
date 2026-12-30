@@ -23,7 +23,7 @@ const way = [
       ['Engineer', 'Jul 2022 to 2026'],
     ],
     body: [
-      'Innogando makes RUMI, GPS collars used by thousands of farmers, from Abadín, Lugo. I run the software team: nine people across product, data and infrastructure, all working from one shared Claude Code setup.',
+      'Innogando makes RUMI, GPS collars used by thousands of farmers, from Abadín, Lugo. There are more than ten of us writing the software, across product, data and infrastructure, all working from one shared Claude Code setup.',
       'Before that, as an engineer, I built CoWtrol, the internal platform behind the operation. I also took the infrastructure from SSH deploys to Kubernetes on GKE with GitOps, and shipped the first agents and evals.',
     ],
   },
@@ -111,7 +111,9 @@ export default function About() {
         <div className="container-wide pt-10 md:pt-20">
           <h1 className="heading-1">About</h1>
         </div>
-        <Image src="/alvaro.jpg" alt="Álvaro Freire" width={1276} height={1280} sizes="(min-width: 1200px) 46vw, 100vw" priority className="photo block w-full max-md:my-8 md:absolute md:inset-y-0 md:right-0 md:w-[42%] md:h-full object-cover" />
+        <div className="photo photo-room max-md:my-8 md:absolute md:inset-y-0 md:right-0 md:w-[42%]">
+          <Image src="/alvaro.jpg" alt="Álvaro Freire" width={1276} height={1280} sizes="(min-width: 1200px) 46vw, 100vw" quality={90} priority className="block w-full md:h-full object-cover" />
+        </div>
         <div className="container-wide md:mt-12 md:pb-20">
           <div className="md:w-1/2 max-w-[60ch] space-y-5">
             <p className="text-lead text-primary">
@@ -119,14 +121,14 @@ export default function About() {
             </p>
             <p className="text-body">
               Since July 2022 the day job has been Innogando, an agrotech company in
-              Abadín, Lugo, where I started as an engineer and have run the software
-              team since 2026. Outside that job I co-founded Trazea and I’m building Aurasia.
+              Abadín, Lugo, where I started as an engineer and now look after the
+              software team. Outside that job I co-founded Trazea and I’m building Aurasia.
             </p>
             <p className="text-body">
               I’m {profile.age}, based in {profile.location.town} on the Galician coast.
               I studied Computer Engineering at Universidade da Coruña, spent an
               Erasmus semester in Timișoara, and joined Innogando while still
-              in school, when the company was ten people.
+              at university, when the company was ten people.
             </p>
             <p className="text-body">
               What keeps me at it is the gap between a demo and something a farmer, a

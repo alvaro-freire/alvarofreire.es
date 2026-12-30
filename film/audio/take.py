@@ -34,11 +34,11 @@ def stretches(a):
     return [(max(0, c[0] - 4) * n, min(len(db), c[-1] + 7) * n) for c in cuts if len(c) > 5]
 
 
-def cut(path, lines):
+def cut(path, lines, lang):
     room = np.clip(np.percentile(loudness(decode(path, "highpass=f=70")), 10), -78, -22)
     a = decode(path, f"highpass=f=70,afftdn=nr=12:nf={room:.0f}")
     parts = stretches(a)
-    heard = [listen(a[i:j], SR) for i, j in parts]
+    heard = [listen(a[i:j], SR, lang) for i, j in parts]
     # Best way of giving each line, in order, a run of one to five stretches
     best = {0: (0.0, [])}
     for l in lines:

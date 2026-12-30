@@ -1,71 +1,162 @@
 {
-  "provider": "kokoro",
-  "lines": [
+  "en": [
     {
       "id": "user",
       "start": 0.85,
-      "end": 2.228,
-      "text": "This is one of my users."
+      "end": 2.069,
+      "text": "This is one of our users."
     },
     {
       "id": "collar",
       "start": 2.95,
-      "end": 6.247,
-      "text": "She wears a GPS collar. Nine of us write its software."
-    },
-    {
-      "id": "name",
-      "start": 7.62,
-      "end": 8.765,
-      "text": "I’m Álvaro Freire."
+      "end": 4.332,
+      "text": "She wears a GPS collar."
     },
     {
       "id": "team",
-      "start": 9.12,
-      "end": 10.138,
-      "text": "I run that team."
+      "start": 4.75,
+      "end": 6.701,
+      "text": "More than ten of us write its software."
     },
     {
-      "id": "trazea",
+      "id": "where",
+      "start": 7.9,
+      "end": 9.73,
+      "text": "So her farmer knows where she is."
+    },
+    {
+      "id": "cooks",
       "start": 10.75,
-      "end": 15.605,
-      "text": "I co-founded Trazea: a cook photographs a label, and the record fills itself."
+      "end": 12.793,
+      "text": "Trazea is for cooks."
+    },
+    {
+      "id": "label",
+      "start": 12.95,
+      "end": 15.515,
+      "text": "One photo of the label, and the record fills itself."
     },
     {
       "id": "aurasia",
-      "start": 16.0,
-      "end": 20.775,
-      "text": "And I’m building Aurasia. It answers a dental clinic’s WhatsApp when nobody can."
+      "start": 16.1,
+      "end": 17.978,
+      "text": "Aurasia is still being tested."
+    },
+    {
+      "id": "whatsapp",
+      "start": 18.1,
+      "end": 20.932,
+      "text": "It answers a dental clinic’s WhatsApp when nobody can."
     },
     {
       "id": "farmer",
       "start": 21.36,
-      "end": 22.058,
+      "end": 22.078,
       "text": "A farmer."
     },
     {
       "id": "cook",
       "start": 22.3,
-      "end": 22.929,
+      "end": 22.953,
       "text": "A cook."
     },
     {
       "id": "recep",
       "start": 23.2,
-      "end": 24.054,
+      "end": 24.189,
       "text": "A receptionist."
     },
     {
       "id": "tuesday",
-      "start": 24.4,
-      "end": 27.356,
-      "text": "They use it on a Tuesday, without thinking about it."
+      "start": 24.5,
+      "end": 27.354,
+      "text": "On a busy Tuesday, they shouldn’t even notice it’s there."
     },
     {
       "id": "test",
-      "start": 27.62,
-      "end": 28.598,
+      "start": 27.75,
+      "end": 28.754,
       "text": "That’s the test."
+    }
+  ],
+  "es": [
+    {
+      "id": "user",
+      "start": 0.85,
+      "end": 2.505,
+      "text": "Es una de nuestras usuarias."
+    },
+    {
+      "id": "collar",
+      "start": 2.95,
+      "end": 4.345,
+      "text": "Lleva un collar GPS."
+    },
+    {
+      "id": "team",
+      "start": 4.75,
+      "end": 6.902,
+      "text": "Lo programamos más de diez ingenieros."
+    },
+    {
+      "id": "where",
+      "start": 7.9,
+      "end": 10.226,
+      "text": "Así, el ganadero sabe dónde está."
+    },
+    {
+      "id": "cooks",
+      "start": 10.75,
+      "end": 12.718,
+      "text": "Trazea es para cocinas."
+    },
+    {
+      "id": "label",
+      "start": 12.95,
+      "end": 15.798,
+      "text": "Una foto, y el registro se rellena solo."
+    },
+    {
+      "id": "aurasia",
+      "start": 16.0,
+      "end": 18.034,
+      "text": "Aurasia aún está en pruebas."
+    },
+    {
+      "id": "whatsapp",
+      "start": 18.28,
+      "end": 21.198,
+      "text": "Contesta el WhatsApp de la clínica cuando nadie puede."
+    },
+    {
+      "id": "farmer",
+      "start": 21.36,
+      "end": 22.197,
+      "text": "Un ganadero."
+    },
+    {
+      "id": "cook",
+      "start": 22.36,
+      "end": 23.332,
+      "text": "Una cocinera."
+    },
+    {
+      "id": "recep",
+      "start": 23.42,
+      "end": 24.701,
+      "text": "Una recepcionista."
+    },
+    {
+      "id": "tuesday",
+      "start": 24.85,
+      "end": 27.661,
+      "text": "Un martes cualquiera, no deberían ni notarlo."
+    },
+    {
+      "id": "test",
+      "start": 27.85,
+      "end": 28.839,
+      "text": "De eso se trata."
     }
   ]
 }

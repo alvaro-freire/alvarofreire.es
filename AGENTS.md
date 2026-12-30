@@ -2,7 +2,7 @@
 
 ## Overview
 
-Personal website for Álvaro Freire at `alvarofreire.es`. Tone: first person, sober, build-in-public — it shows who he is and what he builds (Head of Software at Innogando, co-founder of Trazea, building Aurasia), never a value proposition or a job-seeking pitch. Facts, names, dates and numbers over adjectives; no CV buzzwords. Fully static site — no backend, no dynamic data fetching. All pages (including blog posts) are rendered at build time. Not a client-acquisition site: there is no services page and no lead-capture CTAs — do not reintroduce them.
+Personal website for Álvaro Freire at `alvarofreire.es`. Tone: first person, sober, build-in-public — it shows who he is and what he builds (Head of Software at Innogando, co-founder of Trazea, building Aurasia), never a value proposition or a job-seeking pitch. Facts, names, dates and numbers over adjectives; no CV buzzwords. **Humble**: his own words are "I don't like to talk about me like too arrogant". Credit the team and the people who use the products before him, never write "I run" or "I lead", state the role once where it is needed, and keep his name and job out of the film. The team is "more than ten engineers", without a more exact number. Fully static site — no backend, no dynamic data fetching. All pages (including blog posts) are rendered at build time. Not a client-acquisition site: there is no services page and no lead-capture CTAs — do not reintroduce them.
 
 ## Setup & Development Commands
 
@@ -102,7 +102,7 @@ app/icon.svg           Brand icon (ink square, yellow trace). The PNG app icons 
                        public/ (android-chrome-*, apple-touch-icon, favicon.ico) are
                        rendered from this file; regenerate them together if it changes
 public/
-  film/                Encoded film: wide.* (16:9) and tall.* (4:5, phones and upright tablets) in AV1/WebM and H.264/MP4, posters, captions.vtt
+  film/                Encoded film: wide.* (16:9) and tall.* (4:5, phones and upright tablets), and the same in Spanish (wide-es.*, tall-es.*), in AV1/WebM and H.264/MP4; posters, captions.en.vtt and captions.es.vtt
   photo, app icons, webmanifest
 audit-antes/, audit-despues/   Screenshot + Lighthouse audits (git-ignored, regenerate with Playwright)
 ```
@@ -273,7 +273,7 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 | `shelf`, `shelf-*`        | component | The four things on the shelf; `shelf-value` is the figure size, also used by 1hack |
 | `crowd`                   | component | 1hack: its hundred places as people, full-bleed, in front of the name (`.stage-crowd`) |
 | `way`, `way-lane`         | component | /about: one line down through every job and the degree, a stop per place, ringed while it goes on |
-| `photo`                   | component | Photographs lose some light in the dark theme (`--photo-light`, set with the color tokens) |
+| `photo`, `photo-room`     | component | Photographs lose some light in the dark theme (`--photo-light`, set with the color tokens); on /about the room loses more than the face (`--photo-dusk`) |
 | `three`, `three-*`        | component | The three users side by side with one line through them     |
 | `milestones`              | component | The five facts under the five collars                       |
 | `film`, `film-*`, `hero-*` | component | Player and hero (one frame, two layers)                    |
@@ -281,7 +281,7 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 | `settle`                  | component | A row that appears after the previous one when its figure is revealed (`--i`) |
 | `after-dark`, `after-dark-deep` | base | Night tokens for a section, in both themes                 |
 | `footer-mail`             | component | The address, large, at the end of every page               |
-| `mobile-menu`, `mobile-menu-link` | component | Mobile panel entrance (`@starting-style`)           |
+| `mobile-menu`, `mobile-menu-link`, `menu-way` | component | Mobile panel: entrance (`@starting-style`) and the line through the pages, ringed where you are |
 | `skip-link`               | component | Visually hidden until focused                               |
 | `prose-post`              | component | Blog post body styles (headings, lists, code, tables)       |
 | `when-light` / `when-dark` | component | Show only in that theme (toggle icons)                    |
@@ -292,12 +292,13 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 
 ### The film and its player
 
-- Thirty seconds, two cuts: `wide` (16:9) and `tall` (4:5, for windows that stand up: phones and upright tablets). `LYING` in `Film.js` and the `min-aspect-ratio` queries of `.film-*` ask the same question: change both. Source, how to change it and how to swap the voice: `film/README.md`.
+- Thirty seconds, in English and in Spanish (voice, captions and the words in the picture), two cuts each: `wide` (16:9) and `tall` (4:5, for windows that stand up: phones and upright tablets). `LYING` in `Film.js` and the `min-aspect-ratio` queries of `.film-*` ask the same question: change both. Source, how to change it and how to swap the voice: `film/README.md`.
 - `components/Film.js` renders no `<video>` source until play: nothing of the film is downloaded before the click. Without JS the play link opens the MP4.
 - On play the still closes to the picture's edges (`--cut-x`, `--cut-y`) and she walks to where the film's first frame has her (`CUTS` in `Film.js`: left, top and width of her drawing as fractions of the picture), so the video comes in over the same drawing. If the first frame of the film changes, measure those again: the box of `cow-body.png` after `renderAt(0)`, over the width of the composition.
 - The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still. Every step can be interrupted: her place is measured from the layout, never from a box that is mid-transition, and a pending return is cancelled by the next play. In full screen the picture fills the screen and the controls lie over its foot; they leave when the pointer rests (`data-awake`), the captions stay, in the picture's right corner because the film writes in the left one. From 1536×960 the picture and its axis outgrow the text column (`--wide`): the film should never get small because someone pressed play. At rest the axis stands on that column, under the headline, and it changes place while it is faded out. A click anywhere on the controls leaves the focus on play, so space always pauses.
-- The transcript (`<details>`) and the VideoObject JSON-LD come from `lib/film.js`. Keep them in step with the narration (`film/audio/script.json`).
-- The page says the voice is synthetic. Keep saying it as long as it is.
+- The transcript (`<details>`, rendered by `Film.js` so that it follows the voice and isn't in the document twice) and the VideoObject JSON-LD come from `lib/film.js`. Keep them in step with the narration (`film/audio/script.json`).
+- EN / ES beside the controls changes the voice, at rest or halfway through, and turning a phone changes the cut: `load()` puts the other file on at the same second, over the frame the first one stopped at.
+- The page says the voices are synthetic. Keep saying it as long as they are.
 
 ### Scenes — the film's places on the page
 
@@ -364,7 +365,7 @@ An instrument doesn't fade in decoratively: it powers on, acquires signal and se
 | Page transition: content crossfades and settles 4px, root (header, background) does not animate | `<ViewTransition default="vt-page">` in layout | 140ms out / 220ms in |
 | Theme switch crossfade (`html.theme-switching`) | Toggle click only | 200ms |
 | Micro: link underline offset, arrow nudges, icon rotate | Hover | 200ms |
-| Mobile menu panel + links (`@starting-style`) | Menu open | 200–240ms |
+| Mobile menu panel + links, and the line going down through them to the address (`@starting-style`) | Menu open | 200–240ms, line 520ms |
 
 Hard rules:
 

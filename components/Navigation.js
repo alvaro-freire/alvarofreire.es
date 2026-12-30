@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import ThemeToggle from '@/components/ThemeToggle'
 
-export default function Navigation({ links }) {
+export default function Navigation({ links, email }) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const buttonRef = useRef(null)
@@ -105,23 +105,23 @@ export default function Navigation({ links }) {
           id="mobile-menu"
           className="mobile-menu md:hidden absolute inset-x-0 top-16 h-[calc(100dvh-4rem)] bg-background border-t border-border overflow-y-auto"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setMobileOpen(false)
+            if (!e.target.closest('a')) setMobileOpen(false)
           }}
         >
-          <div className="container-wide py-8 flex flex-col gap-1">
+          <div className="menu-way">
             {links.map((link, i) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`mobile-menu-link ${linkClasses(link.href)} py-3 font-display! text-h2! font-bold`}
+                className="mobile-menu-link font-display text-h1"
                 style={{ '--i': i }}
                 aria-current={isActive(link.href) ? 'page' : undefined}
               >
                 {link.label}
               </Link>
             ))}
-            <div className="tick-strip border-border mt-6" aria-hidden="true" />
+            <a href={email.href} className="mobile-menu-link mt-auto text-lead" style={{ '--i': links.length }}>{email.value}</a>
           </div>
         </div>
       )}

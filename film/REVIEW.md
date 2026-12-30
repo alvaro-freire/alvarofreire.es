@@ -128,6 +128,21 @@ the side away from the lamp, and feet that touched nothing. Drawn again: hands
 laid along the rail, elbows, pockets, curls, the lamp's light on the lamp's
 side, and a shadow under the shoes. Both cuts are rendered with him.
 
+## 9. Álvaro watches it
+"I don't like to talk about me like too arrogant. Don't mention my name." Six
+reviewers had passed a film with his name across half the sky, his job under
+it, and a narrator who said both. He was right, and it is a better film:
+- **What rises with the sun is RUMI**, as on the page. His name and his job are
+  gone from the picture and from the voice, and it ends on someone looking at
+  the water, with nothing written but where that is.
+- The words are about the users first and the team after: "one of our users",
+  "more than ten of us". "They use it on a Tuesday" claimed something for
+  Aurasia, which is still in tests; now it is what they should be able to do.
+- **Two voices, English and Spanish**, by ElevenLabs instead of a local model,
+  and the words in the picture in the same language. The player changes from one
+  to the other in the same second.
+- The products are said as they are said in Galicia, in both languages.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

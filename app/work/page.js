@@ -75,7 +75,7 @@ const agents = [
   },
   {
     label: 'Team tooling',
-    body: 'A shared Claude Code setup used daily by Innogando’s nine engineers: shared context files (CLAUDE.md, AGENTS.md), skills, hooks, slash commands and subagents, tuned to the team’s repos and conventions.',
+    body: 'A shared Claude Code setup used daily by more than ten engineers at Innogando: shared context files (CLAUDE.md, AGENTS.md), skills, hooks, slash commands and subagents, tuned to the team’s repos and conventions.',
   },
   {
     label: 'n8n automation',
@@ -103,7 +103,7 @@ export default function Work() {
         name="RUMI"
         place="fields"
         meta="Innogando, 2022 to present"
-        context="GPS collars used by thousands of farmers to monitor their cattle. I joined as an engineer in 2022, and since 2026 I run the software team: nine people across product, data and infrastructure."
+        context="GPS collars used by thousands of farmers to monitor their cattle. I joined as an engineer in 2022; today there are more than ten of us across product, data and infrastructure."
         built="What the product stands on. A database migration in phases (InfluxDB to MongoDB to PostgreSQL) with zero downtime, CI/CD on GitHub Actions across every repo, and the move from SSH deploys to Kubernetes on GKE, with GitOps via ArgoCD and monitoring with Grafana and Prometheus."
         tech={['PostgreSQL', 'GitHub Actions', 'Kubernetes', 'ArgoCD', 'Grafana', 'Prometheus']}
         aside={
@@ -191,7 +191,7 @@ export default function Work() {
         id="aurasia"
         name={aurasia.name}
         place="reception"
-        meta={`${aurasia.verb} since ${aurasia.since}, ${aurasia.status}`}
+        meta={`${aurasia.verb} since ${aurasia.since}`}
         link={{ href: aurasia.url, label: 'aurasia.es' }}
         context="Dental clinics lose the patients who write at 21:30 or on a Saturday: nobody answers until the clinic opens, and by then many have booked elsewhere."
         built="An AI receptionist on WhatsApp for dental clinics in A Coruña and Ferrol. It answers outside business hours and when the phone is busy, proposes real slots from the clinic’s calendar, prepares the appointment request and hands it to the staff, who confirm it the next morning in the same chat. It introduces itself as an AI, escalates to a person with one tap, keeps every message on EU-only infrastructure and deletes texts after 30 days. The site publishes a sourced comparison against seven competitors, including what Aurasia does not do yet."

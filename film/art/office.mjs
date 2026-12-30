@@ -11,9 +11,9 @@ const WOOD = { a: '#C79A66', d: '#7E5833', l: '#E6C595' }
 const board = `${shape('M0 352H608V384H0Z', WOOD.a, [lin(WOOD.d, 0, 386, 0, 354, 0.9)])}<path d="M0 353.5H608" stroke="${WOOD.l}" stroke-width="4"/><path d="M0 384H608V398H0Z" fill="${WOOD.d}" opacity="0.28"/>`
 const ground = (x, w) => `<ellipse cx="${x}" cy="353" rx="${w}" ry="5" fill="#4A3017" opacity="0.5"/>`
 
-// ── Nine people: nine mugs ────────────────────────────────────────────
+// ── More than ten people: eleven mugs ────────────────────────────────────────────
 const MUGS = [['#2F5A43', '#1B3A2A', '#7BA187'], ['#EFE8D6', '#B7A884', '#FFFFFF'], ['#B9503C', '#7A2D20', '#E08E74'], ['#4F6E86', '#2C4356', '#8FB0C2'], ['#D9B98A', '#8D683A', '#F2DDB8'],
-  ['#3F8C86', '#245A57', '#83BDB5'], ['#2A312C', '#121612', '#616C63'], ['#E4B79C', '#B97F68', '#F8DCC9'], ['#8FA08F', '#5B6B5C', '#BFCBBC']]
+  ['#3F8C86', '#245A57', '#83BDB5'], ['#2A312C', '#121612', '#616C63'], ['#E4B79C', '#B97F68', '#F8DCC9'], ['#8FA08F', '#5B6B5C', '#BFCBBC'], ['#C99F69', '#8D683A', '#EBD0A6'], ['#7B6A8C', '#4B3F58', '#B3A5C0']]
 const mug = (x, y, [a, d, l], left, i) => {
   const h = left ? 'M-34 -62C-66 -66 -68 -16 -32 -20' : 'M34 -62C66 -66 68 -16 32 -20'
   const mark = [`<path d="M-20 -42H20M-20 -32H8" stroke="${l}" stroke-width="5"/>`, `<path d="M-35 -26H35" stroke="${d}" stroke-width="7"/>`, '', `<circle cx="-2" cy="-40" r="10" fill="${l}"/>`, `<path d="M-36 -56H36" stroke="${d}" stroke-width="5"/>`][i % 5]
@@ -21,7 +21,8 @@ const mug = (x, y, [a, d, l], left, i) => {
 }
 export const mugs = () => `${board}${ground(304, 250)}
   ${[0, 1, 2, 3, 4].map((i) => mug(92 + i * 106, 352, MUGS[i], i % 2, i)).join('')}
-  ${[5, 6, 7, 8].map((i, k) => mug(145 + k * 106, 266, MUGS[i], k % 2 === 0, i)).join('')}`
+  ${[5, 6, 7, 8].map((i, k) => mug(145 + k * 106, 266, MUGS[i], k % 2 === 0, i)).join('')}
+  ${[9, 10].map((i, k) => mug(198 + k * 106, 180, MUGS[i], k % 2 === 0, i)).join('')}`
 
 // ── A thousand leads, sorted: a tall pile, a short one with a clip ────
 export const leads = () => {

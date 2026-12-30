@@ -10,16 +10,16 @@ LOOK:    printed plates. Flat ink + stipple (grain 1.2 px, density follows the
          Dawn ground #F2F3EF > #ECDDBE; noon tile #DFE6E1; night ink #10130F.
          One accent, ear-tag yellow #E8B931, only on data: the track, a fix,
          the read, the agent's line.
-         Archivo 800 at 116% width for the name, 700 at 68% for numerals,
+         Archivo 800 at 116% width for the products, 700 at 68% for numerals,
          Spline Sans Mono 500 for annotations. Nothing under 30 px.
 DEPTH:   multiplane. Every world has 5-9 planes with their own parallax.
 MOTION:  camera cubic-bezier(.6,0,.2,1); arrivals expo.out 18-26 frames;
          exits 10-14 frames; the track always moves left to right.
 SHOTS:   (s)
-  00.00  Cow, full frame. Chews, blinks, one ear. "This is one of my users."
+  00.00  Cow, full frame. Chews, blinks, one ear. "This is one of our users."
   02.50  Collar fixes. Pull back 4x in one move: field, herd, valley.
-         The 9 is whole by the word "nine"; eight more collars light, 0.1 s apart.
-  07.50  Downbeat. The name rises behind the ridge like the sun does, in the
+         "10+ engineers write the software" while eight more collars light, 0.1 s apart.
+  07.50  Downbeat. RUMI rises behind the ridge like the sun does, in the
          stretch of hill without turbines, and goes back down at 9.2 s, before
          the window comes.
   11.25  The track leaves right, the camera chases it through a window.
@@ -35,10 +35,12 @@ SHOTS:   (s)
          Each looks up at what is on their right.
   24.40  The three side by side, one line through them. It runs behind the
          people and moves with the plates, never over them. By 25.9 all three
-         are back at work: "without thinking about it".
+         are back at work: "they shouldn't even notice it's there".
   25.90  Ares. The line crosses into it in one stroke, runs along the quay on
-         the ground and stops ahead of him; he looks up at the water. Name, address. The street lamp goes out.
-         The fix stays.
+         the ground and stops ahead of him; he looks up at the water. Only the coordinates are written. The street
+         lamp goes out. The fix stays.
+VOICE:   two, English and Spanish, and the words in the picture follow. Humble:
+         the users and the team come first, no name, no titles, no "I run".
 BANNED:  black void, glow for its own sake, particles, everything centred,
          fade-and-slide-up, floating cards, phone mockups with fake UI, faces,
          real logos, any number that is not on the site.

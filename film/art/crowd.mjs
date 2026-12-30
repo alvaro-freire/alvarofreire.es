@@ -8,7 +8,7 @@
  * mask per shape: a hundred masks would cost a phone too much.
  */
 import { rng, f } from './lib.mjs'
-import { CUTS, PEOPLE, flatHead, flatSkin, hairFor } from './heads.mjs'
+import { CUTS, HAIR, PEOPLE, flatHead, flatSkin, hairFor } from './heads.mjs'
 
 const CLOTHES = ['#4F6E86', '#3F8C86', '#B9503C', '#2F5A43', '#D9D3C2', '#39443E', '#C99F69', '#7B6A8C', '#8FA08F']
 // The side away from the light, over whatever hair or hat it falls on
@@ -32,6 +32,10 @@ const DEFS = `<defs>${dots('h_d', 5, 420)}${dots('h_s', 9, 190)}
 <g id="s_n">${flatSkin}</g>
 ${BODIES.map((d, i) => `<g id="b_${i}">${d}</g>`).join('')}${CUTS.map((c, i) => `<g id="e_${i}">${flatHead(c, i)}${shade(HEAD)}</g>`).join('')}</defs>`
 
+// The back row stands in front of the letters, which are as dark as most
+// hair: a rim of light on the lit side keeps every head apart from them
+const RIM = { [HAIR.black[0]]: '#A09A9C', [HAIR.brown[0]]: '#B08A6C', [HAIR.chestnut[0]]: '#C08A68' }
+
 const STEP = 240, ROW = 250
 export const crowdBox = (cols) => [0, -60, (cols + 0.5) * STEP + 80, (100 / cols) * ROW + 260]
 export const crowd = (cols) => {
@@ -42,8 +46,9 @@ export const crowd = (cols) => {
     let c = pick(CLOTHES)
     while (c === last) c = pick(CLOTHES)
     last = c
-    const { skin: [s], hair } = PEOPLE[pick(PEOPLE)], e = pick(CUTS), h = hairFor(CUTS[e], hair)
-    out += `<g transform="translate(${f(x)} ${f(y)}) scale(${k.toFixed(2)})" color="${s}"><use href="#s_n" fill="${s}"/><use href="#b_${pick(BODIES)}" fill="${CLOTHES[c]}"/><use href="#e_${e}" fill="${h[pick(h)][0]}"/></g>`
+    const { skin: [s], hair } = PEOPLE[pick(PEOPLE)], e = pick(CUTS), h = hairFor(CUTS[e], hair), at = `translate(${f(x)} ${f(y)}) scale(${k.toFixed(2)})`, b = pick(BODIES), color = h[pick(h)][0]
+    const rim = row || !RIM[color] ? '' : `<use href="#e_${e}" x="7" y="-5" fill="${RIM[color]}"/>`
+    out += `<g transform="${at}" color="${s}"><use href="#s_n" fill="${s}"/><use href="#b_${b}" fill="${CLOTHES[c]}"/>${rim}<use href="#e_${e}" fill="${color}"/></g>`
   }
   return DEFS + out
 }

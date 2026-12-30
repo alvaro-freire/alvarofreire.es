@@ -17,6 +17,8 @@ const CUTS = {
   tall: [-0.05, 0.241, 1.069],
 }
 
+const VOICES = { en: 'English', es: 'Español' }
+
 const icons = {
   play: 'M7 4.5v15l12.5-7.5z',
   pause: 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z',
@@ -43,6 +45,9 @@ const Icon = ({ name, solid }) => (
  * interrupted halfway: closed while it opens, reopened while it closes.
  * `closing` is the picture fading into the still, with her where the film
  * begins; `idle`, her walk back.
+ *
+ * There are four films, two shapes in two languages. Turning the screen or
+ * changing the voice goes on with the other one from the same second.
  */
 export default function Film({ children }) {
   const root = useRef(null)
@@ -56,6 +61,7 @@ export default function Film({ children }) {
   const frame = useRef(0)
   const [state, setState] = useState('idle') // idle · loading · playing · paused · closing
   const [muted, setMuted] = useState(false)
+  const [lang, setLang] = useState('en')
   const [captions, setCaptions] = useState(true)
   const [cue, setCue] = useState('')
   const [chapter, setChapter] = useState(-1)
@@ -79,32 +85,67 @@ export default function Film({ children }) {
     return () => cancelAnimationFrame(frame.current)
   }, [open, state])
 
+  /** Puts on the film for this window and this voice, if it isn't on already. */
+  const load = (voice = lang) => {
+    const v = video.current
+    const cut = window.matchMedia(LYING).matches ? 'wide' : 'tall'
+    const name = `/film/${cut}${voice === 'en' ? '' : `-${voice}`}`
+
+    // Where she has to walk to: from her place in the layout, not from where a close still has her
+    const cow = root.current.querySelector('.hero-cow')
+    const ground = cow.offsetParent.getBoundingClientRect()
+    const picture = v.getBoundingClientRect()
+    const [x, y, w] = CUTS[cut].map((n) => n * picture.width)
+    root.current.style.setProperty('--cow-x', `${picture.x + x - ground.x - cow.offsetLeft + cow.offsetWidth / 2}px`)
+    root.current.style.setProperty('--cow-y', `${picture.y + y - ground.y - cow.offsetTop}px`)
+    root.current.style.setProperty('--cow-s', w / cow.offsetWidth)
+
+    if (v.dataset.name === name) return
+    const at = v.currentTime
+    const going = !v.paused
+    if (open && v.readyState > 1) {
+      // The frame it stopped at stays behind until the other film has its own
+      const still = Object.assign(document.createElement('canvas'), { width: v.videoWidth, height: v.videoHeight })
+      still.getContext('2d').drawImage(v, 0, 0)
+      v.style.background = `url(${still.toDataURL('image/jpeg', 0.9)}) center / cover`
+      v.onseeked = () => { v.style.background = '' }
+    }
+    v.dataset.name = name
+    v.src = `${name}.${v.canPlayType(AV1) === 'probably' ? 'webm' : 'mp4'}`
+    v.onerror = () => {
+      if (!v.src.endsWith('.webm')) return setState('idle')
+      v.src = `${name}.mp4`
+      v.play().catch(() => {})
+    }
+    if (open) {
+      v.preload = 'auto' // paused, nothing else would fetch it
+      v.currentTime = at // where it will start, once it knows how long it is
+    }
+    if (going) v.play().catch(() => {})
+  }
+
   const play = (from) => {
     const v = video.current
     clearTimeout(end.current)
-    const cut = window.matchMedia(LYING).matches ? 'wide' : 'tall'
-    if (!open) {
-      // From where she stands in the layout, not from where a close still has her
-      const cow = root.current.querySelector('.hero-cow')
-      const ground = cow.offsetParent.getBoundingClientRect()
-      const picture = v.getBoundingClientRect()
-      const [x, y, w] = CUTS[cut].map((n) => n * picture.width)
-      root.current.style.setProperty('--cow-x', `${picture.x + x - ground.x - cow.offsetLeft + cow.offsetWidth / 2}px`)
-      root.current.style.setProperty('--cow-y', `${picture.y + y - ground.y - cow.offsetTop}px`)
-      root.current.style.setProperty('--cow-s', w / cow.offsetWidth)
-    }
-    if (!v.src) {
-      v.src = `/film/${cut}.${v.canPlayType(AV1) === 'probably' ? 'webm' : 'mp4'}`
-      v.onerror = () => {
-        if (!v.src.endsWith('.webm')) return setState('idle')
-        v.src = `/film/${cut}.mp4`
-        v.play().catch(() => {})
-      }
-    }
+    load()
     if (from !== undefined || !open) v.currentTime = from ?? 0
     if (!open) setState('loading')
     v.play().catch(() => {})
   }
+
+  const speak = (voice) => {
+    setLang(voice)
+    setCue('')
+    if (open) load(voice)
+  }
+
+  useEffect(() => {
+    if (!open) return undefined
+    const lying = window.matchMedia(LYING)
+    const turn = () => load()
+    lying.addEventListener('change', turn)
+    return () => lying.removeEventListener('change', turn)
+  })
 
   const close = () => {
     clearTimeout(end.current)
@@ -124,7 +165,8 @@ export default function Film({ children }) {
     }, 340)
   }
 
-  const toggle = () => (state === 'playing' ? video.current.pause() : play())
+  // The video knows before the page does: five quick presses end where they should
+  const toggle = () => (video.current.paused ? play() : video.current.pause())
 
   const seek = (t) => {
     if (open) video.current.currentTime = t
@@ -160,94 +202,118 @@ export default function Film({ children }) {
   }
 
   return (
-    <section
-      ref={root}
-      className="film"
-      data-state={state}
-      aria-label={`Film: ${film.title}`}
-      onPointerMove={wake}
-      onKeyDown={(e) => {
-        wake()
-        if (open && e.key === 'Escape' && !document.fullscreenElement) close()
-      }}
-    >
-      <div className="film-frame">
-        <div className="film-still" inert={open} onClick={onStill}>{children}</div>
-        <video
-          ref={video}
-          className="film-video"
-          playsInline
-          preload="none"
-          tabIndex={-1}
-          onClick={toggle}
-          onPlaying={() => setState('playing')}
-          onPause={() => open && !video.current.ended && setState('paused')}
-          onEnded={() => { end.current = setTimeout(close, 900) }}
-        >
-          {open && <track ref={onTrack} kind="captions" src="/film/captions.vtt" srcLang="en" label="English" default />}
-        </video>
-      </div>
+    <>
+      <section
+        ref={root}
+        className="film"
+        data-state={state}
+        aria-label={`Film: ${film.title}`}
+        onPointerMove={wake}
+        onKeyDown={(e) => {
+          wake()
+          if (open && e.key === 'Escape' && !document.fullscreenElement) close()
+        }}
+      >
+        <div className="film-frame">
+          <div className="film-still" inert={open} onClick={onStill}>{children}</div>
+          <video
+            ref={video}
+            className="film-video"
+            playsInline
+            preload="none"
+            tabIndex={-1}
+            onClick={toggle}
+            onPlaying={() => setState('playing')}
+            onPause={() => open && !video.current.ended && setState('paused')}
+            onEnded={() => { end.current = setTimeout(close, 900) }}
+          >
+            {open && <track key={lang} ref={onTrack} kind="captions" src={`/film/captions.${lang}.vtt`} srcLang={lang} label={VOICES[lang]} default />}
+          </video>
+        </div>
 
-      {/* A click leaves the focus on play, so that space pauses and doesn't press the same chapter again */}
-      <div className="film-bar" onClick={(e) => e.detail && key.current.focus({ preventScroll: true })}>
-        <div className="film-axis">
-          <div className="film-ticks" aria-hidden="true" />
-          <div ref={played} className="film-played" aria-hidden="true" />
-          <input
-            ref={range}
-            type="range"
-            min="0"
-            max={film.seconds}
-            step="any"
-            defaultValue="0"
-            aria-label="Position in the film, in seconds"
-            onChange={(e) => seek(Number(e.target.value))}
-          />
-          <ol className="film-chapters">
-            {film.chapters.map((c, i) => (
-              <li key={c.at} style={{ left: `${(c.at / film.seconds) * 100}%` }}>
-                <button type="button" aria-current={i === chapter ? 'step' : undefined} onClick={() => play(c.at)}>
-                  <span className="max-lg:hidden">{c.label}</span>
-                  <span className="lg:hidden">{c.short}</span>
-                  <span className="sr-only">, play from {clock(c.at)}</span>
+        {/* A click leaves the focus on play, so that space pauses and doesn't press the same chapter again */}
+        <div className="film-bar" onClick={(e) => e.detail && key.current.focus({ preventScroll: true })}>
+          <div className="film-axis">
+            <div className="film-ticks" aria-hidden="true" />
+            <div ref={played} className="film-played" aria-hidden="true" />
+            <input
+              ref={range}
+              type="range"
+              min="0"
+              max={film.seconds}
+              step="any"
+              defaultValue="0"
+              aria-label="Position in the film, in seconds"
+              onChange={(e) => seek(Number(e.target.value))}
+            />
+            <ol className="film-chapters">
+              {film.chapters.map((c, i) => (
+                <li key={c.at} style={{ left: `${(c.at / film.seconds) * 100}%` }}>
+                  <button type="button" aria-current={i === chapter ? 'step' : undefined} onClick={() => play(c.at)}>
+                    <span className="max-lg:hidden">{c.label}</span>
+                    <span className="lg:hidden">{c.short}</span>
+                    <span className="sr-only">, play from {clock(c.at)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="film-row">
+            <button ref={key} type="button" className="film-key" onClick={toggle} aria-label={state === 'playing' ? 'Pause' : 'Play the film'}>
+              <Icon name={state === 'playing' ? 'pause' : 'play'} solid />
+            </button>
+            <p className="film-time"><span ref={time}>0:00</span> / {clock(film.seconds)}</p>
+            <p className="film-line" aria-hidden={open}>
+              <span lang={open ? lang : undefined}>{open ? captions && cue : 'Drawn, scored and animated in code. The voices are synthetic.'}</span>
+            </p>
+            <div className="film-keys">
+              <div role="group" aria-label="Voice" className="flex">
+                {Object.entries(VOICES).map(([code, name]) => (
+                  <button key={code} type="button" lang={code} className="film-key film-voice" aria-pressed={code === lang} aria-label={name} onClick={() => speak(code)}>
+                    {code.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+              {open && <>
+                <button type="button" className="film-key" aria-pressed={captions} aria-label="Captions" onClick={() => setCaptions(!captions)}>
+                  <span className="film-cc" aria-hidden="true">CC</span>
                 </button>
+                <button
+                  type="button"
+                  className="film-key"
+                  aria-pressed={muted}
+                  aria-label="Mute"
+                  onClick={() => {
+                    video.current.muted = !muted
+                    setMuted(!muted)
+                  }}
+                >
+                  <Icon name={muted ? 'muted' : 'sound'} />
+                </button>
+                <button type="button" className="film-key" aria-label="Full screen" onClick={fullscreen}>
+                  <Icon name="expand" />
+                </button>
+              </>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Here and not on the page: it follows the voice, and it is sent once instead of twice */}
+      <div className="container-wide pb-14 md:pb-20">
+        <details className="transcript border-t border-border pt-3">
+          <summary className="mono-label cursor-pointer w-fit hover:text-primary py-1">Read the film instead</summary>
+          <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
+            {film.transcript.map((moment) => (
+              <li key={moment.en}>
+                <p className="text-body-sm">{moment.seen}</p>
+                <p lang={lang} className="text-body text-primary mt-1">“{moment[lang]}”</p>
               </li>
             ))}
           </ol>
-        </div>
-
-        <div className="film-row">
-          <button ref={key} type="button" className="film-key" onClick={toggle} aria-label={state === 'playing' ? 'Pause' : 'Play the film'}>
-            <Icon name={state === 'playing' ? 'pause' : 'play'} solid />
-          </button>
-          <p className="film-time"><span ref={time}>0:00</span> / {clock(film.seconds)}</p>
-          <p className="film-line" aria-hidden={open}>
-            <span>{open ? captions && cue : 'Drawn, scored and animated in code. The voice is synthetic.'}</span>
-          </p>
-          {open && (
-            <div className="film-keys">
-              <button type="button" className="film-key" aria-pressed={captions} aria-label="Captions" onClick={() => setCaptions(!captions)}>
-                <span className="film-cc" aria-hidden="true">CC</span>
-              </button>
-              <button
-                type="button"
-                className="film-key"
-                aria-pressed={muted}
-                aria-label="Mute"
-                onClick={() => {
-                  video.current.muted = !muted
-                  setMuted(!muted)
-                }}
-              >
-                <Icon name={muted ? 'muted' : 'sound'} />
-              </button>
-              <button type="button" className="film-key" aria-label="Full screen" onClick={fullscreen}>
-                <Icon name="expand" />
-              </button>
-            </div>
-          )}
-        </div>
+        </details>
       </div>
-    </section>
+    </>
   )
 }

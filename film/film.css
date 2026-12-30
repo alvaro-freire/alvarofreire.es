@@ -22,7 +22,7 @@ body { background: var(--fog); overflow: hidden }
 .m { font-family: Spline; font-weight: 500; line-height: 1.3; letter-spacing: -.01em }
 
 /* The name, standing behind the ridge */
-#name { white-space: nowrap; font-size: 206px; line-height: .92 }
+#name { white-space: nowrap; font-size: 400px; line-height: .92 }
 /* What you are looking at: always the same corner */
 .tag .d { font-size: 66px; white-space: nowrap }
 .tag.narrow .d { font-size: 52px }
@@ -52,14 +52,11 @@ body { background: var(--fog); overflow: hidden }
 .cap { font-size: 58px; white-space: nowrap }
 #paper { width: 6000px; height: 1400px; background: var(--fog) }
 
-#endname { font-size: 122px; white-space: nowrap }
-#endurl { font-size: 44px }
 #endat { font-size: 30px; white-space: pre }
 
 /* 4:5, for phones */
-.tall #name { font-size: 226px }
+.tall #name { font-size: 278px }
 .tall .tag .d { font-size: 68px }
 .tall .tag .m { font-size: 34px; margin-top: 6px }
 .tall .say { width: 640px }
 .tall .say p { font-size: 50px }
-.tall #endname { font-size: 112px }

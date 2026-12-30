@@ -1,10 +1,10 @@
-"""Voice over music: ducking, a dip for the consonants, loudness. Writes film/assets/mix.wav."""
-import json
+"""Voice over music: ducking, a dip for the consonants, loudness. `mix.py en|es` writes film/assets/mix.<lang>.wav."""
+import json, sys
 from pathlib import Path
 import numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy import signal
-B = Path(__file__).parent / "build"; SR = 48000
-v, _ = sf.read(B / "voice.wav"); m, _ = sf.read(B / "music.wav"); x, _ = sf.read(B / "sfx.wav")
+B = Path(__file__).parent / "build"; SR = 48000; LANG = sys.argv[1]
+v, _ = sf.read(B / f"voice.{LANG}.wav"); m, _ = sf.read(B / "music.wav"); x, _ = sf.read(B / "sfx.wav")
 n = len(v); m, x = m[:n], x[:n]; meter = pyln.Meter(SR)
 db = lambda g: 10 ** (g / 20)
 m = m * db(-20.5 - meter.integrated_loudness(m)); x = x * db(-27 - meter.integrated_loudness(x))
@@ -15,7 +15,7 @@ for i in range(n): c = up if key[i] > s else dn; s = c * s + (1 - c) * key[i]; g
 sos = signal.butter(1, [900, 4200], "band", fs=SR, output="sos"); mid = signal.sosfiltfilt(sos, m, axis=0)
 m = (m - mid * (g * .45)[:, None]) * (10 ** (-7 * g / 20))[:, None]; x = x * (10 ** (-2.0 * g / 20))[:, None]
 # Where nobody speaks for half a second, the music comes forward: before the name, before the answer, at the end
-said = json.loads((B.parent / "timing.json").read_text())["lines"]; lift = np.zeros(n)
+said = json.loads((B.parent / "timing.json").read_text())[LANG]; lift = np.zeros(n)
 for a, b in zip([l["end"] for l in said], [l["start"] for l in said[1:]] + [29.4]):
     if b - a < .5: continue
     i, j = int((a + .02) * SR), int((b - .1) * SR); r = int(.14 * SR); lift[i:j] = np.minimum(1, np.minimum(np.arange(j - i), np.arange(j - i)[::-1]) / r)
@@ -31,7 +31,7 @@ os4 = np.abs(signal.resample_poly(out, 4, 1, axis=0)).max(1)[: n * 4].reshape(-1
 need = np.minimum.reduce([np.roll(need, k) for k in range(-L, L + 1, 8)]); rel = np.exp(-1 / (.08 * SR)); s = 1.; gr = np.empty(n)
 for i in range(n): s = need[i] if need[i] < s else rel * s + (1 - rel) * need[i]; gr[i] = s
 gr = np.convolve(gr, np.hanning(L) / np.hanning(L).sum(), "same"); out *= gr[:, None]
-sf.write(B.parent.parent / "assets/mix.wav", out, SR, subtype="PCM_16")
+sf.write(B.parent.parent / f"assets/mix.{LANG}.wav", out, SR, subtype="PCM_16")
 tp = 20 * np.log10(np.abs(signal.resample_poly(out, 4, 1, axis=0)).max())
 print(f"LUFS {meter.integrated_loudness(out):.1f}  true peak {tp:.1f} dB  max GR {20*np.log10(gr.min()):.1f} dB")
 vv = meter.integrated_loudness(vs * db(1.2)); sp = key > 0

@@ -12,6 +12,8 @@
   const VW = +root.dataset.width, VH = +root.dataset.height, TALL = VH > VW
   root.style.width = VW + 'px'; root.style.height = VH + 'px'
   root.classList.toggle('tall', TALL)
+  // What is written in the picture, in the language of the page
+  const say = (en, es) => (document.documentElement.lang === 'es' ? es : en)
 
   // ── Time and easing ────────────────────────────────────────────────────
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -78,7 +80,7 @@
   noonSky.n.style.cssText = 'width:2800px;height:1240px;background:linear-gradient(#BFD5DA,#D5E3DF 45%,#EAEFE3 62%)'
   const sun = { n: img('pa-sun', 420, back), D: 400, x: 0, y: 0 }
   const far = P('pa-far', 24, back)
-  const name = { n: el('div', 'd', back, TALL ? 'Álvaro<br>Freire' : 'Álvaro Freire'), D: 18, x: TALL ? 520 : 214, y: 0 }
+  const name = { n: el('div', 'd', back, 'RUMI'), D: 18, x: TALL ? 528 : 206, y: 0 }
   name.n.id = 'name'
   const ridge = P('pa-clear', 12, back)
   const TURBINES = [[1856, 382, 158], [2020, 356, 166], [560, 542, 92], [700, 546, 96]] // CLEAR in art/pasture.mjs
@@ -148,7 +150,7 @@
   svgEl(clock.n, 190, 190, `<g transform="translate(90 90)"><path d="M0 8V-40" stroke="#141926" stroke-width="8" stroke-linecap="round" transform="rotate(353.5)"/><path id="mh" d="M0 12V-62" stroke="#141926" stroke-width="5.5" stroke-linecap="round" transform="rotate(282)"/><circle r="6" fill="#141926"/></g>`)
   const SX = pick(1338, 1116) // the agent's bar; what is said starts 34 further in
   const SAY = [
-    ['23:47, a patient writes', '“Hola, ¿tenéis hueco el sábado para una limpieza?”', '', 118], ['Aurasia, an AI, answers', 'El sábado tengo hueco a las 10:30 y a las 12:00.', 'agent', 320], ['23:48, booked', '“10:30, perfecto”', '', 526],
+    [say('23:47, a patient writes', '23:47, escribe un paciente'), '“Hola, ¿tenéis hueco el sábado para una limpieza?”', '', 118], [say('Aurasia, an AI, answers', 'Aurasia, una IA, contesta'), 'El sábado tengo hueco a las 10:30 y a las 12:00.', 'agent', 320], [say('23:48, booked', '23:48, reservado'), '“10:30, perfecto”', '', 526],
   ].map(([who, text, cls, y]) => ({ n: el('div', `say ${cls}`, clinic, `<div class="m">${who}</div><p>${text}</p>`), D: 1, x: SX, y: pick(y, y * 0.93 + 148) }))
   const cDesk = L('cl-desk', 0.93)
   const cPhone = { n: el('div', '', clinic), D: 0.92, x: pick(1118, 880), y: 352 }
@@ -266,18 +268,16 @@
   const homeFixAt = [700, 1050]
   const homeFix = { n: fix(aIn), D: 1, x: homeFixAt[0], y: homeFixAt[1] }
   night.style.cssText = 'left:-300px;top:-200px;width:2600px;height:1600px;background:radial-gradient(circle at 780px 740px,rgba(10,15,34,.72),rgba(10,15,34,.5) 420px,rgba(10,15,34,0) 1050px)'
-  const endName = el('div', 'd light', aIn, 'Álvaro Freire'); endName.id = 'endname'
-  const endUrl = el('div', 'm light', aIn, 'alvarofreire.es'); endUrl.id = 'endurl'
   const endAt = el('div', 'm light', aIn, '43.43° N · 8.24° W · Ares'); endAt.id = 'endat'
 
   // ══ Type in the corner ═════════════════════════════════════════════════
-  const tag = (name, sub, from, to, cls = 'light') => ({ sub, n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
+  const tag = (name, sub, from, to, cls = 'light') => ({ n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
   const tags = [
-    tag('RUMI', 'GPS collars for cattle', pick(3.25, 4.15), 7.0), tag('Head of Software', 'Innogando, makers of RUMI', 8.5, 9.98, 'light narrow'),
-    tag('Trazea', pick('co-founder, food traceability', 'co-founder,<br>food traceability'), 11.0, 13.75, ''), tag('Aurasia', 'building it now, in tests with dental clinics', 16.9, 21.25),
+    tag('Innogando', say('GPS collars for cattle', 'collares GPS para vacas'), 8.3, 9.98, 'light narrow'),
+    tag('Trazea', say('food traceability', 'trazabilidad alimentaria'), 11.0, 13.75, ''), tag('Aurasia', say('in tests with dental clinics', 'en pruebas con clínicas dentales'), 16.5, 21.25),
   ]
   const place = el('div', 'place', type, '<div class="m">43.36° N · 7.47° W\nAbadín, Lugo</div>')
-  const count = el('div', '', type, '9'), countL = el('div', 'm', type, 'people write\nthe software')
+  const count = el('div', '', type, '10+'), countL = el('div', 'm', type, say('engineers write\nthe software', 'ingenieros programan\nel software'))
   count.id = 'count'; countL.id = 'countl'
   const CORNER = TALL ? [64, 1202] : [96, 896]
 
@@ -308,7 +308,7 @@
     const up = seg(t, 7.2, 1.5, out); put(cam, sun, TALL ? 1010 : 1290, lerp(620, pick(312, 372), up)); op(sun.n, 1 - noon)
     put(cam, far)
     const nm = seg(t, 7.42, 1.05, out) - seg(t, 9.22, 0.5, bez(0.6, 0, 0.9, 0.6)), named = t > 7.4 && t < 9.72
-    show(name.n, named); if (named) put(cam, name, 0, lerp(620, TALL ? -20 : 96, nm))
+    show(name.n, named); if (named) put(cam, name, 0, lerp(640, TALL ? 232 : 152, nm))
     put(cam, ridge); put(cam, rotors)
     for (const [i, g] of [...rotors.n.children].entries()) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) rotate(${(t * 58 + i * 47) % 360})`)
     put(cam, fog, Math.sin(t * 0.23) * 40 + t * 9 - 60); op(fog.n, 1 - noon * 0.8)
@@ -407,14 +407,14 @@
     const look = 1 - seg(t, 27.56, 0.9, move); myHead.style.transform = `translate(${(look * 5).toFixed(2)}px,${(look * 12).toFixed(2)}px) rotate(${(look * 10 - (1 - look) * 1.5).toFixed(3)}deg)`
     put(cam, me); me.n.style.filter = dark ? `brightness(${1 - 0.52 * dark})` : ''; op(night, dark); show(night, dark > 0)
     put(cam, home); draw(home.n, lerp(gate(t).k, 1, seg(t, GATE_AT, 1.58, bez(0.35, 0.1, 0.3, 1)))); put(cam, homeFix); ping(homeFix.n, t, 27.48, 1.2); if (t < 27.48) show(homeFix.n, false)
-    rise(endName, ...pick([742, 262], [540, 96]), 140, t, 27.38, 99, 0.7); rise(endUrl, ...pick([748, 414], [545, 240]), 60, t, 27.7, 99); rise(endAt, ...pick([722, 1022], [545, 1088]), 60, t, 27.95, 99)
+    rise(endAt, ...pick([722, 1022], [545, 1088]), 60, t, 27.95, 99)
   }
 
   function drawType(t) {
-    for (const g of tags) rise(g.n, CORNER[0], CORNER[1] - (g.sub.includes('<br>') ? 44 : 0), 184, t, g.from, g.to)
+    for (const g of tags) rise(g.n, ...CORNER, 184, t, g.from, g.to)
     rise(place, ...(TALL ? [64, 64] : [96, 84]), 110, t, -1, pick(2.55, 1.98))
-    const c0 = 4.5 // whole by the word "nine"; then the collars light, one by one
-    rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 236 : 268, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)
+    const c0 = 4.7 // whole by the word "ten", while the collars light one by one
+    rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 520 : 556, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)
   }
 
   function renderAt(t) {

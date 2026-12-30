@@ -21,7 +21,8 @@
   --color-signal-rgb: 232 185 49;       /* ear-tag yellow — constant across themes */
   --color-border-rgb: 220 223 214;      /* grid */
   --color-surface-rgb: 255 255 255;
-  --photo-light: 1;                     /* a photo is daylight too: night takes some of it */
+  --photo-light: 1;                     /* a photo is daylight too: night takes some of it, */
+  --photo-dusk: 0;                      /* and more of the room than of the face */
 
   /* Code panel — always a dark instrument readout, independent of theme */
   --color-code-bg-rgb: 20 23 15;
@@ -59,7 +60,8 @@ body:has(.contact) {
     --color-accent-rgb: 130 189 154;     /* brighter pasture, for contrast */
     --color-border-rgb: 42 47 39;
     --color-surface-rgb: 26 30 22;
-  --photo-light: 0.78;
+    --photo-light: 0.88;
+    --photo-dusk: 0.62;
   }
 }
 
@@ -71,7 +73,8 @@ body:has(.contact) {
   --color-accent-rgb: 130 189 154;
   --color-border-rgb: 42 47 39;
   --color-surface-rgb: 26 30 22;
-  --photo-light: 0.78;
+  --photo-light: 0.88;
+  --photo-dusk: 0.62;
 }
 
 /* ------------------------------------------------------------------ */
@@ -727,7 +730,47 @@ body:has(.contact) {
     }
   }
 
+  /* Too narrow for the last two side by side: hers hangs lower, on a longer line */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .milestones {
+      > div:nth-child(4) { @apply max-w-none; }
+
+      > div:last-child {
+        @apply pt-24;
+        width: 19vw;
+        margin-left: -19vw;
+      }
+    }
+  }
+
+  .menu-way {
+    @apply relative flex flex-col min-h-full pl-19 pt-6 pb-10;
+
+    &::before {
+      content: '';
+      @apply absolute left-9 top-13 bottom-17 w-[3px] bg-signal;
+    }
+
+    > a {
+      @apply relative flex items-center min-h-14 text-primary;
+
+      &::before {
+        content: '';
+        @apply absolute -left-10 size-[13px] rounded-full bg-signal;
+        translate: -5px;
+      }
+
+      &[aria-current]::before { box-shadow: 0 0 0 6px var(--color-background), 0 0 0 8.5px var(--color-signal); }
+    }
+  }
+
   .photo { filter: brightness(var(--photo-light)); }
+
+  .photo-room::after {
+    content: '';
+    @apply absolute inset-0;
+    background: radial-gradient(ellipse 62% 58% at 52% 34%, transparent 36%, rgb(16 19 15 / var(--photo-dusk)));
+  }
 
   /* The way so far, on /about: the same line, down the years. Each stop has
      its own place across the lane, and what still goes on is ringed. */
@@ -971,7 +1014,7 @@ body:has(.contact) {
   }
 
   .film-row {
-    @apply flex flex-wrap items-center content-start gap-x-4 h-25 -mt-3;
+    @apply flex flex-wrap items-center content-start gap-x-2 md:gap-x-4 h-25 -mt-3;
   }
 
   .film-key {
@@ -979,7 +1022,13 @@ body:has(.contact) {
   }
 
   .film-row > .film-key {
-    @apply -ml-3 -mr-3;
+    @apply -ml-3 -mr-1.5 md:-mr-1;
+  }
+
+  /* Which voice: the one that is on is underlined, like a page in the menu */
+  .film-voice {
+    @apply w-9 font-mono text-annotation text-secondary aria-pressed:text-primary;
+    @apply decoration-2 underline-offset-8 aria-pressed:underline;
   }
 
   .film-key[aria-pressed='false'] .film-cc {
@@ -1269,6 +1318,14 @@ body:has(.contact) {
       opacity: 0;
       transform: translateY(-6px);
     }
+  }
+
+  /* The line goes down through the pages, ringed where you are, to the address */
+  .menu-way::before {
+    clip-path: inset(0);
+    transition: clip-path 520ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms;
+
+    @starting-style { clip-path: inset(0 0 100%); }
   }
 
   .mobile-menu-link {

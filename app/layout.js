@@ -5,7 +5,7 @@ import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import MotionObserver from '@/components/MotionObserver'
 import { getAllPosts } from '@/lib/posts'
-import { profile, metaDescription, sameAs } from '@/lib/profile'
+import { profile, email, metaDescription, sameAs } from '@/lib/profile'
 
 // A plain inline script, which the parser runs before first paint. Not
 // next/script: its beforeInteractive only queues the code until Next's
@@ -138,7 +138,7 @@ export default function RootLayout({ children }) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <Navigation links={links} />
+        <Navigation links={links} email={email} />
         <main id="main" className="relative flex-1 pt-16">
           <ViewTransition default="vt-page">
             <div>{children}</div>

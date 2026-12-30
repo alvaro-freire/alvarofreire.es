@@ -19,7 +19,7 @@ const { community } = profile
 
 // Five milestones, one under each cow's collar (HERD in scenes/plates.mjs)
 const milestones = [
-  { year: '2022', fact: 'Joined Innogando, 10 people in total' },
+  { year: '2022', fact: 'Joined Innogando, then 10 people' },
   { year: '2025', fact: 'From SSH deploys to Kubernetes' },
   { year: '2026', fact: 'Head of Software' },
   { year: '2026', fact: 'Trazea in both app stores' },
@@ -32,8 +32,9 @@ const production = [
     art: 'mugs',
     label: 'Team tooling',
     body: 'The Claude Code setup we share at Innogando: context files, skills, hooks, subagents.',
-    result: '9',
-    count: 9,
+    result: '10',
+    suffix: '+',
+    count: 10,
     detail: 'engineers using it daily',
   },
   {
@@ -142,20 +143,6 @@ export default function Home() {
         </div>
       </Film>
 
-      <div className="container-wide pb-14 md:pb-20">
-        <details className="transcript border-t border-border pt-3">
-          <summary className="mono-label cursor-pointer w-fit hover:text-primary py-1">Read the film instead</summary>
-          <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
-            {film.transcript.map(([seen, said]) => (
-              <li key={said}>
-                <p className="text-body-sm">{seen}</p>
-                <p className="text-body text-primary mt-1">“{said}”</p>
-              </li>
-            ))}
-          </ol>
-        </details>
-      </div>
-
       {/* Dawn: the farm */}
       <section id="innogando" className="scroll-mt-16">
         <Stage place="pasture" box={boxes.pasture} live={live.pasture}>
@@ -173,8 +160,7 @@ export default function Home() {
           <div className="md:col-span-7">
             <p className="text-lead text-primary">
               RUMI is a GPS collar for cattle, used by thousands of farmers and made
-              by Innogando in Abadín, Lugo. Nine of us build the software, and I run
-              that team.
+              by Innogando in Abadín, Lugo. More than ten engineers build the software.
             </p>
             <p className="text-body mt-6 max-w-[58ch]">
               When I joined we deployed once a week. Now it’s several times a day, and
@@ -187,7 +173,7 @@ export default function Home() {
             <div>
               <p className="heading-3">{profile.name}</p>
               <p className="text-body-sm mt-1">
-                {profile.role} at{' '}
+                I write software at{' '}
                 <a href={profile.company.url} target="_blank" rel="noopener noreferrer" className="link-primary">
                   {profile.company.name}
                 </a>
