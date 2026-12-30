@@ -172,8 +172,8 @@ export default function Home() {
         <div className="container-wide pt-12 pb-16 md:pt-16 md:pb-24 grid gap-x-8 gap-y-10 md:grid-cols-12">
           <div className="md:col-span-7">
             <p className="text-lead text-primary">
-              GPS collars for cattle, used by thousands of farmers and made by
-              Innogando in Abadín, Lugo. Nine of us build the software, and I run
+              RUMI is a GPS collar for cattle, used by thousands of farmers and made
+              by Innogando in Abadín, Lugo. Nine of us build the software, and I run
               that team.
             </p>
             <p className="text-body mt-6 max-w-[58ch]">

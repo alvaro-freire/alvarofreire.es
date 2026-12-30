@@ -62,7 +62,10 @@ export default function Film({ children }) {
       const t = video.current.currentTime
       played.current.style.transform = `scaleX(${t / film.seconds})`
       if (document.activeElement !== range.current || state === 'playing') range.current.value = t
-      time.current.textContent = clock(t)
+      if (time.current.textContent !== clock(t)) {
+        time.current.textContent = clock(t)
+        range.current.setAttribute('aria-valuetext', clock(t))
+      }
       setChapter(film.chapters.findLastIndex((c) => t >= c.at)) // same value, no render
       frame = requestAnimationFrame(tick)
     }
@@ -174,7 +177,8 @@ export default function Film({ children }) {
         </video>
       </div>
 
-      <div className="film-bar">
+      {/* A click leaves the focus on play, so that space pauses and doesn't press the same chapter again */}
+      <div className="film-bar" onClick={(e) => e.detail && key.current.focus({ preventScroll: true })}>
         <div className="film-axis">
           <div className="film-ticks" aria-hidden="true" />
           <div ref={played} className="film-played" aria-hidden="true" />
@@ -207,7 +211,7 @@ export default function Film({ children }) {
           </button>
           <p className="film-time"><span ref={time}>0:00</span> / {clock(film.seconds)}</p>
           <p className="film-line" aria-hidden={open}>
-            {open ? captions && cue : 'Drawn, scored and animated in code. The voice is synthetic.'}
+            <span>{open ? captions && cue : 'Drawn, scored and animated in code. The voice is synthetic.'}</span>
           </p>
           {open && (
             <div className="film-keys">

@@ -304,12 +304,14 @@ body:has(.contact) {
   /* Section axis — tick-marked baseline with a mono label.
      Never a bare rule: the ticks + label are what make it an axis. */
   .section-axis {
-    @apply relative flex items-center gap-5 text-left;
+    @apply relative flex flex-wrap items-center gap-x-5 text-left overflow-y-clip;
   }
 
+  /* With less than 5rem left beside the heading the line would be a stub: it
+     wraps, takes no height there and is clipped with the box */
   .section-axis::after {
     content: '';
-    @apply block flex-1 h-2 border-t border-border;
+    @apply block grow shrink basis-20 min-w-20 h-2 -mb-2 border-t border-border;
     background-image:
       linear-gradient(to right, rgb(var(--color-border-rgb)) 1px, transparent 1px),
       linear-gradient(to right, rgb(var(--color-border-rgb)) 1px, transparent 1px);
@@ -544,7 +546,7 @@ body:has(.contact) {
   .stage-pasture { --ratio: 2420 / 1100; --focus: 0.45; --name: 29; --name-y: 49%; }
   .stage-kitchen { --ratio: 2160 / 1180; --focus: 0.765; --name: 23.8; --name-y: 68%; }
   .stage-clinic { --height: 115vw; --ratio: 2100 / 1150; --focus: 0.76; --name: 21; --name-y: 70%; }
-  .stage-bench { --height: 94vw; --art: 107vw; --ratio: 2160 / 1070; --focus: 0.5; --name: 19.9; --name-y: 28.5%; }
+  .stage-bench { --height: 94vw; --art: 107vw; --ratio: 2160 / 1070; --focus: 0.5; --name: 19.9; --name-y: 34.5%; }
   .stage-service { --ratio: 2160 / 1180; --focus: 0.72; --name: 23.8; --name-y: 70%; }
   .stage-reception { --height: 115vw; --ratio: 2100 / 1150; --focus: 0.76; --name: 21; --name-y: 76%; }
   .stage-ares { --ratio: 2160 / 1070; --focus: 0.328; --name: 12.4; --name-y: 72%; }
@@ -671,8 +673,10 @@ body:has(.contact) {
   }
 
   .contact .stage-ares {
+    --ratio: 2160 / 1188;
+    --height: 131vw;
     --name: 18.4;
-    --name-y: 68.5%;
+    --name-y: 71%;
 
     a {
       @apply block underline decoration-accent/50 hover:decoration-accent decoration-2;
@@ -683,7 +687,7 @@ body:has(.contact) {
       text-underline-offset: 0.16em;
     }
 
-    @media (min-width: 768px) { --name: 8.8; --name-y: 68.5%; }
+    @media (min-width: 768px) { --name: 9.2; --name-y: 66.5%; }
   }
 
   .footer-mail {
@@ -726,6 +730,7 @@ body:has(.contact) {
   .film {
     @apply bg-background text-primary;
     --bar: 9.75rem;
+    --wide: var(--container-content-wide);
   }
 
   .film-frame {
@@ -746,7 +751,7 @@ body:has(.contact) {
     --cut-y: calc((100cqh - var(--w) * 1.25) / 2);
 
     @media (min-width: 768px) {
-      --w: min(100cqw - 4rem, var(--container-content-wide) - 4rem, 100cqh * 16 / 9);
+      --w: min(100cqw - 4rem, var(--wide) - 4rem, 100cqh * 16 / 9);
       --cut-y: calc((100cqh - var(--w) * 9 / 16) / 2);
     }
   }
@@ -861,6 +866,13 @@ body:has(.contact) {
 
   .film-bar {
     @apply container-wide;
+    max-width: var(--wide);
+  }
+
+  /* On a big screen the picture is as tall as the first screen allows, and
+     the axis goes with it, wider than the column of text */
+  @media (min-width: 1536px) and (min-height: 60rem) {
+    .film { --wide: calc(min(100svh - 4rem - var(--bar), 62rem) * 16 / 9 + 4rem); }
   }
 
   .film-axis {
@@ -964,7 +976,13 @@ body:has(.contact) {
       background: linear-gradient(transparent, var(--color-code-bg) 3.25rem);
     }
 
-    .film-line { @apply w-fit px-3 py-1 bg-code-bg/75 empty:hidden; }
+    /* Each line on its own strip, no wider than the words */
+    .film-line { line-height: 1.6; }
+
+    .film-line span {
+      @apply px-2.5 py-1 bg-code-bg/80 empty:hidden;
+      box-decoration-break: clone;
+    }
 
     .film-axis, .film-row > * { transition: opacity 260ms ease-out; }
 
@@ -978,13 +996,19 @@ body:has(.contact) {
     @media (min-width: 768px) {
       .film-still, .film-video { --w: min(100cqw, 100cqh * 16 / 9); }
 
-      /* At the right end: the film writes in its left corner */
+      /* In the picture's right corner, as far in as the film's own words are
+         in the left one, and above the controls while they are there */
       .film-line {
-        @apply order-last flex-none ml-auto max-w-[42vw] text-left;
-        font-size: clamp(0.875rem, 1.25vw, 1.75rem);
+        --pw: min(100vw, 100vh * 16 / 9);
+        --in: calc((100vh - var(--pw) * 9 / 16) / 2 + var(--pw) * 0.034);
+        @apply absolute text-right pointer-events-none;
+        width: 38vw;
+        right: calc((100vw - var(--pw)) / 2 + var(--pw) * 0.045);
+        bottom: var(--in);
+        font-size: clamp(1rem, 1.35vw, 2rem);
       }
 
-      .film-keys { @apply ml-0; }
+      &:is([data-awake], [data-state='paused'], :has(.film-bar :focus-visible)) .film-line { bottom: max(var(--in), 9rem); }
     }
   }
 

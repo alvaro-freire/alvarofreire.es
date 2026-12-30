@@ -3,12 +3,13 @@
  * translatable, accessible) copied from a public source, which is always
  * named, so a demo is never mistaken for a customer's data.
  */
-export default function Readout({ label, source, lines = [], footer, className = '' }) {
+export default function Readout({ label, source, gloss, lines = [], footer, className = '' }) {
   return (
     <figure className={className} data-reveal>
       <figcaption>
         <span className="heading-3 block">{label}</span>
         <span className="mono-label block mt-1">{source}</span>
+        {gloss && <span className="text-body block mt-3">{gloss}</span>}
       </figcaption>
       <dl className="mt-5 border-t border-border" lang="es">
         {lines.map((l, i) => (

@@ -80,6 +80,18 @@ Film 8.5, home 8.5, inner pages 7. In the film:
   could leave the film stopped or the cow in the wrong place. Every step can be
   interrupted.
 
+## 6. A fourth critic, new again
+Film 8.5, home 8.5, inner pages 8, and "yes, this is excellent, and I would put
+it forward". What was still wrong:
+- **A cow behind the grazing one stuck out over her back** like a second head.
+  She stands by the wall on the left now, and the line goes over the grazing
+  cow's back instead of across it.
+- In full screen the caption straddled the picture and the black band, in a box
+  wider than its words. On big screens the film got smaller on play than the
+  still it came from.
+- The first thing on the list needs Álvaro: **"I'm Álvaro Freire" should be said
+  by Álvaro.** The timings and the script are ready for a recording or a clone.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

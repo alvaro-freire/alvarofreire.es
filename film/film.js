@@ -89,7 +89,7 @@
   const turf = { n: img('pa-turf', 2800, back), D: 1.22, x: PA[0], y: PA[1] + 1232 } // below the frame: the tall cut sees it
 
   // Herd: kind, ground x, ground y, size, facing left
-  const HERD = [['stand', 1156, 742, 0.115, 0], ['graze', 800, 752, 0.12, 1], ['stand', 1560, 700, 0.1, 1], ['graze', 410, 832, 0.25, 1], ['stand', 1766, 902, 0.36, 1], ['stand', 1290, 936, 0.44, 0], ['lie', 1140, 1030, 0.66, 0], ['graze', 1622, 1052, 0.82, 1]]
+  const HERD = [['stand', 1156, 742, 0.115, 0], ['graze', 800, 752, 0.12, 1], ['stand', 1560, 700, 0.1, 1], ['graze', 410, 832, 0.25, 1], ['stand', 150, 874, 0.28, 0], ['stand', 1290, 936, 0.44, 0], ['lie', 1140, 1030, 0.66, 0], ['graze', 1622, 1052, 0.82, 1]]
   const ORDER = [5, 3, 0, 1, 4, 6, 2, 7]
   const UNIT = { stand: [548, 230], graze: [534, 336], lie: [548, 362] }
   const herd = HERD.map(([kind, x, y, k, flip], i) => {
@@ -103,7 +103,7 @@
   const cow = {}
   for (const part of ['body', 'collar', 'ear', 'tag', 'ear2', 'horns', 'head', 'muzzle', 'jaw', 'lids']) cow[part] = img(`cow-${part.replace('2', '')}`, 1200, part === 'body' || part === 'collar' ? hero.n : (cow.top ??= el('div', '', hero.n)))
   cow.led = fix(hero.n); cow.led.style.transform = 'translate(600px,884px)'
-  const trail = { n: line(valley, 2800, 1240, 'M1240 862C1330 930 1440 1012 1600 994C1780 974 1810 862 1940 844C2070 826 2110 930 2240 900C2340 878 2370 800 2480 790C2600 780 2700 830 2800 806', 8), D: 1.12, x: PA[0], y: PA[1] }
+  const trail = { n: line(valley, 2800, 1240, 'M1240 862C1330 930 1440 1012 1600 994C1780 974 1810 862 1940 844C2070 826 2150 852 2260 846C2370 840 2400 786 2490 782C2600 778 2700 830 2800 806', 8), D: 1.12, x: PA[0], y: PA[1] }
 
   const valleyCam = flight([[0, 3.25, 736, 640], [1.7, 3.4, 742, 642, linear], [2.6, 3.5, 756, 690, soft], [5.05, 1, 960, 540, move], [7.1, 1.025, 966, 540, linear], [8.3, 1.03, 966, 512, soft], [10.2, 1.05, 990, 508, linear], [30, 1.05, 990, 508]].map(([t, w, x, y, e]) => (TALL ? [t, w * (t < 3 ? 0.8 : 1), t < 3 ? 806 : 960, t < 3 ? y - 12 : 604, e] : [t, w, x, y, e])))
 

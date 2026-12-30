@@ -129,7 +129,8 @@ const clinicBack = () => sheet({ box: CLINIC_BOX, defs: PORTRAIT, body: `<path d
 const clinicFront = () => sheet({ box: CLINIC_BOX, defs: PORTRAIT, body: `<g class="pc">${g(910, 120, 1, cl.clock()) + hands}</g>` + inFrame(240, 80, cl.desk(undefined, 250)) + `<g class="pp">${g(...CLINIC_PHONE, 1, cl.phone())}</g>` })
 
 // ── Ares, at night ────────────────────────────────────────────────────
-const ARES_BOX = [-100, 40, 2160, 1070]
+// The footer crops the top of it; /contact, which writes in the sky, shows it whole
+const ARES_BOX = [-100, -78, 2160, 1188]
 const glints = () => {
   const r = rng(12)
   let d = ''
