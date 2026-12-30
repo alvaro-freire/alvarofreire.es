@@ -359,7 +359,7 @@ An instrument doesn't fade in decoratively: it powers on, acquires signal and se
 | Section axis ticks draw left → right (`clip-path`) | `<SectionAxis />` | 520ms |
 | Numerals count up to the SSR value (`[data-count]`) | Home "Built and running" | 600ms, ease-out, `tabular-nums` |
 | Ticket, conversation and readout rows settle one by one (`.settle`); schematic lines come in, then go out (`clip-path`) | Inside a revealed figure | 260ms staggered / 640ms |
-| 1hack: the hall fills from the left (`clip-path`, 25 steps) while the name rises behind it | `.crowd` | 1100ms |
+| 1hack: the hall stands up in front of the name | `.crowd` | 1000ms |
 | The way so far: the line goes on to the next stop (`clip-path`) | `.way` | 640ms |
 | Page transition: content crossfades and settles 4px, root (header, background) does not animate | `<ViewTransition default="vt-page">` in layout | 140ms out / 220ms in |
 | Theme switch crossfade (`html.theme-switching`) | Toggle click only | 200ms |
@@ -371,7 +371,7 @@ Hard rules:
 - **Gating**: every hidden initial state lives under `html.js` **and** `@media (prefers-reduced-motion: no-preference)`. Without JS, with reduced motion, and for crawlers, everything is visible on first render. `MotionObserver` only ever *adds* attributes.
 - **Above the fold nothing is hidden**: `MotionObserver` marks elements already on screen at scan time `data-revealed="instant"` (no transition). Never put `data-reveal` on the hero or the `<h1>` — the LCP element must never start at `opacity: 0`.
 - **Only `transform`, `opacity`, `clip-path`, `stroke-dashoffset` and colors are animated.** No `will-change`, no `filter`, no animated `backdrop-filter`, no `transition: all`, no layout properties.
-- **A `clip-path` reveal needs both ends written**: `inset(…)` to `none` is not interpolable, so without a final `inset(0)` it snaps (three of these did, unnoticed: look at a frame halfway, not at the end).
+- **A `clip-path` reveal needs both ends written**: `inset(…)` to `none` is not interpolable, so without a final `inset(0)` it snaps (three of these did, unnoticed: look at a frame halfway, not at the end). And never clip a lazy image to nothing: it is not fetched until the clip opens (`.crowd` waits with `opacity` instead).
 - **Reduced motion** kills all animation and smooth scroll globally (durations to 0.01ms, view transitions to `none`), and every live layer's default state is fully drawn.
 - **Next 16 note**: `data-scroll-behavior="smooth"` on `<html>` keeps client navigations jumping to top instead of smooth-scrolling through the whole page.
 - Adding a reveal: put `data-reveal` on the row/card and `style={{ '--i': i }}` for stagger (use `i % 3` on long lists so late rows don't wait). Nothing else is needed.
