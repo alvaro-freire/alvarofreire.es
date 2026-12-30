@@ -11,18 +11,17 @@ import { markup } from '@/components/scenes/markup'
  * Proportions, crop and type size of each place live in globals.css
  * (`.stage-<place>`); drawings in plates.mjs.
  */
-export default function Stage({ place, box, hour, live, caption, children }) {
+export default function Stage({ place, box, hour, live, children }) {
   return (
     <div className={`stage stage-${place}`} data-reveal>
       <div className="stage-art">
-        <div aria-hidden="true"><Art name={`${place}-back`} hour={hour} /></div>
+        <Art name={`${place}-back`} hour={hour} />
         <div className="stage-name">{children}</div>
-        <div aria-hidden="true"><Art name={`${place}-front`} hour={hour} /></div>
+        <Art name={`${place}-front`} hour={hour} />
         {live && (
           <svg viewBox={box.join(' ')} className="art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live) }} />
         )}
       </div>
-      {caption && <p className="stage-caption" aria-hidden="true">{caption}</p>}
     </div>
   )
 }

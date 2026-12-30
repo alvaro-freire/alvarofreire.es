@@ -1,29 +1,30 @@
 /**
- * Art — one layer of a scene: a static SVG file per hour, rendered at
- * build time (app/scenes/[file]/route.js), so it is cached across pages
- * and never enters the HTML or the RSC payload.
+ * Art: one layer of a scene, a static SVG file per hour, rendered at build
+ * time (app/scenes/[file]/route.js), so it is cached across pages and
+ * never enters the HTML or the RSC payload.
  *
  * One hour is downloaded: a <picture> picks it from the system preference
  * without JS. Only when the toggle has set an explicit theme does
  * `.art-forced` take over and, being lazy, it is fetched only then.
  * `hour="night"` is for places that are only ever seen at night.
- * Always decorative: empty alt, and the caller hides the scene.
+ * Always decorative: hidden from assistive tech, empty alt.
+ *
+ * The tags are written as a string on purpose: a Server Component's tree
+ * is serialized again as JSON after the HTML, and these are the same six
+ * attributes twenty times over.
  */
-export default function Art({ name, hour, eager = false }) {
-  const src = (h) => `/scenes/${name}-${h}.svg`
-  const img = { alt: '', draggable: false, decoding: 'async', loading: eager ? 'eager' : 'lazy' }
+const img = (src, cls, attrs) => `<img src="/scenes/${src}.svg" class="art${cls}" alt="" draggable="false" decoding="async" ${attrs}>`
+const LAZY = 'loading="lazy"'
 
-  /* eslint-disable @next/next/no-img-element, jsx-a11y/alt-text -- static SVG art; empty alt comes from `img` */
-  if (hour) return <img src={src(hour)} className="art" {...img} />
+function layer(name, hour, eager) {
+  if (hour) return img(`${name}-${hour}`, '', LAZY)
   return (
-    <>
-      <picture className="art-auto">
-        <source srcSet={src('night')} media="(prefers-color-scheme: dark)" />
-        <img src={src('day')} className="art" fetchPriority={eager ? 'high' : undefined} {...img} />
-      </picture>
-      <img src={src('day')} className="art art-forced art-day" {...img} loading="lazy" />
-      <img src={src('night')} className="art art-forced art-night" {...img} loading="lazy" />
-    </>
+    `<picture class="art-auto"><source srcset="/scenes/${name}-night.svg" media="(prefers-color-scheme:dark)">${img(`${name}-day`, '', eager ? 'fetchpriority="high"' : LAZY)}</picture>` +
+    img(`${name}-day`, ' art-forced art-day', LAZY) +
+    img(`${name}-night`, ' art-forced art-night', LAZY)
   )
-  /* eslint-enable @next/next/no-img-element, jsx-a11y/alt-text */
+}
+
+export default function Art({ name, hour, eager = false, className }) {
+  return <div className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: layer(name, hour, eager) }} />
 }

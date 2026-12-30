@@ -100,7 +100,7 @@ export default function Home() {
     <>
       {/* One of my users, looking at you. Press play and she starts the film. */}
       <Film>
-        <div className="hero-sky" aria-hidden="true"><Art name="valley" eager /></div>
+        <Art className="hero-sky" name="valley" eager />
         <div className="hero-cow" aria-hidden="true">
           <Art name="cow" eager />
           <svg viewBox="0 0 1200 1300" className="art">
@@ -290,7 +290,7 @@ export default function Home() {
           <div className="three mt-12 md:mt-20 -mx-4 md:mx-0" data-reveal>
             {users.map((u) => (
               <figure key={u.art}>
-                <div className="three-plate" aria-hidden="true"><Art name={u.art} /></div>
+                <Art className="three-plate" name={u.art} />
                 <figcaption className="mt-3">
                   <a href={u.href} className="heading-3 hover:text-accent transition-colors">{u.name}</a>
                 </figcaption>

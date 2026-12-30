@@ -11,8 +11,8 @@ export const metadata = {
 export default function NotFound() {
   return (
     <section className="film-frame">
-      <div className="hero-sky" aria-hidden="true"><Art name="valley" /></div>
-      <div className="hero-cow" aria-hidden="true"><Art name="cow" /></div>
+      <Art className="hero-sky" name="valley" />
+      <Art className="hero-cow" name="cow" />
       <div className="container-wide relative pt-9 md:pt-24">
         <h1 className="heading-display max-w-[9ch]">Signal lost.</h1>
         <p className="text-lead text-primary mt-4 md:mt-6 max-w-[24ch]">

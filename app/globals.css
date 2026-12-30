@@ -220,14 +220,6 @@
   @apply font-mono text-annotation text-secondary;
 }
 
-@utility text-body-primary {
-  @apply text-body text-primary;
-}
-
-@utility text-body-secondary {
-  @apply text-body text-secondary;
-}
-
 /* Links */
 @utility link-primary {
   @apply text-accent underline decoration-accent/30 hover:decoration-accent underline-offset-4;
@@ -329,31 +321,6 @@
     background-repeat: repeat-x;
   }
 
-  /* Registration marks — ink corner ticks on featured panels */
-  .reg-marks {
-    @apply relative;
-  }
-
-  .reg-marks::before,
-  .reg-marks::after {
-    content: '';
-    @apply absolute w-3.5 h-3.5 pointer-events-none;
-  }
-
-  .reg-marks::before {
-    top: -1px;
-    left: -1px;
-    border-top: 1px solid --alpha(var(--color-primary) / 45%);
-    border-left: 1px solid --alpha(var(--color-primary) / 45%);
-  }
-
-  .reg-marks::after {
-    bottom: -1px;
-    right: -1px;
-    border-bottom: 1px solid --alpha(var(--color-primary) / 45%);
-    border-right: 1px solid --alpha(var(--color-primary) / 45%);
-  }
-
   /* Data point mark — small signal-yellow tick before a metric */
   .data-mark {
     @apply relative pl-4;
@@ -362,28 +329,6 @@
   .data-mark::before {
     content: '';
     @apply absolute left-0 top-[0.4em] block h-[0.55em] w-1.5 bg-signal;
-  }
-
-  /* Tags / pills — mono annotations, not rounded pills */
-  .tag {
-    @apply inline-block font-mono text-annotation text-secondary border border-border px-2 py-0.5;
-  }
-
-  /* Minimal box (kept for transitional pages; flat, no shadow) */
-  .card {
-    @apply bg-surface border border-border p-6;
-  }
-
-  /* Buttons → quiet text links with an arrow live in markup;
-     these remain for transitional pages only */
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-5 py-2.5 bg-primary text-background font-medium
-           hover:bg-accent transition-colors duration-200;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center px-5 py-2.5 border border-primary text-primary font-medium
-           hover:bg-primary hover:text-background transition-colors duration-200;
   }
 
   /* Skip link — first element in body, visible only on focus */
@@ -586,10 +531,6 @@
     font: inherit;
     letter-spacing: inherit;
     color: inherit;
-  }
-
-  .stage-caption {
-    @apply mono-label absolute right-5 bottom-4 md:right-8 md:bottom-5 text-code-text m-0;
   }
 
   .stage-pasture { --ratio: 2420 / 1100; --focus: 0.45; --name: 29; --name-y: 49%; }
@@ -1088,27 +1029,6 @@
   .link-primary:hover,
   .prose-post a:hover {
     text-underline-offset: 5px;
-  }
-
-  /* Tags and framed panels acknowledge hover with a border, never a shift */
-  .tag {
-    transition: border-color 200ms, color 200ms;
-  }
-
-  a:hover .tag,
-  .tag:hover {
-    border-color: var(--color-secondary);
-  }
-
-  .reg-marks::before,
-  .reg-marks::after {
-    transition: width 200ms ease-out, height 200ms ease-out;
-  }
-
-  .reg-marks:hover::before,
-  .reg-marks:hover::after {
-    width: 1.125rem;
-    height: 1.125rem;
   }
 
   /* Page transitions (React <ViewTransition default="vt-page"> in layout).
