@@ -49,6 +49,7 @@ export default function Film({ children }) {
   const played = useRef(null)
   const sleep = useRef(null)
   const end = useRef(null)
+  const frame = useRef(0)
   const [state, setState] = useState('idle') // idle · loading · playing · paused · closing
   const [muted, setMuted] = useState(false)
   const [captions, setCaptions] = useState(true)
@@ -59,7 +60,6 @@ export default function Film({ children }) {
   // The playhead
   useEffect(() => {
     if (!open) return undefined
-    let frame
     const tick = () => {
       const t = video.current.currentTime
       played.current.style.transform = `scaleX(${t / film.seconds})`
@@ -69,10 +69,10 @@ export default function Film({ children }) {
         range.current.setAttribute('aria-valuetext', clock(t))
       }
       setChapter(film.chapters.findLastIndex((c) => t >= c.at)) // same value, no render
-      frame = requestAnimationFrame(tick)
+      frame.current = requestAnimationFrame(tick)
     }
     tick()
-    return () => cancelAnimationFrame(frame)
+    return () => cancelAnimationFrame(frame.current)
   }, [open, state])
 
   const play = (from) => {
@@ -104,6 +104,7 @@ export default function Film({ children }) {
 
   const close = () => {
     clearTimeout(end.current)
+    cancelAnimationFrame(frame.current) // or it writes the time once more
     video.current.pause()
     played.current.style.transform = ''
     range.current.value = 0

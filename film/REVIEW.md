@@ -110,7 +110,8 @@ it as it was. No blockers; eight smaller things, all done:
 - Phones: a strip without railing at the edge of Ares; the Trazea label over the cuff.
 - MP4 only: rings of blocks on the clinic's wall (`aq-mode=3`).
 - Player: the end cut from the harbour to a cow already walking. The last frame
-  fades into the still, and then she goes back.
+  fades into the still, and then she goes back. (The first version of this left
+  the clock at 0:30: closing has to stop the playhead before resetting it.)
 
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
