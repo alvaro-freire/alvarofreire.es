@@ -1,12 +1,14 @@
 """
-Narration. Two providers, same timing file.
+Narration. Three providers, same timing file.
 
   python film/audio/voice.py                          local Kokoro-82M (free, offline)
+  python film/audio/voice.py --provider recording --take <file>   someone reading the script (see take.py)
   python film/audio/voice.py --provider elevenlabs --voice <voice_id>
 
 Kokoro needs `pip install kokoro-onnx soundfile scipy pyloudnorm` and the two
 model files from github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0)
-in $KOKORO_DIR. ElevenLabs reads ELEVENLABS_API_KEY.
+in $KOKORO_DIR. ElevenLabs reads ELEVENLABS_API_KEY. A recording needs what
+hear.py needs, and nothing leaves this machine.
 
 Writes build/voice/<id>.wav (48 kHz mono, dry), build/voice.wav (treated, placed
 on the film's clock), timing.json and captions.vtt.
@@ -52,6 +54,13 @@ def elevenlabs(voice_id):
     return say
 
 
+def recording(path):
+    import take
+    lines = take.cut(path, LINES)
+    ends = [l["at"] - 0.08 for l in LINES[1:]] + [TOTAL - 0.6]
+    return lambda l: (take.fit(tighten(lines[l["id"]], take.SR), ends[LINES.index(l)] - l["at"]), take.SR)
+
+
 def tighten(a, sr):
     """Trim silence to 20 ms before the first sound and 60 ms after the last."""
     env = signal.sosfiltfilt(signal.butter(2, 30, "low", fs=sr, output="sos"), np.abs(a))
@@ -91,9 +100,10 @@ def stamp(t): return f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{t % 60:06
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--provider", default="kokoro"); ap.add_argument("--voice")
+    ap = argparse.ArgumentParser(); ap.add_argument("--provider", default="kokoro"); ap.add_argument("--voice"); ap.add_argument("--take")
     o = ap.parse_args()
-    say = kokoro() if o.provider == "kokoro" else elevenlabs(o.voice or sys.exit("--voice <voice_id> is required"))
+    say = {"kokoro": kokoro, "recording": lambda: recording(o.take or sys.exit("--take <file> is required")),
+           "elevenlabs": lambda: elevenlabs(o.voice or sys.exit("--voice <voice_id> is required"))}[o.provider]()
     (BUILD / "voice").mkdir(parents=True, exist_ok=True)
     meter, out, timing = pyln.Meter(SR), np.zeros(int(TOTAL * SR)), []
     for l in LINES:
@@ -107,7 +117,7 @@ if __name__ == "__main__":
         timing.append({"id": l["id"], "start": l["at"], "end": round(l["at"] + len(a) / SR, 3), "text": l["text"]})
         print(f"{l['id']:8s} {l['at']:6.2f} → {timing[-1]['end']:6.2f}")
     for a, b in zip(timing, timing[1:]):
-        if a["end"] > b["start"]: print(f"!! {a['id']} runs {a['end'] - b['start']:.2f} s into {b['id']}")
+        if a["end"] > b["start"] + 0.05: print(f"!! {a['id']} runs {a['end'] - b['start']:.2f} s into {b['id']}: it has to fit in {b['start'] - a['start']:.1f} s")
     sf.write(BUILD / "voice.wav", out, SR)
     (HERE / "timing.json").write_text(json.dumps({"provider": o.provider, "lines": timing}, indent=2, ensure_ascii=False) + "\n")
     vtt = "WEBVTT\n\n" + "\n\n".join(f"{stamp(t['start'])} --> {stamp(min(t['end'] + 0.25, n['start'] if n else TOTAL))}\n{t['text']}" for t, n in zip(timing, timing[1:] + [None]))
