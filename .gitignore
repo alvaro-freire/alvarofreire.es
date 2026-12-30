@@ -37,7 +37,7 @@ yarn-error.log*
 
 # film: everything here is built by film/render.sh (the site's copies live in public/film)
 /film/assets/plates
-/film/assets/mix.*.wav
+/film/assets/mix*.wav
 /film/audio/build
 /film/renders
 /film/.hyperframes
