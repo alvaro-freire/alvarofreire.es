@@ -6,8 +6,9 @@ import { backdrops } from '@/components/scenes/plates.mjs'
  * never enters the HTML or the RSC payload.
  *
  * One hour is downloaded: a <picture> picks it from the system preference
- * without JS. Only when the toggle has set an explicit theme does
- * `.art-forced` take over and, being lazy, it is fetched only then.
+ * without JS. Only when the toggle has set an explicit theme does one of
+ * the two images after it take over (day first, then night: globals.css
+ * tells them apart by position) and, being lazy, it is fetched only then.
  * `hour="night"` is for places that are only ever seen at night.
  * Always decorative: hidden from assistive tech, empty alt.
  *
@@ -15,19 +16,19 @@ import { backdrops } from '@/components/scenes/plates.mjs'
  * (see `backdrops` in plates.mjs).
  *
  * The tags are written as a string on purpose: a Server Component's tree
- * is serialized again as JSON after the HTML, and these are the same six
- * attributes twenty times over.
+ * is serialized again as JSON after the HTML, and these are the same few
+ * attributes twenty times over. Every byte is there twice: keep it short.
  */
 const file = (name) => (backdrops[name.replace(/-\w+$/, '')] ? `/backdrop/${name}.webp` : `/scenes/${name}.svg`)
-const img = (name, cls, attrs) => `<img src="${file(name)}" class="art${cls}" alt="" draggable="false" decoding="async" ${attrs}>`
+const img = (name, attrs) => `<img class="art" src="${file(name)}" alt="" ${attrs}>`
 const LAZY = 'loading="lazy"'
 
 function layer(name, hour, eager) {
-  if (hour) return img(`${name}-${hour}`, '', LAZY)
+  if (hour) return img(`${name}-${hour}`, LAZY)
   return (
-    `<picture class="art-auto"><source srcset="${file(`${name}-night`)}" media="(prefers-color-scheme:dark)">${img(`${name}-day`, '', eager ? 'fetchpriority="high"' : LAZY)}</picture>` +
-    img(`${name}-day`, ' art-forced art-day', LAZY) +
-    img(`${name}-night`, ' art-forced art-night', LAZY)
+    `<picture class="art-auto"><source srcset="${file(`${name}-night`)}" media="(prefers-color-scheme:dark)">${img(`${name}-day`, eager ? 'fetchpriority="high"' : LAZY)}</picture>` +
+    img(`${name}-day`, LAZY) +
+    img(`${name}-night`, LAZY)
   )
 }
 

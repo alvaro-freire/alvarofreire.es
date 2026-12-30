@@ -15,6 +15,7 @@ import { profile } from '@/lib/profile'
 import { aurasiaDemo, trazeaScan } from '@/lib/evidence'
 
 const [aurasia, trazea] = profile.ventures
+const { community } = profile
 
 // Five milestones, one under each cow's collar (HERD in scenes/plates.mjs)
 const milestones = [
@@ -289,8 +290,8 @@ export default function Home() {
       {/* A Tuesday */}
       <section id="tuesday" className="pt-20 md:pt-32 pb-20 md:pb-32 scroll-mt-16">
         <div className="container-wide">
-          <h2 className="heading-1 max-w-[23ch] max-sm:text-[2.125rem]!">
-            <span className="block text-pretty">{profile.why[0]}</span>{' '}
+          <h2 className="heading-1 max-sm:text-[2.125rem]! lg:text-[min(4.2vw,3.875rem)]!">
+            <span className="block text-balance">{profile.why[0]}</span>{' '}
             <span className="block">{profile.why[1]}</span>
           </h2>
           <div className="three mt-12 md:mt-20" data-reveal>
@@ -304,6 +305,76 @@ export default function Home() {
             ))}
             <svg viewBox="0 0 1000 388" className="three-thread max-md:hidden" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live.three) }} />
             <svg viewBox="0 0 1000 2430" className="three-thread md:hidden" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup(live.threeTall) }} />
+          </div>
+        </div>
+      </section>
+
+      {/* Sunset: A Coruña, from the hill of the lighthouse */}
+      <section id="community" className="scroll-mt-16">
+        <Stage place="coast" box={boxes.coast} live={live.coast}>
+          <h2>
+            {community.nameLines[0]} <br className="md:hidden" />
+            {community.nameLines[1]} <br />
+            {community.nameLines[2]}
+          </h2>
+        </Stage>
+        <div className="container-wide pt-10 md:pt-16 grid gap-x-8 gap-y-10 md:grid-cols-12">
+          <div className="md:col-span-7">
+            <p className="text-lead text-primary">
+              An association to make A Coruña the reference point for technology on
+              the Atlantic. I’m one of its founding members.
+            </p>
+            <p className="text-body mt-6 max-w-[58ch]">
+              What we do is connect talent, industry and research. In practice that
+              means getting them into the same room, so we organize events where they
+              meet and build something together.
+            </p>
+          </div>
+          <div className="md:col-span-5 lg:col-span-4 lg:col-start-9">
+            <Facts
+              items={[
+                'Registered as an association in 2026',
+                'A team with 20+ years of building communities and running events',
+                'Works with GPUL and AGASOL, the local free software associations',
+              ]}
+            />
+            <p className="mt-8"><Out href={community.url}>atlantic.community</Out></p>
+          </div>
+        </div>
+
+        <div className="container-wide pt-16 pb-20 md:pt-28 md:pb-32 grid gap-x-8 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h3 className="heading-1">{community.event.name}</h3>
+            <p className="text-lead text-primary mt-4">
+              A weekend to build a product with AI. You can come if you code, and also
+              if you design, sell or run one.
+            </p>
+            <h4 className="mt-10">
+              <span className="shelf-value"><span data-count="100">100</span></span>
+              <span className="heading-3 block mt-1.5">places in 2026</span>
+            </h4>
+            <p className="text-body mt-2">
+              13 and 14 November, at the Facultade de Informática in A Coruña. One
+              challenge came from Reforesta, an NGO that plants trees: help it find
+              funding calls in time.
+            </p>
+            <h4 className="mt-10">
+              <span className="shelf-value"><span data-count="1000">1,000</span>+</span>
+              <span className="heading-3 block mt-1.5">planned for 2027</span>
+            </h4>
+            <p className="text-body mt-2">
+              5 to 7 November, 48 hours. Location:{' '}
+              <span className="redacted"><span className="sr-only">not announced yet</span></span>
+            </p>
+            <p className="mt-6"><Out href={community.event.url}>1hack.eu</Out></p>
+          </div>
+          <div className="lg:col-span-8 lg:pt-3" aria-hidden="true">
+            {[['2026', 40], ['2027', 400]].map(([year, rows]) => (
+              <div key={year} className="crowd" style={{ '--rows': rows }} data-reveal>
+                <p className="mono-label">{year}</p>
+                <Art name={`crowd-${year}`} />
+              </div>
+            ))}
           </div>
         </div>
       </section>

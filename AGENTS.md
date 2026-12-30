@@ -56,7 +56,8 @@ app/
                        <main id="main"> wrapped in <ViewTransition>, <Footer />, <MotionObserver />
   globals.css          Design system: tokens (@theme), base, utilities, components, motion rules
   page.js              Home (/): the film's day. Cow + player, RUMI, Built and running,
-                       Trazea, Aurasia, the three users, [Writing]
+                       Trazea, Aurasia, the three users,
+                       The Atlantic Community + 1hack, [Writing]
   not-found.js         404: the same cow, collar off
   about/page.js        /about: bio, experience, how I work, community, education
   work/page.js         /work: CoWtrol, AI at Innogando, infrastructure, Trazea, Aurasia, side projects
@@ -125,6 +126,7 @@ Everything that asserts the current job, ventures, location and contact channels
 | `role`, `roleSince`, `company` | Hero identity line, `identityLine` (metadata, OG, about metadata), JSON-LD `jobTitle`/`worksFor`, about experience (first entry) |
 | `ventures[]` (`name`, `url`, `role`, `verb`, `since`, `status`, `summary`) | Hero identity line (`verb name`), home Selected work, about experience, /work case-study metas. `role: null` means no title is claimed — the `verb` is used ("Building Aurasia"). `profile.venture` is a compatibility alias for Trazea. |
 | `location` (`town`, `region`, `coords`, `tz`) | Hero kicker, footer, contact, about, JSON-LD address |
+| `community` (`name`, `url`, `role`, `event`) | The Atlantic Community: home section, about (list and bio), JSON-LD `memberOf` |
 | `age` | About bio |
 | `channels[]` (`public` flag) | `/contact` and footer show `public: true` only; JSON-LD `sameAs` lists every http channel (Instagram is `public: false` on purpose: entity identity for machines, not a human contact channel) |
 | `nowMilestone` | The last milestone under the herd on the home page |
@@ -223,7 +225,7 @@ Tailwind v4 is configured in CSS. Each color exists as a per-theme RGB triplet (
 
 System preference by default (`@media (prefers-color-scheme: dark)`, gated `:not([data-theme="light"])`), manual override via the nav's `<ThemeToggle />` sets `html[data-theme="light"|"dark"]` and wins in both directions — the same token redefinitions live under `:root[data-theme="dark"]`. `color-scheme` follows the theme so native controls and scrollbars match. **Never add a raw hex color to a page or component** — add/adjust a `--color-*-rgb` token instead, or the color won't flip with the theme.
 
-- **No flash**: the inline `beforeInteractive` script (`app/layout.js`) applies a stored override before first paint and adds the `js` class to `<html>`. The system-default case needs no JS — the CSS media query resolves before any script runs.
+- **No flash**: a plain inline `<script>` at the top of `<body>` (`app/layout.js`), run by the parser, applies a stored override before first paint and adds the `js` class to `<html>`. The system-default case needs no JS — the CSS media query resolves before any script runs.
 - **`ThemeToggle` has no render state.** Both icons always render; `.when-light`/`.when-dark` show/hide via the same `[data-theme]`/media-query cascade as the color tokens. The click handler flips the attribute, writes `localStorage`, and adds `html.theme-switching` for 260ms so tokens crossfade instead of snapping. Don't add `useState`/`useEffect` to it — that's how you get hydration mismatches.
 - **`.prose-post pre` is deliberately theme-invariant**: fixed `code-bg`/`code-text` tokens, always a dark readout like a terminal. The Trazea ticket is paper in both themes, only less lit at night.
 - `viewport.themeColor` in `layout.js` is a two-entry array (light/dark media queries) for the browser chrome color — it follows system preference only, not the manual override (acceptable scope: the manual toggle is the rare path).
@@ -265,8 +267,10 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 | `arrow-ext` / `arrow-back` | component | Wrap a link's glyph (↗ external / ← back) for a 2–3px hover nudge. Internal links carry no arrow |
 | `data-mark`               | component | Signal-yellow tick before a metric/fact                     |
 | `stage`, `stage-<place>`, `stage-art`, `stage-name` | component | The full-bleed places: ratio, phone crop (`--focus`), name size and position |
-| `art`, `art-auto`, `art-forced`, `art-day`, `art-night` | component | Art layers: `<picture>` by system preference; forced (lazy) image under an explicit `data-theme` |
+| `art`, `art-auto` | component | Art layers: `<picture>` by system preference; the lazy day and night images after it take over under an explicit `data-theme` |
 | `live-*`                  | component | Data marks inside a scene: track, fix, halo, ring, read, screen |
+| `shelf`, `shelf-*`        | component | The four things on the shelf; `shelf-value` is the figure size, also used by 1hack |
+| `crowd`, `redacted`       | component | 1hack: the places as people; the location 1hack.eu announces as a black bar |
 | `three`, `three-*`        | component | The three users side by side with one line through them     |
 | `milestones`              | component | The five facts under the five collars                       |
 | `film`, `film-*`, `hero-*` | component | Player and hero (one frame, two layers)                    |
@@ -303,13 +307,17 @@ The film's drawings are the site's illustrations, so there is one source for bot
 | `clinic` — window onto Ferrol | — | 23:47 (the demo's time), in both themes | — (phone light is a lamp, no UI) | home and `/work`, Aurasia |
 | `bench` — the assembly bench in Abadín | morning | bench lamp | three collar LEDs | `/work`, CoWtrol |
 | `farmer`, `cook`, `receptionist` | day | night | the line at hand height | home |
+| `hall` — a hackathon from the back row | working lights | screens and lamps | — | `/about`, HackUDC |
+| `coast` — Torre de Hércules, A Coruña | sunset | the lighthouse is lit | people come up as three tracks and leave as one | home, The Atlantic Community |
+| `shelf-*` — mugs, leads, clock, phone | day | night | — | home, "Built and running" |
+| `crowd-2026`, `crowd-2027` | one figure per place at 1hack, fifty across in both | same | — | home, 1hack |
 | `ares` | — | night, in both themes | the track stops here | footer |
 
 How they are built (`components/scenes/`):
 
 - **A stage has four layers**: back art, the name (real text, the section's heading), front art, live marks. The name stands *between* the two art files, which is what makes the ridge, the tin or the phone cover part of it.
-- **Art is static.** Each layer is rendered at build time to `/scenes/<layer>-day.svg` and `-night.svg` by `app/scenes/[file]/route.js` and shown through a `<picture>` that picks the hour from the system preference: one download, no JS. An explicit theme override swaps in a lazy `.art-forced` image (fetched only then). They are 9–50 kB gzip each and cached across pages.
-- **`print.mjs`** makes film art cheap for a browser: the film's noise-filter stipple becomes one repeating dot pattern used as a mask, text becomes outlines (`film/art/lettering.json`, regenerate with `film/art/lettering.py` when a drawn word changes), and `night()` re-inks a day drawing (hue kept, light lost along a curve, listed lights kept).
+- **Art is static.** Each layer is rendered at build time to `/scenes/<layer>-day.svg` and `-night.svg` by `app/scenes/[file]/route.js` and shown through a `<picture>` that picks the hour from the system preference: one download, no JS. An explicit theme override swaps in one of the two lazy images after the `<picture>` (fetched only then). They are 1–27 kB gzip each and cached across pages. The one raster is `valley`, the out-of-focus backdrop of the hero: blurring it live costs a phone more than the rest of the page, so `node components/scenes/backdrop.mjs` renders it to `public/backdrop/*.webp` (run it again if the valley changes).
+- **`print.mjs`** makes film art cheap for a browser: the film's noise-filter stipple becomes one repeating dot pattern used as a mask, text becomes outlines (`film/art/lettering.json`, regenerate with `film/art/lettering.py` when a drawn word changes), repeated groups (trees, people) are written once and `<use>`d, and `night()` re-inks a day drawing (hue kept, light lost along a curve, listed lights kept).
 - **Ids in the drawings come from `id()` in `film/art/lib.mjs`** and contain an underscore on purpose, so `night()` can never mistake one for a hex color.
 - **Live layers** (`live.js`) are JSX inlined as one string by `markup()`, in the same viewBox as the art (`boxes`), and animated by page CSS.
 - **Phones** get the stage taller than wide; `--focus` (0–1) is the x of the drawing that stays in the crop. The name moves above the picture when it can't stand in it.
@@ -324,6 +332,7 @@ All of it is real text, copied **verbatim** from the public product sites (auras
 - **`<WallTalk />`**: the Aurasia demo conversation, at reading size on the night, agent lines marked in signal yellow.
 - **`<Readout />`**: a published record key by key (Aurasia's own column in its public comparison, limits included).
 - **`<Schematic />`**: inputs → hub → outputs for internal systems with nothing publishable (CoWtrol). Labels are HTML lists, only the lines are drawn.
+- **1hack** (home): dates, places and venue of 2026 from the event's own page; 2027 as announced on 1hack.eu. The drawing shows **places, not attendance**: no attendance figure is public. When 2027 happens, give those people their clothes (`came` in `film/art/crowd.mjs`) and add the next edition. Update `community` copy if the site announces the location.
 - No product screenshots are shipped: the public landings only have HTML mockups, and a screenshot of a mockup is not evidence. If real, publishable app captures ever exist, add them as `next/image` with a reserved `aspect-ratio`, WebP ≤ 150 kB, callouts as HTML — never text baked into the image.
 
 ## Motion — "power on and settle"
@@ -333,13 +342,14 @@ An instrument doesn't fade in decoratively: it powers on, acquires signal and se
 | Motion | Where | Duration / easing |
 |---|---|---|
 | Her collar gets its fix, then she blinks twice (`.hero-fix`, `.hero-lids`) | Home hero, once on load | 400ms at 0.7s / 200ms × 2 at 1.5s |
-| Still ↔ video crossfade in the same frame | Player, on play and at the end | 500ms |
+| Still ↔ video in the same frame: the words leave, then the video comes in | Player, on play and at the end | 500ms |
 | The name rises from behind what stands in front of it | Every `<Stage>`, once on reveal | 900ms, `cubic-bezier(.2,.7,.2,1)` |
 | The place's data acquires: collars one by one (260ms), the track draws (1500ms), OCR brackets close (640ms), the clinic phone lights (520ms) | Live layer of the stage | after the name, 400–700ms delay |
 | Reveal: opacity 0.001 → 1, `translateY(8px)` → 0, staggered by `--i` (50ms, capped at 6) | Any `[data-reveal]` element below the fold | 320ms, `cubic-bezier(.2,.7,.2,1)` |
 | Section axis ticks draw left → right (`clip-path`) | `<SectionAxis />` | 520ms |
 | Numerals count up to the SSR value (`[data-count]`) | Home "Built and running" | 600ms, ease-out, `tabular-nums` |
 | Ticket, conversation and readout rows settle one by one (`.settle`); schematic lines come in, then go out (`clip-path`) | Inside a revealed figure | 260ms staggered / 640ms |
+| 1hack: the places fill row by row (`clip-path`, 20 steps) | `.crowd` | 900ms |
 | Page transition: content crossfades and settles 4px, root (header, background) does not animate | `<ViewTransition default="vt-page">` in layout | 140ms out / 220ms in |
 | Theme switch crossfade (`html.theme-switching`) | Toggle click only | 200ms |
 | Micro: link underline offset, arrow nudges, icon rotate | Hover | 200ms |
@@ -373,13 +383,13 @@ Run before shipping anything visual (Playwright with the preinstalled Chromium i
 
 1. `npm run build` and `npm run lint` clean.
 2. Screenshots of `/`, `/work`, `/about`, `/contact`, `/blog` and the 404 at 1440 and 375, in light and dark — both by system preference and by the toggle (explicit `data-theme`, which uses the forced art) — plus reduced motion and no-JS, mobile menu open — after scrolling through each page so reveals fire. Check the scene crops at 768 and 1920 too. Compare with `audit-antes/` / `audit-despues/`.
-3. Lighthouse (mobile + desktop) on `/` from `npm start`: Performance ≥ 96 / 100, Accessibility 100, Best Practices 100, SEO 100. `next start` does not compress route-handler or `public/` responses (Vercel does), so for before/after comparisons put the same gzip proxy in front of both builds. Home HTML budget: ≤ 14 kB gzip (the first TCP window); check with `curl -s localhost:3000/ | gzip -c | wc -c`.
+3. Lighthouse (mobile + desktop) on `/` from `npm start`: Performance ≥ 96 / 100 (median of five), Accessibility 100, Best Practices 100, SEO 100. **Measure over HTTP/2 with Brotli**, which is what the host serves: `next start` speaks HTTP/1.1 and does not compress route-handler or `public/` responses, and the simulator then punishes the number of requests (the same build reads 93 instead of 97). A twenty-line Node `http2` proxy with a self-signed certificate and `--ignore-certificate-errors` is enough; use the same one for before and after. Home HTML budget: ≤ 15.5 kB at Brotli 5 (every tag of a Server Component is in the document twice, as HTML and as RSC payload).
 4. No horizontal scroll at 375px; mobile menu opens, closes on Escape and on tapping the panel.
 5. `/sitemap.xml`, `/robots.txt`, `/rss.xml`, `/opengraph-image` → 200; `/services` → 308.
 6. Reduced-motion and no-JS contexts: every `[data-reveal]` element computes `opacity: 1` without scrolling.
 7. Mobile Lighthouse varies ±2 between runs on the same build — run it three times and compare medians, never a single pass.
 
-Rejected performance ideas, so nobody retries them: `experimental.inlineCss` (inlines the unminified stylesheet into the HTML *and* the RSC payload: 12 kB → 210 kB documents); `font-display: optional` for Archivo (first-visit headings in Arial on slow networks is a worse trade than ~300 ms of LCP).
+Rejected performance ideas, so nobody retries them: `next/script` with `beforeInteractive` for the theme script (it only queues the code until Next's runtime loads, so a stored theme flashes); `content-visibility: auto` on the stages (they come out blank in full-page captures and print); `getImageProps` on the home page (the image component ships anyway); `experimental.inlineCss` (inlines the unminified stylesheet into the HTML *and* the RSC payload: 12 kB → 210 kB documents); `font-display: optional` for Archivo (first-visit headings in Arial on slow networks is a worse trade than ~300 ms of LCP).
 
 ## Common Pitfalls
 

@@ -6,7 +6,7 @@
 export default function SectionAxis({ label, as: Tag = 'h2' }) {
   return (
     <div className="section-axis mb-10 md:mb-14" data-reveal>
-      <Tag className="heading-2 whitespace-nowrap">{label}</Tag>
+      <Tag className="heading-2 min-w-0 sm:whitespace-nowrap">{label}</Tag>
     </div>
   )
 }

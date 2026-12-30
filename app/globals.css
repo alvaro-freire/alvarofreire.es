@@ -482,18 +482,18 @@
 /* ------------------------------------------------------------------ */
 @layer components {
   .art {
-    @apply absolute inset-0 block w-full h-full select-none;
+    @apply absolute inset-0 block w-full h-full select-none pointer-events-none;
   }
 
   /* The <picture> follows the system preference; an explicit theme from
-     the toggle swaps in the forced (lazy) image instead. */
-  .art-forced,
+     the toggle swaps in one of the two lazy images after it: day, night. */
+  .art-auto ~ .art,
   :root[data-theme] .art-auto {
     display: none;
   }
 
-  :root[data-theme='light'] .art-day,
-  :root[data-theme='dark'] .art-night {
+  :root[data-theme='light'] .art-auto + .art,
+  :root[data-theme='dark'] .art-auto + .art + .art {
     display: block;
   }
 
@@ -503,8 +503,6 @@
   .stage {
     @apply relative overflow-hidden;
     height: var(--height, 118vw);
-    /* Its size is known without its art, so a place far below costs nothing yet */
-    content-visibility: auto;
   }
 
   .stage-art {
@@ -536,6 +534,7 @@
   .stage-bench { --ratio: 2160 / 1070; --focus: 0.5; --name: 19; --name-y: 0%; }
   .stage-ares { --ratio: 2160 / 1070; --focus: 0.36; --name: 12.4; --name-y: 72%; }
   .stage-hall { --ratio: 2160 / 1040; --focus: 0.5; --name: 16; --name-y: 57%; }
+  .stage-coast { --ratio: 2160 / 1080; --focus: 0.565; --name: 10.4; --name-y: 43.6%; }
 
   /* Phones: in the three rooms there is no wall left for the name beside
      the subject, so it stands above the picture and sinks behind it. */
@@ -580,6 +579,7 @@
     .stage-bench { --name: 11.6; --name-x: 30%; --name-y: 58%; }
     .stage-ares { --name: 8.2; --name-x: 32%; --name-y: 73%; }
     .stage-hall { --name: 12.8; --name-x: 15%; --name-y: 45.5%; }
+    .stage-coast { --name: 8.8; --name-x: 4.9%; --name-y: 43.4%; }
   }
 
   /* Live layer: the data marks, in the art's coordinates */
@@ -601,6 +601,11 @@
 
   /* What runs, on one shelf: four drawings side by side make one board.
      Phones turn it into a bookcase, the text beside each shelf. */
+  .shelf-value {
+    @apply numeral block;
+    font-size: clamp(2.5rem, 1.9rem + 2.6vw, 4.5rem);
+  }
+
   .shelf {
     @apply grid sm:max-lg:grid-cols-2 lg:grid-cols-4 sm:gap-y-14;
 
@@ -612,11 +617,6 @@
 
       @media (min-width: 40rem) { margin-left: 0; }
     }
-
-    .shelf-value {
-      @apply numeral block;
-      font-size: clamp(2.5rem, 1.9rem + 2.6vw, 4.5rem);
-    }
   }
 
   .shelf-art {
@@ -626,6 +626,24 @@
 
   .shelf-text {
     @apply self-start sm:pt-6 sm:pr-8;
+  }
+
+  /* 1hack: one figure per place, fifty across in both editions so that they
+     compare. The hundred are dressed; the thousand are still to come. */
+  .crowd {
+    > div {
+      @apply relative w-full mt-2 mb-8;
+      aspect-ratio: 800 / var(--rows);
+    }
+
+    &:last-child > div { @apply mb-0; }
+  }
+
+  /* Announced as a black bar on 1hack.eu, so a bar it is */
+  .redacted {
+    @apply inline-block bg-primary align-[-0.12em];
+    width: 7.5em;
+    height: 1.05em;
   }
 
   /* The three who use it, one line through what each of them has at hand */
@@ -978,6 +996,24 @@
   }
 
   html.js [data-revealed='instant'] .settle {
+    transition: none;
+  }
+
+  /* 1hack: the places fill row by row */
+  html.js .crowd[data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  html.js .crowd[data-reveal] > div {
+    transition: clip-path 900ms steps(20) 120ms;
+  }
+
+  html.js .crowd[data-reveal]:not([data-revealed]) > div {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  html.js .crowd[data-revealed='instant'] > div {
     transition: none;
   }
 

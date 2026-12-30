@@ -10,18 +10,24 @@ import { person } from './office.mjs'
 export const COAST = [0, 0, 2160, 1080]
 /** Foot of the tower's door, and the way up to it: where the track goes. */
 export const TOWER = [1560, 690]
+/** Where it sets: the same day that rises behind the turbines ends here. */
+const SUN = 1090
 const SEA = { far: '#9DBEC2', mid: '#6FA3AC', near: '#4C8792', deep: '#2F6572', foam: '#EAF1EA' }
 const STONE = { a: '#D9C7A2', d: '#8F7A56', l: '#F3E7C8', line: '#A38C63' }
 const GRASS = { a: '#7FA06A', d: '#3F6A47', l: '#B4C98C', near: '#4F7F54', nearD: '#24482F' }
 
-export const sky = () => `<linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE0DF"/><stop offset=".55" stop-color="#EFEBDA"/><stop offset="1" stop-color="#F8E2B6"/></linearGradient><path d="M0 0H2160V640H0Z" fill="url(#csky)"/>
+export const sky = () => `<linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6DAD9"/><stop offset=".34" stop-color="#EBE6D0"/><stop offset=".68" stop-color="#F7D79E"/></linearGradient><path d="M0 0H2160V640H0Z" fill="url(#csky)"/>
+  <radialGradient id="cs_g"><stop offset=".3" stop-color="#FBE3A9" stop-opacity=".8"/><stop offset="1" stop-color="#FBE3A9" stop-opacity="0"/></radialGradient><circle cx="${SUN}" cy="428" r="420" fill="url(#cs_g)"/>${shape(`M${SUN - 150} 428a150 150 0 0 1 300 0V470H${SUN - 150}Z`, '#F2B45E', [rad('#F9D58F', SUN + 30, 330, 130, 80, 0.9)])}
   <path d="M120 150c90 -16 210 -18 330 -6c70 8 130 4 190 -4c-70 28 -160 34 -250 26c-100 -8 -190 -4 -270 -16ZM1680 96c70 -14 180 -14 260 -4c60 6 110 2 160 -6c-60 26 -140 30 -210 24c-80 -6 -150 -2 -210 -14ZM880 232c60 -10 130 -10 190 -2c40 4 80 2 110 -4c-50 18 -110 20 -160 16c-54 -4 -100 -2 -140 -10Z" fill="#FBF7EA" opacity=".9"/>`
 
 const swell = (y, amp, step, seed) => { const r = rng(seed); const pts = []; for (let x = -60; x <= 2420; x += step) pts.push([x, y + (r() - 0.5) * amp]); return spline(pts, false, 1) }
 const glint = (seed, n, y0, y1, w, color, x1 = 2160) => { const r = rng(seed); let d = ''; for (let i = 0; i < n; i++) { const v = r(); d += `M${f(r() * x1)} ${f(y0 + v * (y1 - y0))}h${f(w * (0.35 + v * 0.9))}` } return `<path d="${d}" stroke="${color}" stroke-width="4" stroke-linecap="round" fill="none"/>` }
 
-export const farSea = () => `${shape('M0 440H2160V900H0Z', SEA.far, [lin(SEA.mid, 0, 760, 0, 440, 0.95), lin('#F8E2B6', 0, 440, 0, 500, 0.8)])}${glint(3, 60, 452, 560, 90, '#D7E6E0')}
-  <path d="M250 436h26l8 -14h36l10 14h44l-10 12h-104z" fill="#7E8F86"/><path d="M292 422v-14h16v14z" fill="#B9503C"/>`
+/** Its reflection, broken by the swell, narrower the closer it gets. */
+const sunset = () => { const r = rng(5); let d = ''; for (let i = 0; i < 26; i++) { const y = 448 + i * 5.6, w = (150 - i * 3.6) * (0.35 + r() * 0.75); d += `M${f(SUN - w + (r() - 0.5) * 60)} ${f(y)}h${f(w * 2)}` } return `<path d="${d}" stroke="#F9D08A" stroke-width="4" stroke-linecap="round" fill="none"/>` }
+
+export const farSea = (hour) => `${shape('M0 440H2160V900H0Z', SEA.far, [lin(SEA.mid, 0, 760, 0, 440, 0.95), lin('#F8E2B6', 0, 440, 0, 500, 0.8)])}${glint(3, 60, 452, 560, 90, '#D7E6E0')}${hour === 'day' ? sunset() : ''}
+  <g transform="translate(1630 0)"><path d="M250 436h26l8 -14h36l10 14h44l-10 12h-104z" fill="#7E8F86"/><path d="M292 422v-14h16v14z" fill="#B9503C"/></g>`
 
 /** The water in front of the letters. */
 export const nearSea = () => `
@@ -30,7 +36,7 @@ export const nearSea = () => `
   ${shape(`${swell(690, 30, 220, 34)}V1080H-60Z`, SEA.near, [lin(SEA.deep, 0, 860, 0, 700, 0.95)])}<path d="${swell(690, 30, 220, 34)}" stroke="${SEA.foam}" stroke-width="6" fill="none" opacity=".6"/>
   ${glint(11, 22, 716, 800, 150, '#7FB0B4')}`
 
-const HILL = 'M1010 900C1060 850 1090 800 1150 776C1220 752 1300 742 1380 716C1460 690 1500 684 1570 686C1680 690 1760 720 1850 742C1960 768 2070 776 2200 780V1100H1010Z'
+const HILL = 'M900 1000C980 960 1040 806 1150 776C1220 752 1300 742 1380 716C1460 690 1500 684 1570 686C1680 690 1760 720 1850 742C1960 768 2070 776 2200 780V1100H900Z'
 export const hill = () => {
   const r = rng(9)
   let rocks = ''
@@ -63,14 +69,21 @@ export const tower = () => {
 }
 export const LAMP = [1560, 80]
 
-/** The slope closest to you and who is on it. */
+/** The slope closest to you, with the end of the path. */
+export const slope = () => {
+  const r = rng(28)
+  let blades = ''
+  for (let i = 0; i < 150; i++) { const x = r() * 2160, y = 948 + r() * 120; if (x < 1130 || x > 1510) blades += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 12)} -${f(14 + r() * 16)}` }
+  return `${shape('M-20 884C160 862 420 868 640 888C860 908 1000 936 1240 952C1500 968 1800 950 2180 920V1100H-20Z', GRASS.near, [lin(GRASS.nearD, 0, 1090, 0, 890, 0.95), rad(GRASS.a, 420, 890, 420, 40, 0.8)])}
+  ${shape('M1262 940C1226 980 1180 1040 1160 1100H1500C1470 1040 1440 1000 1436 950Z', '#E5D8B8', [lin('#A8936A', 1170, 1110, 1400, 980, 0.8)])}
+  <path d="${blades}" stroke="${GRASS.a}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`
+}
+
+/** Who is sitting on it. */
 export const people = () => {
   const r = rng(27)
   const at = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${person(r)}</g>`
   const back = [[226, 0.5], [364, 0.52], [566, 0.5], [700, 0.53], [842, 0.5]].map(([x, k], i) => at(x, 960 + (i % 2) * 6, k)).join('')
   const front = [[90, 0.86], [330, 0.9], [596, 0.86], [850, 0.9], [1100, 0.84], [1900, 0.9], [2120, 0.86]].map(([x, k], i) => at(x, 1096 + (i % 3) * 8, k)).join('')
-  let blades = ''
-  for (let i = 0; i < 150; i++) { const x = r() * 2160, y = 948 + r() * 120; blades += `M${f(x)} ${f(y)}l${f((r() - 0.5) * 12)} -${f(14 + r() * 16)}` }
-  return `${shape('M-20 884C160 862 420 868 640 888C860 908 1000 936 1240 952C1500 968 1800 950 2180 920V1100H-20Z', GRASS.near, [lin(GRASS.nearD, 0, 1090, 0, 890, 0.95), rad(GRASS.a, 420, 890, 420, 40, 0.8)])}
-  <path d="${blades}" stroke="${GRASS.a}" stroke-width="4" stroke-linecap="round" opacity=".6"/>${back}${front}`
+  return back + front
 }

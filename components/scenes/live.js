@@ -21,7 +21,7 @@ const [first] = waypoints
 const last = waypoints[waypoints.length - 1]
 const track = spline([
   [boxes.pasture[0] - 20, first[1] + 60], first, [260, 1030], waypoints[1], [700, 900], waypoints[2], [1130, 930], waypoints[3], [1660, 940], last,
-], false, 0.72)
+], false, 0.72).replace(/\.\d+/g, '')
 
 export const pasture = (
   <>
@@ -74,6 +74,17 @@ export const ares = (
   <>
     <path d="M-120 750C0 754 40 756 98 800C190 846 180 1008 300 1040C410 1066 560 1060 700 1050" className="live-track" pathLength="100" />
     <Fix x={700} y={1050} i={4} now />
+  </>
+)
+
+// People come up the hill from three sides and leave as one line
+const door = 'C1470 850 1590 800 1586 750C1584 722 1560 716 1562 684'
+export const coast = (
+  <>
+    <path d={`M1226 1100C1236 1010 1270 926 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1390 1100C1380 1010 1330 940 1340 890${door}`} className="live-track" pathLength="100" />
+    <path d={`M1760 1100C1700 960 1460 960 1340 890${door}`} className="live-track" pathLength="100" />
+    <Fix x={1562} y={672} i={5} now />
   </>
 )
 

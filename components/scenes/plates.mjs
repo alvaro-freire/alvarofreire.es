@@ -12,6 +12,7 @@ import * as pe from '../../film/art/people.mjs'
 import * as wo from '../../film/art/workshop.mjs'
 import * as of from '../../film/art/office.mjs'
 import * as co from '../../film/art/coast.mjs'
+import * as cr from '../../film/art/crowd.mjs'
 import { rng, f } from '../../film/art/lib.mjs'
 import { sheet, night } from './print.mjs'
 
@@ -72,6 +73,7 @@ export const collarOf = ([kind, x, y, k, left]) => {
 const animal = ([kind, x, y, k, left, tone]) =>
   `<ellipse cx="${x}" cy="${y - 2 * k}" rx="${250 * k}" ry="${13 * k}" fill="#22382B" opacity="0.55"/><g transform="translate(${x + (left ? 320 : -320) * k} ${y - 430 * k}) scale(${left ? -k : k} ${k})">${sideCow(kind, { tone })}</g>`
 
+const both = (make) => ({ day: () => make('day'), night: () => make('night') })
 const at = (hour, day, dark) => (hour === 'night' ? night(day, dark) : day)
 const pastureBack = (hour) => sheet({
   box: PASTURE_BOX,
@@ -177,13 +179,15 @@ const COAST_BOX = co.COAST
 const SHORE = { tint: [104, 140, 186], hue: 0.42, level: 0.44, gamma: 1.6, keep: ['#FCE3AC'] }
 const [bx, by] = co.LAMP
 const beam = `<linearGradient id="bm" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="120" y2="250"><stop offset="0" stop-color="#FCE3AC" stop-opacity=".62"/><stop offset=".5" stop-color="#FCE3AC" stop-opacity=".16"/><stop offset="1" stop-color="#FCE3AC" stop-opacity="0"/></linearGradient><path d="M${bx} ${by - 12}L0 90V400L${bx} ${by + 12}Z" fill="url(#bm)"/><radialGradient id="bh"><stop offset="0" stop-color="#FCE3AC" stop-opacity=".7"/><stop offset="1" stop-color="#FCE3AC" stop-opacity="0"/></radialGradient><circle cx="${bx}" cy="${by}" r="150" fill="url(#bh)"/>`
-const coastBack = (hour) => sheet({ box: COAST_BOX, body: (hour === 'night' ? nightSky(...COAST_BOX, 33, 150) + beam : co.sky()) + at(hour, co.farSea(), SHORE) })
-const coastFront = (hour) => sheet({ box: COAST_BOX, body: at(hour, co.nearSea() + co.hill() + co.tower(), SHORE) + at(hour, co.people(), { ...SHORE, hue: 0.76, level: 0.72, gamma: 1.45 }) })
+const coastBack = (hour) => sheet({ box: COAST_BOX, body: (hour === 'night' ? nightSky(...COAST_BOX, 33, 150) + beam : co.sky()) + at(hour, co.farSea(hour), SHORE) })
+const coastFront = (hour) => sheet({ box: COAST_BOX, body: at(hour, co.nearSea() + co.hill() + co.tower() + co.slope(), SHORE) + at(hour, co.people(), { ...SHORE, hue: 0.76, level: 0.72, gamma: 1.45 }) })
+
+// ── 1hack, one figure per place ───────────────────────────────────────
+const crowd = (places, draw, dark) => both((hour) => sheet({ box: cr.crowdBox(places), plain: true, body: at(hour, draw(places), dark) }))
 
 /** viewBox of each stage, shared by its art and its live layer. */
 export const boxes = { pasture: PASTURE_BOX, kitchen: KITCHEN_BOX, clinic: CLINIC_BOX, bench: BENCH_BOX, ares: ARES_BOX, coast: COAST_BOX }
 
-const both = (make) => ({ day: () => make('day'), night: () => make('night') })
 /** Out of focus behind the hero. Blurring it would cost a phone more than
     drawing the page, so it ships already blurred: `backdrop.mjs` renders
     these two to public/backdrop, and the OG image draws them itself. */
@@ -197,6 +201,8 @@ export const plates = {
   'shelf-mugs': shelf(of.mugs), 'shelf-leads': shelf(of.leads), 'shelf-clock': shelf(of.clock), 'shelf-phone': shelf(of.phone, SCREEN),
   'hall-back': both(hallBack), 'hall-front': both(hallFront),
   'coast-back': both(coastBack), 'coast-front': both(coastFront),
+  'crowd-2026': crowd(100, cr.came, { tint: [190, 196, 206], hue: 0.86, level: 1, gamma: 1.12, floor: [46, 50, 50] }),
+  'crowd-2027': crowd(1000, cr.toCome, { tint: [112, 126, 114], hue: 0.3, level: 0.42, gamma: 1.2 }),
   farmer: both(farmer), cook: both(cook), receptionist: both(receptionist),
   'clinic-back': { night: clinicBack }, 'clinic-front': { night: clinicFront },
   'ares-back': { night: aresBack }, 'ares-front': { night: aresFront },

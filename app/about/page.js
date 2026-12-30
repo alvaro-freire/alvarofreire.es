@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import Stage from '@/components/scenes/Stage'
 import SectionAxis from '@/components/SectionAxis'
 import { profile, identityLine } from '@/lib/profile'
@@ -60,6 +61,16 @@ const practice = [
 
 const community = [
   {
+    label: profile.community.name,
+    body: (
+      <>
+        {profile.community.role}. We connect talent, industry and research from A
+        Coruña, and in November 2026 we organized 1hack, a weekend of building with
+        AI. <Link href="/#community" className="link-primary">What we do</Link>
+      </>
+    ),
+  },
+  {
     label: 'Xuventude Mentoring Galicia',
     body: 'Mentor in Galicia’s youth mentoring program.',
   },
@@ -107,8 +118,8 @@ export default function About() {
               <p className="text-body">
                 What keeps me at it is the gap between a demo and something a farmer, a
                 cook or a receptionist uses on a Tuesday without thinking about it.
-                Outside of work I organize hackathons and mentor young professionals in
-                Galicia.
+                Outside of work I’m a founding member of The Atlantic Community, where
+                we organize 1hack, and I mentor young professionals in Galicia.
               </p>
             </div>
           </div>

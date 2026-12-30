@@ -1,17 +1,17 @@
 import './globals.css'
 import { ViewTransition } from 'react'
 import localFont from 'next/font/local'
-import Script from 'next/script'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import MotionObserver from '@/components/MotionObserver'
 import { getAllPosts } from '@/lib/posts'
 import { profile, metaDescription, sameAs } from '@/lib/profile'
 
-// Runs before first paint: applies a stored explicit theme override (so
-// there's no flash) and marks the document as JS-capable, which is what
-// gates every reveal animation in globals.css. System-default readers need
-// no JS for the theme: the CSS media query resolves before any script runs.
+// A plain inline script, which the parser runs before first paint. Not
+// next/script: its beforeInteractive only queues the code until Next's
+// runtime has loaded, and a stored theme would flash. It applies that theme
+// and marks the document as JS-capable, which is what gates every reveal in
+// globals.css. Without a stored theme the CSS media query is enough.
 const initScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){d.setAttribute('data-theme',t)}}catch(e){}})()`
 
 // All self-hosted and cut to what the site prints (app/fonts/subset.py):
@@ -106,6 +106,11 @@ const jsonLd = {
     addressRegion: profile.location.region,
     addressCountry: 'ES',
   },
+  memberOf: {
+    '@type': 'Organization',
+    name: profile.community.name,
+    url: profile.community.url,
+  },
   sameAs,
 }
 
@@ -129,9 +134,7 @@ export default function RootLayout({ children }) {
       className={`${archivo.variable} ${numerals.variable} ${instrumentSans.variable} ${splineSansMono.variable} antialiased`}
     >
       <body className="font-sans bg-background text-primary min-h-screen flex flex-col">
-        <Script id="theme-init" strategy="beforeInteractive">
-          {initScript}
-        </Script>
+        <script dangerouslySetInnerHTML={{ __html: initScript }} />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
