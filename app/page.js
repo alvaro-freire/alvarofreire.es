@@ -50,7 +50,7 @@ const production = [
     label: 'Slack agent',
     body: 'Innogando’s databases, asked in plain language from Slack.',
     result: 'minutes',
-    detail: 'per answered question. It was hours',
+    detail: 'to answer a question that took hours',
   },
   {
     art: 'phone',
@@ -183,7 +183,7 @@ export default function Home() {
             </p>
           </div>
           <div className="md:col-span-5 lg:col-span-4 lg:col-start-9 flex gap-5 items-start">
-            <Image src="/alvaro.jpg" alt="Álvaro Freire" width={112} height={112} className="shrink-0" />
+            <Image src="/alvaro.jpg" alt="Álvaro Freire" width={112} height={112} className="photo shrink-0" />
             <div>
               <p className="heading-3">{profile.name}</p>
               <p className="text-body-sm mt-1">
@@ -288,16 +288,24 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="container-wide pt-20 md:pt-32 grid gap-x-8 gap-y-10 md:grid-cols-12">
+        {/* Its hundred places, and the name behind the last row */}
+        <div className="stage stage-crowd mt-16 md:mt-24" data-reveal>
+          <div className="stage-art">
+            <div className="stage-name" translate="no"><h3>{community.event.name}</h3></div>
+            <Art className="crowd max-md:hidden" name="crowd-wide" />
+            <Art className="crowd md:hidden" name="crowd-tall" />
+          </div>
+        </div>
+        <div className="container-wide pt-10 pb-20 md:pt-16 md:pb-28 grid gap-x-8 gap-y-10 md:grid-cols-12">
           <div className="md:col-span-6">
-            <h3 className="heading-display">{community.event.name}</h3>
-            <p className="text-lead text-primary mt-4 md:mt-6">
+            <p className="text-lead text-primary">
               A weekend to build a product with AI. We organized it in November 2026,
               for people who write code and also for people who design, sell or run a
               business.
             </p>
+            <p className="mt-6"><Out href={community.event.url}>1hack.eu</Out></p>
           </div>
-          <div className="md:col-span-5 md:col-start-8 md:pt-4">
+          <div className="md:col-span-5 md:col-start-8">
             <h4>
               <span className="shelf-value"><span data-count="100">100</span> places</span>
               <span className="heading-3 block mt-3">13 and 14 November 2026</span>
@@ -311,17 +319,12 @@ export default function Home() {
               The next one is 5 to 7 November 2027: 48 hours, planned for more than
               1,000 people. The place isn’t announced yet.
             </p>
-            <p className="mt-6"><Out href={community.event.url}>1hack.eu</Out></p>
           </div>
-        </div>
-        <div className="crowd" aria-hidden="true" data-reveal>
-          <Art className="max-md:hidden" name="crowd-wide" />
-          <Art className="md:hidden" name="crowd-tall" />
         </div>
       </section>
 
       {/* 23:47, a clinic: night in both themes */}
-      <section id="aurasia" className="after-dark bg-background scroll-mt-16 max-md:pt-16">
+      <section id="aurasia" className="after-dark bg-background scroll-mt-16">
         <Stage place="clinic" box={boxes.clinic} hour="night" live={live.clinic}>
           <h2>{aurasia.name}</h2>
         </Stage>

@@ -59,7 +59,7 @@ app/
                        Trazea, The Atlantic Community + 1hack, Aurasia,
                        the three users, [Writing]
   not-found.js         404: the same cow, collar off
-  about/page.js        /about: photo to the edge of the page, bio, experience, how I work, community, education
+  about/page.js        /about: photo to the edge of the page, bio, the way so far (work and studies on one line), HackUDC, community, how I work
   work/page.js         /work: RUMI from above (the team, the platform), CoWtrol, agents and automation, Trazea, Aurasia, side projects
   blog/page.js         /blog: post listing (minimal placeholder while there are no posts)
   blog/[slug]/page.js  Blog post: generateStaticParams + MDXRemote + JSON-LD BlogPosting
@@ -102,7 +102,7 @@ app/icon.svg           Brand icon (ink square, yellow trace). The PNG app icons 
                        public/ (android-chrome-*, apple-touch-icon, favicon.ico) are
                        rendered from this file; regenerate them together if it changes
 public/
-  film/                Encoded film: wide.* (16:9) and tall.* (4:5, phones) in AV1/WebM and H.264/MP4, posters, captions.vtt
+  film/                Encoded film: wide.* (16:9) and tall.* (4:5, phones and upright tablets) in AV1/WebM and H.264/MP4, posters, captions.vtt
   photo, app icons, webmanifest
 audit-antes/, audit-despues/   Screenshot + Lighthouse audits (git-ignored, regenerate with Playwright)
 ```
@@ -136,7 +136,7 @@ Everything that asserts the current job, ventures, location and contact channels
 When the role changes:
 
 1. **`lib/profile.js`** — update `role`, `roleSince`, `company`, `ventures`, `nowMilestone`.
-2. **`app/about/page.js`** — the experience list is built from `profile` for the current role and ventures; close the previous role entry with an end date and past tense, add the new one on top. The bio prose is role-independent by design — verify it stays that way.
+2. **`app/about/page.js`** — `way` is built from `profile` for the current role and ventures. One stop per place, with every role held there in `dates` (newest first); `now: true` rings what still goes on. A new job goes on top, and the old one loses `now` and gets an end date. The bio prose is role-independent by design — verify it stays that way.
 3. **`app/page.js`** — there are five `milestones`, one under each cow's collar (`HERD` in `components/scenes/plates.mjs`; the column widths of `.milestones` are the collars' x). To add a fact, replace the oldest one; the last entry is "Now". `lib/film.js` and the film itself also state the role: if it changes, the film has to be re-rendered (`film/README.md`).
 4. **`app/work/page.js`** — close the CoWtrol period (`2022 to present`) if applicable. Case studies are already written as historical facts; the Aurasia entry is a *status* (in testing), not a result.
 5. Rebuild and regenerate: `npm run build` (the OG image is rebuilt automatically).
@@ -271,7 +271,9 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 | `art`, `art-auto` | component | Art layers: `<picture>` by system preference; the lazy day and night images after it take over under an explicit `data-theme` |
 | `live-*`                  | component | Data marks inside a scene: track, fix, halo, ring, read, screen |
 | `shelf`, `shelf-*`        | component | The four things on the shelf; `shelf-value` is the figure size, also used by 1hack |
-| `crowd`                   | component | 1hack: its hundred places as people, full-bleed, standing against the clinic's night |
+| `crowd`                   | component | 1hack: its hundred places as people, full-bleed, in front of the name (`.stage-crowd`) |
+| `way`, `way-lane`         | component | /about: one line down through every job and the degree, a stop per place, ringed while it goes on |
+| `photo`                   | component | Photographs lose some light in the dark theme (`--photo-light`, set with the color tokens) |
 | `three`, `three-*`        | component | The three users side by side with one line through them     |
 | `milestones`              | component | The five facts under the five collars                       |
 | `film`, `film-*`, `hero-*` | component | Player and hero (one frame, two layers)                    |
@@ -290,10 +292,10 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 
 ### The film and its player
 
-- Thirty seconds, two cuts: `wide` (16:9) and `tall` (4:5, chosen under 768px). Source, how to change it and how to swap the voice: `film/README.md`.
+- Thirty seconds, two cuts: `wide` (16:9) and `tall` (4:5, for windows that stand up: phones and upright tablets). `LYING` in `Film.js` and the `min-aspect-ratio` queries of `.film-*` ask the same question: change both. Source, how to change it and how to swap the voice: `film/README.md`.
 - `components/Film.js` renders no `<video>` source until play: nothing of the film is downloaded before the click. Without JS the play link opens the MP4.
 - On play the still closes to the picture's edges (`--cut-x`, `--cut-y`) and she walks to where the film's first frame has her (`CUTS` in `Film.js`: left, top and width of her drawing as fractions of the picture), so the video comes in over the same drawing. If the first frame of the film changes, measure those again: the box of `cow-body.png` after `renderAt(0)`, over the width of the composition.
-- The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still. Every step can be interrupted: her place is measured from the layout, never from a box that is mid-transition, and a pending return is cancelled by the next play. In full screen the picture fills the screen and the controls lie over its foot; they leave when the pointer rests (`data-awake`), the captions stay, in the picture's right corner because the film writes in the left one. From 1536×960 the picture and its axis outgrow the text column (`--wide`): the film should never get small because someone pressed play. A click anywhere on the controls leaves the focus on play, so space always pauses.
+- The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still. Every step can be interrupted: her place is measured from the layout, never from a box that is mid-transition, and a pending return is cancelled by the next play. In full screen the picture fills the screen and the controls lie over its foot; they leave when the pointer rests (`data-awake`), the captions stay, in the picture's right corner because the film writes in the left one. From 1536×960 the picture and its axis outgrow the text column (`--wide`): the film should never get small because someone pressed play. At rest the axis stands on that column, under the headline, and it changes place while it is faded out. A click anywhere on the controls leaves the focus on play, so space always pauses.
 - The transcript (`<details>`) and the VideoObject JSON-LD come from `lib/film.js`. Keep them in step with the narration (`film/audio/script.json`).
 - The page says the voice is synthetic. Keep saying it as long as it is.
 
@@ -311,13 +313,13 @@ The film's drawings are the site's illustrations, so there is one source for bot
 | `kitchen` | midday | hood light only | OCR brackets | home, Trazea |
 | `service` — the cook and the filled ticket | midday | hood light only | the row the scan filled | `/work`, Trazea |
 | `clinic` — window onto Ferrol | — | 23:47 (the demo's time), in both themes | — (phone light is a lamp, no UI) | home, Aurasia |
-| `reception` — the diary, the morning after | morning | evening | the booked line | `/work`, Aurasia |
+| `reception` — the diary, the morning after | morning | before closing: the clinic's own night window (`cl.outside()`), one lamp over the page | the booked line | `/work`, Aurasia |
 | `bench` — the assembly bench in Abadín | morning | bench lamp | three collar LEDs | `/work`, CoWtrol |
 | `farmer`, `cook`, `receptionist` | day | night | the line at hand height | home |
 | `hall` — a hackathon from the back row | working lights | screens and lamps | — | `/about`, HackUDC |
 | `coast` — Torre de Hércules, A Coruña | sunset | the lighthouse is lit | people come up as three tracks and leave as one | home, The Atlantic Community |
 | `shelf-*` — mugs, leads, clock, phone | day | night | — | home, "Built and running" |
-| `crowd-wide`, `crowd-tall` | the hundred places of 1hack, 25 or 10 to a row | same people, less light | — | home, 1hack |
+| `crowd-wide`, `crowd-tall` | the hundred places of 1hack, 25 or 10 to a row; no ground, they stand on the page, the name behind the last row | same people, less light | — | home, 1hack |
 | `ares` | — | night, in both themes | the track stops here | footer; `/contact`, as its opening |
 
 How they are built (`components/scenes/`):
@@ -357,7 +359,8 @@ An instrument doesn't fade in decoratively: it powers on, acquires signal and se
 | Section axis ticks draw left → right (`clip-path`) | `<SectionAxis />` | 520ms |
 | Numerals count up to the SSR value (`[data-count]`) | Home "Built and running" | 600ms, ease-out, `tabular-nums` |
 | Ticket, conversation and readout rows settle one by one (`.settle`); schematic lines come in, then go out (`clip-path`) | Inside a revealed figure | 260ms staggered / 640ms |
-| 1hack: the hall fills from the left (`clip-path`, 25 steps) | `.crowd` | 1100ms |
+| 1hack: the hall fills from the left (`clip-path`, 25 steps) while the name rises behind it | `.crowd` | 1100ms |
+| The way so far: the line goes on to the next stop (`clip-path`) | `.way` | 640ms |
 | Page transition: content crossfades and settles 4px, root (header, background) does not animate | `<ViewTransition default="vt-page">` in layout | 140ms out / 220ms in |
 | Theme switch crossfade (`html.theme-switching`) | Toggle click only | 200ms |
 | Micro: link underline offset, arrow nudges, icon rotate | Hover | 200ms |
@@ -368,6 +371,7 @@ Hard rules:
 - **Gating**: every hidden initial state lives under `html.js` **and** `@media (prefers-reduced-motion: no-preference)`. Without JS, with reduced motion, and for crawlers, everything is visible on first render. `MotionObserver` only ever *adds* attributes.
 - **Above the fold nothing is hidden**: `MotionObserver` marks elements already on screen at scan time `data-revealed="instant"` (no transition). Never put `data-reveal` on the hero or the `<h1>` — the LCP element must never start at `opacity: 0`.
 - **Only `transform`, `opacity`, `clip-path`, `stroke-dashoffset` and colors are animated.** No `will-change`, no `filter`, no animated `backdrop-filter`, no `transition: all`, no layout properties.
+- **A `clip-path` reveal needs both ends written**: `inset(…)` to `none` is not interpolable, so without a final `inset(0)` it snaps (three of these did, unnoticed: look at a frame halfway, not at the end).
 - **Reduced motion** kills all animation and smooth scroll globally (durations to 0.01ms, view transitions to `none`), and every live layer's default state is fully drawn.
 - **Next 16 note**: `data-scroll-behavior="smooth"` on `<html>` keeps client navigations jumping to top instead of smooth-scrolling through the whole page.
 - Adding a reveal: put `data-reveal` on the row/card and `style={{ '--i': i }}` for stagger (use `i % 3` on long lists so late rows don't wait). Nothing else is needed.

@@ -18,7 +18,7 @@ encoded files in `public/film/` and reuses the drawings in `art/`.
 | `audio/mix.py` | Voice + score → `assets/mix.wav`, `captions.vtt`, `timing.json` |
 | `audio/hear.py` | A local speech recognizer listens to the finished files: does it hear the words that were written? |
 | `index.html`, `film.css`, `film.js` | The composition, 1920×1080 |
-| `compositions/tall.html` | The phone cut, 1080×1350: same film, other framing |
+| `compositions/tall.html` | The upright cut (phones, tablets held upright), 1080×1350: same film, other framing |
 | `render.sh` | From all of the above to `public/film/` |
 
 ## Change something

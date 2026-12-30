@@ -103,7 +103,7 @@ export default function Work() {
         name="RUMI"
         place="fields"
         meta="Innogando, 2022 to present"
-        context="GPS collars used by thousands of farmers to monitor their cattle. I joined as an engineer when the whole company was ten people, and since 2026 I run the software team: nine people across product, data and infrastructure."
+        context="GPS collars used by thousands of farmers to monitor their cattle. I joined as an engineer in 2022, and since 2026 I run the software team: nine people across product, data and infrastructure."
         built="What the product stands on. A database migration in phases (InfluxDB to MongoDB to PostgreSQL) with zero downtime, CI/CD on GitHub Actions across every repo, and the move from SSH deploys to Kubernetes on GKE, with GitOps via ArgoCD and monitoring with Grafana and Prometheus."
         tech={['PostgreSQL', 'GitHub Actions', 'Kubernetes', 'ArgoCD', 'Grafana', 'Prometheus']}
         aside={
@@ -203,8 +203,7 @@ export default function Work() {
               title="Where it stands"
               items={[
                 `${aurasia.status[0].toUpperCase()}${aurasia.status.slice(1)}`,
-                'Processor contract signed before any pilot',
-                'Limits published too: no audio messages, no appointment reminders yet',
+                'Data processing agreement signed before any pilot',
               ]}
             />
           </>

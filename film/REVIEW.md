@@ -120,6 +120,14 @@ diary instead of through them, his name waits for the end of the sentence, two
 loose hairs follow the neck when she turns, more bits for the dark in the MP4s,
 and the credit under the player no longer jumps on the way out.
 
+## 8. The whole site, by someone new
+The film passed again inside a review of the site, with one thing for it: the
+man in Ares was the weakest drawing and the one seen most, at the end of the
+film and at the foot of every page. Mittens for hands, tubes for arms, light on
+the side away from the lamp, and feet that touched nothing. Drawn again: hands
+laid along the rail, elbows, pockets, curls, the lamp's light on the lamp's
+side, and a shadow under the shoes. Both cuts are rendered with him.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

@@ -174,7 +174,7 @@ const cook = (hour) => sheet({
 })
 const receptionist = (hour) => sheet({
   box: PERSON_BOX,
-  body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING) + cl.desk(cl.MORNING)) + g(1185, 441, 0.56, cl.agenda()) + figure(pe.receptionist), MORNING),
+  body: room(hour) + pool(hour, 1262, 240, 560) + pendant(hour, 1262, 210, 0.8) + inFrame(240, 80, cl.desk(HOURS[hour])) + at(hour, g(1185, 441, 0.56, cl.agenda()), PAPER) + her(hour),
 })
 
 // ── The same two rooms from further back, for the Work page ───────────
@@ -185,11 +185,27 @@ const service = (hour) => sheet({
   body: at(hour, inFrame(240, 80, ki.counter()), { ...STEEL, level: 0.4, hue: 0.55 }) + (hour === 'night' ? hood : '')
     + at(hour, g(...RAIL, ki.ticket() + filled) + g(560, 40, 1, pe.cook()), { ...STEEL, hue: 0.8, level: 0.8, gamma: 1.4, tint: [190, 164, 120] }),
 })
-// The morning after 23:47: she confirms what the agent left ready
-const MORNING = { tint: [128, 146, 184], hue: 0.72, level: 0.74, gamma: 1.55, keep: ['#F3C878'] }
+// The diary with the slot the agent offered at 23:47. By day it is the
+// morning after; by night, the same desk before closing: the clinic's own
+// window, and one lamp over the page
+const HOURS = { day: cl.MORNING, night: undefined }
+const HER = { tint: [140, 146, 172], hue: 0.84, level: 0.74, gamma: 1.5 }
+const PAPER = { tint: [206, 186, 148], hue: 0.8, level: 0.92, gamma: 1.2 }
+const room = (hour) => (hour === 'night' ? '<path d="M-100 -140h2100v1200h-2100z" fill="#2C3850"/>' + inFrame(240, 80, cl.outside() + cl.wall()) : inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING)))
+const pendant = (hour, x, y, k) => g(x, y, k, hour === 'night'
+  ? '<path d="M0 -600V-64" stroke="#141926" stroke-width="7"/><path d="M-96 0C-92 -44 -50 -68 0 -68C50 -68 92 -44 96 0Z" fill="#141926"/><path d="M-84 0H84C70 20 40 26 0 26C-40 26 -70 20 -84 0Z" fill="#FCE3AC"/>'
+  : '<path d="M0 -600V-64" stroke="#5F7C83" stroke-width="7"/><path d="M-96 0C-92 -44 -50 -68 0 -68C50 -68 92 -44 96 0Z" fill="#3F8C86"/><path d="M-96 0C-92 -44 -50 -68 0 -68C-30 -50 -44 -24 -46 0Z" fill="#2B6460"/><path d="M-84 0H84C70 14 40 18 0 18C-40 18 -70 14 -84 0Z" fill="#F4F3EA"/>')
+const pool = (hour, x, y, r) => (hour === 'night' ? `<radialGradient id="lp"><stop offset="0" stop-color="#F9DFA6" stop-opacity=".62"/><stop offset=".3" stop-color="#F9DFA6" stop-opacity=".24"/><stop offset="1" stop-color="#F9DFA6" stop-opacity="0"/></radialGradient><circle cx="${x}" cy="${y}" r="${r}" fill="url(#lp)"/>` : '')
+// The light already drawn on her hair and shoulder turns warm at night
+const WARM = { '#83BDB5': '#C9B98A', '#A2623C': '#9A6A44' }
+const her = (hour) => at(hour, hour === 'night' ? pe.receptionist().replace(/#83BDB5|#A2623C/g, (c) => WARM[c]) : pe.receptionist(), { ...HER, keep: Object.values(WARM) })
 const AGENDA = [1690, 412, 0.72] // standing on the counter
-const receptionBack = (hour) => sheet({ box: CLINIC_BOX, body: at(hour, inFrame(240, 80, cl.outsideDay() + cl.wall(cl.MORNING)), { ...MORNING, level: 0.5, hue: 0.6 }) })
-const receptionFront = (hour) => sheet({ box: CLINIC_BOX, body: at(hour, inFrame(240, 80, cl.desk(cl.MORNING, -420)) + g(...AGENDA, cl.agenda()) + g(560, -20, 1, pe.receptionist()), MORNING) })
+const LAMP = [1790, 262]
+const receptionBack = (hour) => sheet({ box: CLINIC_BOX, body: room(hour) + pool(hour, LAMP[0], LAMP[1] + 40, 760) + pendant(hour, ...LAMP, 1) })
+const receptionFront = (hour) => sheet({
+  box: CLINIC_BOX,
+  body: inFrame(240, 80, cl.desk(HOURS[hour], -420)) + at(hour, g(...AGENDA, cl.agenda()), PAPER) + g(560, -20, 1, her(hour)),
+})
 
 /** What each of them has been left ready: the lot on the ticket, the slot in the diary. */
 export const READY = [[RAIL, 70, 569], [AGENDA, 8, 212]].map(([[x, y, k], u, v]) => [Math.round(x + u * k), Math.round(y + v * k)])

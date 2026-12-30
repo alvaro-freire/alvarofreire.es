@@ -11,36 +11,55 @@ export const metadata = {
 
 const [aurasia, trazea] = profile.ventures
 
-const experience = [
+// One line through all of it, from now back to where it starts. `now` is what
+// still goes on; `at`, how far across its lane the line is there, in %.
+const way = [
   {
-    role: profile.role,
-    org: profile.company.name,
-    period: `${profile.roleSince} to present`,
-    body: 'Innogando makes RUMI, GPS collars used by thousands of farmers, from Abadín, Lugo. I run the software team: nine people across product, data and infrastructure, all working from one shared Claude Code setup.',
+    name: profile.company.name,
+    now: true,
+    at: 74,
+    dates: [
+      [profile.role, `${profile.roleSince} to present`],
+      ['Engineer', 'Jul 2022 to 2026'],
+    ],
+    body: [
+      'Innogando makes RUMI, GPS collars used by thousands of farmers, from Abadín, Lugo. I run the software team: nine people across product, data and infrastructure, all working from one shared Claude Code setup.',
+      'Before that, as an engineer, I built CoWtrol, the internal platform behind the operation. I also took the infrastructure from SSH deploys to Kubernetes on GKE with GitOps, and shipped the first agents and evals.',
+    ],
   },
   {
-    role: 'Engineer',
-    org: profile.company.name,
-    period: 'Jul 2022 to 2026',
-    body: 'Joined in July 2022 while still at university, when the whole company was ten people. Built CoWtrol, the internal platform behind the operation; took the infrastructure from SSH deploys to Kubernetes on GKE with GitOps; shipped the first agents and evals.',
+    name: aurasia.name,
+    now: true,
+    at: 26,
+    dates: [[aurasia.role ?? 'Building it', `${aurasia.since} to present`]],
+    body: [
+      `An AI WhatsApp receptionist for dental clinics in A Coruña and Ferrol: it answers outside business hours, proposes real slots, and hands every appointment to the staff to confirm. It’s ${aurasia.status}.`,
+    ],
   },
   {
-    role: null,
-    org: aurasia.name,
-    period: `${aurasia.since} to present`,
-    body: `An AI WhatsApp receptionist for dental clinics in A Coruña and Ferrol: it answers outside business hours, proposes real slots, and hands every appointment to the staff to confirm. It’s ${aurasia.status}.`,
+    name: trazea.name,
+    now: true,
+    at: 62,
+    dates: [[trazea.role, `${trazea.since} to present`]],
+    body: [
+      'Food traceability and APPCC records for hospitality kitchens. Backend, mobile apps in both app stores, OCR pipeline, site and billing. Live, not making money yet.',
+    ],
   },
   {
-    role: trazea.role,
-    org: trazea.name,
-    period: `${trazea.since} to present`,
-    body: 'Food traceability and APPCC records for hospitality kitchens. Backend, mobile apps in both app stores, OCR pipeline, site and billing. Favorable technical report from the Food Safety Service of the Xunta de Galicia. Live, not making money yet.',
+    name: 'Erasmus+',
+    at: 30,
+    dates: [['Universitatea de Vest din Timișoara, Romania', '2024']],
   },
   {
-    role: 'Software Engineer Intern',
-    org: 'Avansig',
-    period: 'Sep to Dec 2023',
-    body: 'Geospatial data processing and GIS tooling.',
+    name: 'Avansig',
+    at: 70,
+    dates: [['Software Engineer Intern', 'Sep to Dec 2023']],
+    body: ['Geospatial data processing and GIS tooling.'],
+  },
+  {
+    name: 'Computer Engineering',
+    at: 40,
+    dates: [['Universidade da Coruña', '2020 to 2024']],
   },
 ]
 
@@ -84,15 +103,6 @@ const community = [
   },
 ]
 
-const education = [
-  { period: '2020 to 2024', title: 'Computer Engineering', place: 'Universidade da Coruña' },
-  { period: '2024', title: 'Erasmus+', place: 'Universitatea de Vest din Timișoara, Romania' },
-]
-
-function Rows({ children }) {
-  return <div className="divide-y divide-border">{children}</div>
-}
-
 export default function About() {
   return (
     <>
@@ -101,7 +111,7 @@ export default function About() {
         <div className="container-wide pt-10 md:pt-20">
           <h1 className="heading-1">About</h1>
         </div>
-        <Image src="/alvaro.jpg" alt="Álvaro Freire" width={1276} height={1280} sizes="(min-width: 768px) 42vw, 100vw" priority className="block w-full max-md:my-8 md:absolute md:inset-y-0 md:right-0 md:w-[42%] md:h-full object-cover" />
+        <Image src="/alvaro.jpg" alt="Álvaro Freire" width={1276} height={1280} sizes="(min-width: 1200px) 46vw, 100vw" priority className="photo block w-full max-md:my-8 md:absolute md:inset-y-0 md:right-0 md:w-[42%] md:h-full object-cover" />
         <div className="container-wide md:mt-12 md:pb-20">
           <div className="md:w-1/2 max-w-[60ch] space-y-5">
             <p className="text-lead text-primary">
@@ -130,21 +140,35 @@ export default function About() {
 
       <section className="pb-20 md:pb-28">
         <div className="container-wide">
-          <SectionAxis label="Experience" />
-          <Rows>
-            {experience.map((e, i) => (
-              <article key={`${e.org}-${e.period}`} className="grid md:grid-cols-12 gap-x-8 gap-y-2 py-8 first:pt-0" data-reveal style={{ '--i': i }}>
-                <p className="mono-label md:col-span-3 pt-1.5">{e.period}</p>
-                <div className="md:col-span-9">
-                  <h3 className="heading-2">
-                    {e.org}
-                    {e.role && <span className="block font-sans font-normal text-body text-secondary mt-1">{e.role}</span>}
-                  </h3>
-                  <p className="text-body text-primary mt-3 max-w-[66ch]">{e.body}</p>
+          <SectionAxis label="Experience and education" />
+          <ol className="way">
+            {way.map((e, i) => (
+              <li key={e.name} data-now={e.now} data-reveal style={{ '--i': i % 3, '--at': `${e.at}%` }}>
+                <div className="way-lane" aria-hidden="true">
+                  {way[i + 1] && (
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <path d={`M${e.at} 0C${e.at} 46 ${way[i + 1].at} 54 ${way[i + 1].at} 100`} className="schematic-line" />
+                    </svg>
+                  )}
+                  <span />
                 </div>
-              </article>
+                <div>
+                  <h3>{e.name}</h3>
+                  {e.dates.map(([what, when]) => (
+                    <p key={what} className="text-body mt-2">
+                      <span className="text-primary">{what}</span>
+                      <span className="mono-label block">{when}</span>
+                    </p>
+                  ))}
+                </div>
+                {e.body && (
+                  <div className="space-y-4">
+                    {e.body.map((text) => <p key={text} className="text-body text-primary">{text}</p>)}
+                  </div>
+                )}
+              </li>
             ))}
-          </Rows>
+          </ol>
         </div>
       </section>
 
@@ -174,7 +198,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="pb-20 md:pb-28">
+      <section className="pb-24 md:pb-36">
         <div className="container-wide">
           <SectionAxis label="How I work" />
           <div className="grid md:grid-cols-3 gap-x-8 gap-y-10">
@@ -182,21 +206,6 @@ export default function About() {
               <div key={p.label} data-reveal style={{ '--i': i }}>
                 <h3 className="heading-3">{p.label}</h3>
                 <p className="text-body mt-2">{p.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="pb-24 md:pb-36">
-        <div className="container-wide">
-          <SectionAxis label="Education" />
-          <div className="grid gap-x-8 gap-y-8 md:grid-cols-3">
-            {education.map((e, i) => (
-              <div key={e.title} data-reveal style={{ '--i': i }}>
-                <h3 className="heading-3">{e.title}</h3>
-                <p className="text-body mt-1">{e.place}</p>
-                <p className="mono-label mt-1">{e.period}</p>
               </div>
             ))}
           </div>

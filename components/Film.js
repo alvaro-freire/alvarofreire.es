@@ -6,6 +6,10 @@ import { film } from '@/lib/film'
 const clock = (s) => `0:${String(Math.floor(s)).padStart(2, '0')}`
 const AV1 = 'video/webm; codecs="av01.0.08M.10, opus"'
 
+// The 16:9 cut wherever the window lies down, the 4:5 one where it stands up:
+// phones and tablets held upright. globals.css asks the same thing.
+const LYING = '(min-width: 768px) and (min-aspect-ratio: 1/1)'
+
 // Where she is in the first frame of each cut: left, top and width of her
 // drawing, as fractions of the picture's width
 const CUTS = {
@@ -78,7 +82,7 @@ export default function Film({ children }) {
   const play = (from) => {
     const v = video.current
     clearTimeout(end.current)
-    const cut = window.matchMedia('(max-width: 767px)').matches ? 'tall' : 'wide'
+    const cut = window.matchMedia(LYING).matches ? 'wide' : 'tall'
     if (!open) {
       // From where she stands in the layout, not from where a close still has her
       const cow = root.current.querySelector('.hero-cow')

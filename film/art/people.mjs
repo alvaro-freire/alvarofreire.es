@@ -86,24 +86,38 @@ export const receptionist = (k = 0, part) => {
   <path d="M452 700C440 830 436 960 436 1100M1068 700C1080 830 1084 960 1084 1100" stroke="${J.d}" stroke-width="7" fill="none" opacity="0.8"/>`)
 }
 
-/** Leaning on the railing, looking out. Local 420 × 760, feet at y = 750. */
+/** Leaning on the railing, looking out, the lamp on his left. Local 420 × 760, feet at y = 748. */
 export const me = (part) => {
-  const T = { a: '#E6EAEE', d: '#6F83A2', l: '#FFFFFF' }, P = { a: '#26314A', d: '#141B2C', l: '#46587E' }, H = { a: '#2B1D16', d: '#120B08', l: '#5A4133' }
+  const T = { a: '#DDE2E8', d: '#5F7396', l: '#FFF6E2' }, P = { a: '#2A3552', d: '#121929', l: '#53658C' }, H = { a: '#2B1D16', d: '#120B08', l: '#6B4C38' }
+  const K = { a: '#C38C70', d: '#66434A', l: '#EDC09A' }
   const r = rng(5)
   const curls = Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * 6.283, q = i % 2 ? 1 : 0.94; return [210 + Math.cos(a) * 62 * q + r() * 5, 96 + Math.sin(a) * 66 * q + r() * 5] })
-  const throat = `${shape('M182 150H238V206H182Z', '#B9836A', [lin('#6E4A48', 182, 200, 232, 160, 0.9)])}`
-  const skull = `${shape('M158 110c-14 -4 -16 18 -8 30c6 8 14 6 14 0ZM262 110c14 -4 16 18 8 30c-6 8 -14 6 -14 0Z', '#B9836A')}
-  ${shape(spline(curls, true, 1), H.a, [lin(H.d, 150, 150, 230, 80, 0.95), rad(H.l, 246, 62, 30, 26, 0.95)])}`
+  const throat = shape('M182 150H238V206H182Z', K.a, [lin(K.d, 240, 190, 192, 172, 0.95), lin(K.d, 0, 150, 0, 186, 0.7)])
+  // Curls as they turn: open rings, each one looking its own way
+  const lock = ([x, y, w, a]) => `<path d="M${-w} ${w * 0.3}C${-w} ${-w * 0.9} ${w * 0.9} ${-w} ${w} ${w * 0.1}C${w} ${w * 0.8} ${w * 0.1} ${w * 0.8} 0 ${w * 0.2}" transform="translate(${x} ${y}) rotate(${a})"/>`
+  const skull = `${shape('M158 110c-14 -4 -16 18 -8 30c6 8 14 6 14 0Z', K.a, [rad(K.l, 150, 118, 8, 14, 0.9)])}${shape('M262 110c14 -4 16 18 8 30c-6 8 -14 6 -14 0Z', K.a, [lin(K.d, 274, 132, 256, 112, 0.9)])}
+  ${shape(spline(curls, true, 1), H.a, [lin(H.d, 272, 150, 190, 84, 0.95), rad(H.l, 176, 62, 34, 34, 0.95)])}
+  <g stroke="${H.d}" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".8">${[[184, 62, 10, -20], [217, 48, 9, 30], [244, 70, 10, 70], [170, 94, 9, -60], [205, 86, 11, 160], [236, 104, 10, 20], [186, 124, 10, 200], [217, 130, 10, -30], [250, 132, 7, 90]].map(lock).join('')}</g>`
+  // His left hand, laid along the top of the rail: four fingers side by side,
+  // the little one nearest. The other is the same hand, seen in a mirror.
+  const FINGERS = [[50, 524, 15, 530], [48, 531, 6, 538], [50, 538, 9, 545], [56, 545, 21, 551]]
+  const hand = (lit) => `<g stroke-linecap="round" fill="none">${FINGERS.map(([x0, y0, x1, y1]) => `<path d="M${x0} ${y0}Q${(x0 + x1) / 2 - 4} ${y0 - 3} ${x1} ${y1}" stroke="${K.d}" stroke-width="14"/><path d="M${x0} ${y0 - 0.8}Q${(x0 + x1) / 2 - 4} ${y0 - 3.8} ${x1 + 0.6} ${y1 - 0.8}" stroke="${lit ? K.a : '#A87663'}" stroke-width="11"/>`).join('')}</g>
+  ${shape('M44 506C38 514 36 522 42 530C44 540 46 548 54 553C66 557 80 554 86 546C90 538 86 522 80 508Z', lit ? K.a : '#A87663', [lin(K.d, 0, 560, 0, 532, 0.8), ...(lit ? [rad(K.l, 48, 520, 16, 14, 0.9)] : [])])}`
+  // Upper arm, the elbow turned out, forearm down to the wrist
+  const ARM = 'M92 300C84 352 62 388 46 420C37 440 34 456 37 474C40 492 43 504 43 518Q62 526 82 516C82 498 85 482 90 464C96 444 122 392 136 330Z'
+  const arm = (lit) => `${shape(ARM, lit ? K.a : '#B27E67', lit ? [lin(K.d, 104, 470, 62, 446, 0.9), rad(K.l, 48, 430, 20, 70, 0.95), lin(K.d, 0, 330, 0, 372, 0.8)] : [lin(K.d, 34, 470, 96, 430, 0.95), lin(K.d, 0, 330, 0, 378, 0.9)])}<path d="M50 448q10 8 24 3" stroke="${K.d}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`
+  const mirror = (x) => `<g transform="translate(420 0) scale(-1 1)">${x}</g>`
+  const shoe = `<g transform="translate(6)">${shape('M128 716C124 726 120 734 119 742Q119 748 126 748H190Q196 748 196 741C196 730 194 722 192 714Z', '#DDE2E8', [lin(T.d, 200, 740, 140, 722, 0.85)])}<path d="M119 743H196" stroke="#8E9BB4" stroke-width="6"/><path d="M147 717v14h22v-14" fill="none" stroke="${T.d}" stroke-width="3.5"/></g>`
   const body = (between) => `
-  ${shape('M150 420C146 520 140 640 136 736H196C200 640 206 540 210 470C214 540 222 640 226 736H286C282 640 276 520 270 420Z', P.a, [lin(P.d, 136, 600, 230, 600, 0.95), rad(P.l, 274, 480, 30, 180, 0.8)])}
-  <path d="M130 734h70v18h-74q-4 -14 4 -18zM222 734h66q10 4 8 18h-74z" fill="#DDE2E8"/>
+  <ellipse cx="236" cy="748" rx="150" ry="13" fill="#0C1226" opacity=".55"/><ellipse cx="214" cy="748" rx="92" ry="7" fill="#070B18" opacity=".6"/>
+  ${shoe}${mirror(shoe)}
+  ${shape('M148 420C141 500 139 556 141 606C142 650 140 690 137 722Q164 732 193 724C195 690 198 650 201 616C205 570 208 530 210 486C212 530 215 570 219 616C222 650 225 690 227 724Q256 732 283 722C280 690 278 650 279 606C281 556 279 500 272 420Z', P.a, [lin(P.d, 300, 600, 214, 590, 0.95), lin(P.d, 208, 640, 170, 630, 0.95), rad(P.l, 142, 520, 22, 190, 0.95), rad(P.l, 226, 600, 12, 120, 0.55)])}
+  <path d="M210 446V490M160 462L163 502Q176 510 190 502L192 462ZM228 462L230 502Q244 510 257 502L260 462ZM150 612q18 9 40 3M232 614q20 7 38 0M146 710q22 8 42 2M233 711q22 7 42 0" stroke="${P.d}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
   ${between}
-  ${shape('M80 300C74 366 60 440 40 512C36 526 40 538 52 542C66 546 76 538 80 524C98 462 124 392 134 330Z', '#B9836A', [lin('#6E4A48', 30, 460, 116, 420, 0.95)])}
-  ${shape('M340 300C346 366 360 440 380 512C384 526 380 538 368 542C354 546 344 538 340 524C322 462 296 392 286 330Z', '#C9947A', [lin('#6E4A48', 296, 480, 366, 420, 0.7)])}
-  ${shape('M26 520C22 534 24 548 34 550H82C92 548 92 534 84 526C70 516 42 510 26 520Z', '#B9836A', [lin('#6E4A48', 24, 552, 70, 520, 0.9)])}
-  ${shape('M394 520C398 534 396 548 386 550H338C328 548 328 534 336 526C350 516 378 510 394 520Z', '#C9947A', [lin('#6E4A48', 340, 554, 380, 520, 0.7)])}
-  ${shape('M184 190C150 202 112 206 98 230C86 256 80 300 76 330C92 342 116 346 134 344L142 300L146 446H274L278 300L286 344C304 346 328 342 344 330C340 300 334 256 322 230C308 206 270 202 236 190C224 204 196 204 184 190Z', T.a, [lin(T.d, 80, 380, 250, 300, 0.95), rad(T.l, 292, 236, 60, 60, 0.9)])}
-  <path d="M142 300C146 276 144 262 140 250M278 300C274 276 276 262 280 250" stroke="${T.d}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>`
+  ${hand(true)}${mirror(hand(false))}${arm(true)}${mirror(arm(false))}
+  ${shape('M184 190C150 202 112 206 98 230C86 256 78 300 72 334C90 347 116 351 137 348L144 306L145 440Q210 454 275 440L276 306L283 348C304 351 330 347 348 334C342 300 334 256 322 230C308 206 270 202 236 190C224 204 196 204 184 190Z', T.a, [lin(T.d, 350, 360, 196, 296, 0.95), lin(T.d, 0, 456, 0, 392, 0.45), rad(T.l, 118, 232, 70, 56, 0.95)])}
+  <path d="M184 190C196 204 224 204 236 190L243 195C228 213 192 213 177 195Z" fill="${T.d}" opacity=".5"/>
+  <path d="M144 306C148 280 146 264 141 252M276 306C272 280 274 264 279 252M150 422q22 -6 36 -28M270 416q-22 -8 -36 -30" stroke="${T.d}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>`
   if (part) return part === 'head' ? throat + skull : body('')
   return `${body(throat)}
   ${skull}`
