@@ -137,7 +137,7 @@ Everything that asserts the current job, ventures, location and contact channels
 | `community` (`name`, `url`, `event`) | The Atlantic Community: home section, about (list), JSON-LD `memberOf`. No role in it is claimed |
 | `age` | About bio |
 | `channels[]` (`public` flag) | `/contact` and footer show `public: true` only; JSON-LD `sameAs` lists every http channel (Instagram is `public: false` on purpose: entity identity for machines, not a human contact channel) |
-| `why` | The closing statement on the home page: the sentence, then the film's last line, "That’s the test." |
+| `why` | The closing statement on the home page: the three people, and who the software is for. No riddle: Álvaro found "get through a busy Tuesday without noticing it" and "that's the test" weird |
 
 When the role changes:
 
@@ -349,7 +349,7 @@ All of it is real text, copied **verbatim** from the public product sites (auras
 - **`<WallTalk />`**: the Aurasia demo conversation, at reading size on the night, agent lines marked in signal yellow. It is in Spanish, as published, with one line in English (`gloss`) saying what happens in it. Home only: `/work` tells what the home page doesn't, it never repeats a figure from it.
 - **`<Readout />`**: a published record key by key (Aurasia's own column in its public comparison, limits included). In Spanish, as published, with an English line (`gloss`).
 - **`<Schematic />`**: inputs → hub → outputs for internal systems with nothing publishable (CoWtrol). Labels are HTML lists, only the lines are drawn.
-- **1hack** (home): dates, places and venue of 2026 from the event's own page; 2027 as announced on 1hack.eu. The drawing (stippled with two dot tiles, not masks: a hundred masks are too much for a phone) shows the **hundred places** the event offered, **not attendance**: no attendance figure is public. When 2027 happens, change the number (`crowd(cols)` draws a hundred) or keep the drawing and move the 2027 paragraph up. Update the copy if the site announces the location.
+- **1hack** (home): dates, places and venue of 2026 from the event's own page, confirmed by Álvaro, and so are the four sponsors; 2027 as announced on 1hack.eu. The drawing (stippled with two dot tiles, not masks: a hundred masks are too much for a phone) shows the **hundred places** the event offered, **not attendance**: no attendance figure is public. When 2027 happens, change the number (`crowd(cols)` draws a hundred) or keep the drawing and move the 2027 paragraph up. Update the copy if the site announces the location.
 - No product screenshots are shipped: the public landings only have HTML mockups, and a screenshot of a mockup is not evidence. If real, publishable app captures ever exist, add them as `next/image` with a reserved `aspect-ratio`, WebP ≤ 150 kB, callouts as HTML — never text baked into the image.
 
 ## Motion — "power on and settle"

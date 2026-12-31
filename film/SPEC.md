@@ -39,11 +39,11 @@ SHOTS:   (s)
          Each looks up at what is on their right.
   24.40  The three side by side, one line through them. It runs behind the
          people and moves with the plates, never over them. By 25.9 all three
-         are back at work, and the wall holds until 27: "they shouldn't even
-         notice it's there".
-  27.00  Ares, empty. The line crosses into it in one stroke, runs along the
-         quay on the ground and stops under the lamp. Only the coordinates are
-         written. The street lamp goes out. The fix stays.
+         are back at work, and the wall holds until 27: "I work on software for
+         people like them".
+  27.00  Ares, empty: "From a small town in Galicia." The line crosses into it
+         in one stroke, runs along the quay on the ground and stops under the
+         lamp. Only the coordinates are written. The street lamp goes out. The fix stays.
 VOICE:   two, English and Spanish, and the words in the picture follow. Humble:
          the users and the team come first, no name, no titles, no "I run".
          Peninsular Spanish.

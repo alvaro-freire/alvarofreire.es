@@ -1,8 +1,8 @@
 {
-  "note": "The film's narration, in both languages. `at` is seconds from the start of the film: each phrase starts on its picture (`at_es` where Spanish needs its own). A voice is an ElevenLabs id; `take` picks one of its readings (the seed), for the whole language. `say_en` spells a name the way it sounds.",
+  "note": "The film's narration, in both languages. `at` is seconds from the start of the film: each phrase starts on its picture (`at_es` where Spanish needs its own). A voice is an ElevenLabs id; `take` picks one of its readings (the seed), for the whole language, and `again` a second reading from one line to the end, which leaves the first as it was. `say_en` spells a name the way it sounds.",
   "voices": {
-    "en": { "name": "Warren", "id": "7QN34D2r3hCNwbOYIeK0", "take": 3 },
-    "es": { "name": "Aaron Abad", "id": "t9LRTh3y1ioN00e9wsNh", "take": 2 }
+    "en": { "name": "Warren", "id": "7QN34D2r3hCNwbOYIeK0", "take": 3, "again": { "from": "them", "take": 4 } },
+    "es": { "name": "Aaron Abad", "id": "t9LRTh3y1ioN00e9wsNh", "take": 2, "again": { "from": "them", "take": 3 } }
   },
   "lines": [
     {"id": "cow", "at": 0.85, "en": "This cow wears a GPS collar.", "es": "Esta vaca lleva un collar GPS."},
@@ -16,7 +16,7 @@
     {"id": "farmer", "at": 21.36, "en": "A farmer.", "es": "Un ganadero."},
     {"id": "cook", "at": 22.3, "en": "A cook.", "es": "Una cocinera."},
     {"id": "recep", "at": 23.2, "at_es": 23.3, "en": "A receptionist.", "es": "Una recepcionista."},
-    {"id": "tuesday", "at": 24.6, "at_es": 24.8, "en": "On a busy Tuesday, they shouldn’t even notice it’s there.", "es": "Un martes cualquiera, no deberían ni notarlo."},
-    {"id": "test", "at": 28.05, "en": "That’s the test.", "es": "De eso se trata."}
+    {"id": "them", "at": 24.6, "at_es": 24.8, "en": "I work on software for people like them.", "es": "Trabajo en software para gente como ellos."},
+    {"id": "town", "at": 27.6, "at_es": 27.9, "en": "From a small town in Galicia.", "es": "Desde un pueblo de Galicia."}
   ]
 }

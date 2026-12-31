@@ -67,16 +67,16 @@
       "text": "A receptionist."
     },
     {
-      "id": "tuesday",
+      "id": "them",
       "start": 24.6,
-      "end": 27.245,
-      "text": "On a busy Tuesday, they shouldn’t even notice it’s there."
+      "end": 26.743,
+      "text": "I work on software for people like them."
     },
     {
-      "id": "test",
-      "start": 28.05,
-      "end": 29.183,
-      "text": "That’s the test."
+      "id": "town",
+      "start": 27.6,
+      "end": 29.41,
+      "text": "From a small town in Galicia."
     }
   ],
   "es": [
@@ -147,16 +147,16 @@
       "text": "Una recepcionista."
     },
     {
-      "id": "tuesday",
+      "id": "them",
       "start": 24.8,
-      "end": 27.225,
-      "text": "Un martes cualquiera, no deberían ni notarlo."
+      "end": 26.525,
+      "text": "Trabajo en software para gente como ellos."
     },
     {
-      "id": "test",
-      "start": 28.05,
-      "end": 28.759,
-      "text": "De eso se trata."
+      "id": "town",
+      "start": 27.9,
+      "end": 28.999,
+      "text": "Desde un pueblo de Galicia."
     }
   ]
 }

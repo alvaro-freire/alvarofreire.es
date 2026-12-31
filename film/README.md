@@ -64,7 +64,10 @@ The readings in use are in `audio/takes/`: rebuilding the film asks for nothing
 and costs nothing.
 
 To change a voice, a word or just the reading, edit `audio/script.json` (`id`,
-`take` is any number, `say_en` spells a name the way it sounds) and:
+`take` is any number, `say_en` spells a name the way it sounds) and run what
+follows. If only the end changes and the rest is good, `again` reads from one
+line on and leaves the first reading alone: the last two lines are read that
+way.
 
 ```bash
 python film/audio/voice.py          # asks ElevenLabs only for what changed
@@ -96,8 +99,8 @@ matter more than the microphone. The time is the most each line can take.
 | A farmer. | Un ganadero. | 0.9 s |
 | A cook. | Una cocinera. | 0.8 s |
 | A receptionist. | Una recepcionista. | 1.4 s |
-| On a busy Tuesday, they shouldn’t even notice it’s there. | Un martes cualquiera, no deberían ni notarlo. | 3.2 s |
-| That’s the test. | De eso se trata. | 1.5 s |
+| I work on software for people like them. | Trabajo en software para gente como ellos. | 3.0 s |
+| From a small town in Galicia. | Desde un pueblo de Galicia. | 1.7 s |
 
 ```bash
 python film/audio/voice.py en --take <file>     # or es

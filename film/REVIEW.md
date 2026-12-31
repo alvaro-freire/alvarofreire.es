@@ -185,6 +185,13 @@ The phone buzzes more quietly under "Aurasia is still being tested", and in
 English the sentence about the team starts a little earlier, so it ends as its
 "10+" leaves.
 
+## 11. Álvaro: the voices stay, the ending goes
+"On a busy Tuesday, they shouldn't even notice it's there. That's the test" was
+"weird and makes no sense", and he is right: nobody had said what "it" was or
+who was testing. Every reviewer had let it through. The last two lines now say
+what the last two pictures show: who the software is for, and where it is made.
+Same two voices, and the other eleven lines are the same recording.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

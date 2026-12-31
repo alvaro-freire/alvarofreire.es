@@ -6,6 +6,9 @@ Narration, in English and in Spanish.
 
 The voices are ElevenLabs'. Each reads its whole script in one go, the way a
 person would, and the reading is cut where the service says each line starts.
+When only the end of the script changes, `again` in script.json asks for a
+second reading from that line on, given the lines before it for the tone, and
+the first one stays as it is.
 Readings are kept in takes/: a new one is asked for (and paid for) only when a
 line, the voice or its `take` changes in script.json. ELEVENLABS_API_KEY is
 needed then, unless a proxy adds the key. A recording needs what hear.py needs,
@@ -30,11 +33,19 @@ def lines(lang):
 
 
 def reading(lang, said):
-    """The whole script in one take, and when each character of it starts and ends."""
-    voice, text = SCRIPT["voices"][lang], "\n\n".join(l["say"] for l in said)
-    body = json.dumps({"text": text, "model_id": "eleven_multilingual_v2", "seed": voice["take"],
+    """The whole script in one take, or in two: up to a line, and `again` from there."""
+    voice = SCRIPT["voices"][lang]; again = voice.get("again")
+    if not again: return part(lang, voice, voice["take"], said, [])
+    k = [l["id"] for l in said].index(again["from"])
+    return part(lang, voice, voice["take"], said[:k], []) | part(f"{lang}-again", voice, again["take"], said[k:], said[:k])
+
+
+def part(name, voice, seed, said, before):
+    """Some lines read in one go, cut where the service says each of them starts."""
+    text, context = ("\n\n".join(l["say"] for l in x) for x in (said, before))
+    body = json.dumps({"text": text, **({"previous_text": context} if context else {}), "model_id": "eleven_multilingual_v2", "seed": seed,
                        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": True, "speed": 1.0}}).encode()
-    of, f = hashlib.sha1(voice["id"].encode() + body).hexdigest()[:10], TAKES / lang
+    of, f = hashlib.sha1(voice["id"].encode() + body).hexdigest()[:10], TAKES / name
     if not f.with_suffix(".json").exists() or json.loads(f.with_suffix(".json").read_text())["of"] != of:
         req = urllib.request.Request(
             f"https://api.elevenlabs.io/v1/text-to-speech/{voice['id']}/with-timestamps?output_format=pcm_48000",

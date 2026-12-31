@@ -265,6 +265,9 @@ export default function Home() {
               that plants trees: help it find funding calls in time.
             </p>
             <p className="text-body mt-4">
+              Innogando, Barkibu, The Agile Monkeys and RevenueCat sponsored it.
+            </p>
+            <p className="text-body mt-4">
               The next one is planned for 5 to 7 November 2027.
             </p>
           </div>
@@ -298,8 +301,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* A Tuesday */}
-      <section id="tuesday" className="pt-20 md:pt-32 pb-20 md:pb-32 scroll-mt-16">
+      {/* Who it is for */}
+      <section id="people" className="pt-20 md:pt-32 pb-20 md:pb-32 scroll-mt-16">
         <div className="container-wide">
           <h2 className="heading-1 max-sm:text-[2.125rem]! lg:text-[min(4.2vw,3.875rem)]!">
             <span className="block text-balance">{profile.why[0]}</span>{' '}
