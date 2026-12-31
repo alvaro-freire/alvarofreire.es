@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import Film from '@/components/Film'
 import Art from '@/components/scenes/Art'
 import Stage from '@/components/scenes/Stage'
@@ -17,48 +16,36 @@ import { aurasiaDemo, trazeaScan } from '@/lib/evidence'
 const [aurasia, trazea] = profile.ventures
 const { community } = profile
 
-// Five milestones, one under each cow's collar (HERD in scenes/plates.mjs)
-const milestones = [
-  { year: '2022', fact: 'Joined Innogando, then 10 people' },
-  { year: '2025', fact: 'From SSH deploys to Kubernetes' },
-  { year: '2026', fact: 'Head of Software' },
-  { year: '2026', fact: 'Trazea in both app stores' },
-  { year: 'Now', fact: profile.nowMilestone },
+// What each of the five collars has to say, one under each (HERD in scenes/plates.mjs)
+const readings = [
+  { key: 'Users', fact: 'Thousands of farmers' },
+  { key: 'Made in', fact: 'Abadín, Lugo' },
+  { key: 'Team', fact: 'More than ten engineers, hardware and software' },
+  { key: 'Releases', fact: 'Several times a day. In 2022, once a week' },
+  { key: 'Database', fact: 'Replaced twice, without stopping the service' },
 ]
 
 // One thing on the shelf per project (film/art/office.mjs)
-const production = [
+const running = [
   {
     art: 'mugs',
-    label: 'Team tooling',
-    body: 'The Claude Code setup we share at Innogando: context files, skills, hooks, subagents.',
-    result: '10',
-    suffix: '+',
-    count: 10,
-    detail: 'engineers using it daily',
-  },
-  {
-    art: 'leads',
-    label: 'n8n ops',
-    body: 'Lead-classifying chatbot for an insurance brokerage (Chatwoot + n8n), plus a nightly qualification job.',
-    result: '1,000',
-    suffix: '+',
-    count: 1000,
-    detail: 'qualified leads',
+    label: 'One Claude Code setup for the team',
+    body: 'Context files, skills, hooks and subagents, kept in Innogando’s repositories. The engineers use it every day.',
   },
   {
     art: 'clock',
-    label: 'Slack agent',
-    body: 'Innogando’s databases, asked in plain language from Slack.',
-    result: 'minutes',
-    detail: 'to answer a question that took hours',
+    label: 'Questions to the data, from Slack',
+    body: 'Anyone at Innogando asks in plain language and has an answer in minutes, with the query it ran. It used to take hours.',
   },
   {
     art: 'phone',
-    label: 'WhatsApp agent',
-    body: 'Innogando’s customer support after hours. Hands over to a person when it isn’t sure.',
-    result: 'live',
-    detail: 'with real customers',
+    label: 'Support after hours, on WhatsApp',
+    body: 'An agent answers Innogando’s customers when the office is closed. When it isn’t sure, it hands over to a person.',
+  },
+  {
+    art: 'leads',
+    label: 'Enquiries at an insurance brokerage',
+    body: 'A chatbot sorts them as they arrive and a job qualifies them every night. More than 1,000 so far.',
   },
 ]
 
@@ -104,7 +91,7 @@ export default function Home() {
 
   return (
     <>
-      {/* One of my users, looking at you. Press play and she starts the film. */}
+      {/* She wears the collar. Press play and she starts the film. */}
       <Film>
         <Art className="hero-sky" name="valley" eager />
         <div className="hero-words">
@@ -116,7 +103,9 @@ export default function Home() {
               </span>
             ))}
           </h1>
-          <p className="hero-role">{profile.role} at {profile.company.name}, GPS collars for cattle.</p>
+          <p className="hero-role">
+            GPS collars for cattle at {profile.company.name}. On my own time, {trazea.name} and {aurasia.name}.
+          </p>
           <a href="/film/wide.mp4" data-film-play className="hero-play">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
             <span className="leading-tight">
@@ -148,70 +137,49 @@ export default function Home() {
         <Stage place="pasture" box={boxes.pasture} live={live.pasture}>
           <h2>RUMI</h2>
         </Stage>
-        <dl className="milestones">
-          {milestones.map((m, i) => (
-            <div key={m.fact} data-reveal style={{ '--i': i + 1 }}>
-              <dt className="font-mono text-caption text-primary">{m.year}</dt>
+        <dl className="readings">
+          {readings.map((m, i) => (
+            <div key={m.key} data-reveal style={{ '--i': i + 1 }}>
+              <dt className="font-mono text-caption text-primary">{m.key}</dt>
               <dd className="text-caption text-secondary">{m.fact}</dd>
             </div>
           ))}
         </dl>
-        <div className="container-wide pt-12 pb-16 md:pt-16 md:pb-24 grid gap-x-8 gap-y-10 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <p className="text-lead text-primary">
-              RUMI is a GPS collar for cattle, used by thousands of farmers and made
-              by Innogando in Abadín, Lugo. More than ten engineers build the software.
-            </p>
-            <p className="text-body mt-6 max-w-[58ch]">
-              When I joined we deployed once a week. Now it’s several times a day, and
-              the database has been replaced twice without stopping the service.{' '}
-              <Link href="/work#rumi" className="link-primary">How we got there</Link>
-            </p>
-          </div>
-          <div className="md:col-span-5 lg:col-span-4 lg:col-start-9 flex gap-5 items-start">
-            <Image src="/alvaro.jpg" alt="Álvaro Freire" width={112} height={112} className="photo shrink-0" />
-            <div>
-              <p className="heading-3">{profile.name}</p>
-              <p className="text-body-sm mt-1">
-                I write software at{' '}
-                <a href={profile.company.url} target="_blank" rel="noopener noreferrer" className="link-primary">
-                  {profile.company.name}
-                </a>
-                . On my own time, Trazea and Aurasia. I live in {profile.location.town},
-                on the Galician coast.{' '}
-                <Link href="/about" className="link-primary">More about me</Link>
-              </p>
-            </div>
-          </div>
+        <div className="container-wide pt-12 pb-16 md:pt-16 md:pb-24 grid gap-x-8 gap-y-6 md:grid-cols-12">
+          <p className="text-lead text-primary md:col-span-6">
+            A GPS collar for cattle, made by{' '}
+            <a href={profile.company.url} target="_blank" rel="noopener noreferrer" className="link-primary">
+              {profile.company.name}
+            </a>
+            . The cow wears it, and the farmer sees on a phone where she is.
+          </p>
+          <p className="text-body md:col-span-5 md:col-start-8">
+            I work on the software: what it runs on, and the tools Innogando uses
+            around it.{' '}
+            <Link href="/work#rumi" className="link-primary">How it was built</Link>
+          </p>
         </div>
       </section>
 
       {/* What runs there */}
       <section id="in-production" className="pb-20 md:pb-28 scroll-mt-24">
         <div className="container-wide">
-          <SectionAxis label="Built and running" />
+          <SectionAxis label="Also running" />
           <div className="shelf">
-            {production.map((item, i) => (
+            {running.map((item, i) => (
               <article key={item.label} data-reveal style={{ '--i': i }}>
                 <Art className="shelf-art" name={`shelf-${item.art}`} />
                 <div className="shelf-text">
-                  <p>
-                    <span className="shelf-value">
-                      {item.count ? <span data-count={item.count}>{item.result}</span> : item.result}
-                      {item.suffix}
-                    </span>
-                    <span className="block text-body-sm text-primary mt-2">{item.detail}</span>
-                  </p>
-                  <h3 className="heading-3 mt-5">{item.label}</h3>
-                  <p className="text-body-sm mt-1">{item.body}</p>
+                  <h3 className="heading-3">{item.label}</h3>
+                  <p className="text-body-sm mt-2">{item.body}</p>
                 </div>
               </article>
             ))}
           </div>
           <p className="text-lead text-primary mt-16 md:mt-20 max-w-[44ch]" data-reveal>
-            The longest-running one is CoWtrol, since 2022: Innogando’s internal
-            platform for stock, orders, assembly and support. It replaced five or
-            more disconnected tools. <Link href="/work#cowtrol" className="link-primary">How it was built</Link>
+            And CoWtrol, since 2022: the platform Innogando runs its stock, orders,
+            assembly and support on. It replaced five or more separate tools.{' '}
+            <Link href="/work#cowtrol" className="link-primary">How it was built</Link>
           </p>
         </div>
       </section>
@@ -224,25 +192,25 @@ export default function Home() {
         <div className="container-wide pb-20 md:pb-28 grid gap-x-8 gap-y-12 md:grid-cols-12">
           <div className="md:col-span-7 pt-10 md:pt-14">
             <p className="text-lead text-primary">
-              A cook photographs the supplier’s label and the food safety record
-              (APPCC) fills itself.
+              A cook takes a photo of the supplier’s label, and the food safety
+              record (APPCC) fills itself.
             </p>
             <p className="text-body mt-6 max-w-[58ch]">
-              I co-founded it in {trazea.since}: backend, iOS and Android apps, site and
-              billing.
+              I work on the backend, the iOS and Android apps, the reading of the
+              labels, the site and the billing.
             </p>
             <div className="mt-8">
               <Facts
                 items={[
-                  'OCR measured against real label photos',
+                  'The reading is measured against photos of real labels',
                   'Favorable technical report from the Food Safety Service of the Xunta de Galicia',
-                  'Pilot running in real venues',
+                  'In both app stores, with a pilot running in real venues',
                 ]}
               />
             </div>
             <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
               <Out href={trazea.url}>trazea.es</Out>
-              <Link href="/work#trazea" className="link-primary text-body">The case study</Link>
+              <Link href="/work#trazea" className="link-primary text-body">How it was built</Link>
             </p>
           </div>
           <Ticket title="Registro" {...trazeaScan} className="md:col-span-5 lg:col-span-4 lg:col-start-9 md:-mt-[7vw] relative" />
@@ -260,15 +228,13 @@ export default function Home() {
         </Stage>
         <div className="container-wide pt-10 md:pt-16 grid gap-x-8 gap-y-6 md:grid-cols-12">
           <p className="text-lead text-primary md:col-span-6">
-            An association in A Coruña that connects talent, companies and research.
-            I’m one of its founding members.
+            An association in A Coruña that organizes tech events.
           </p>
           <div className="md:col-span-5 md:col-start-8">
             <p className="text-body">
-              What we do is organize events: we put those people in the same room and
-              give them something to make together. The team has more than 20 years of
-              communities and events behind it. What I bring is three editions of
-              HackUDC, the student hackathon I’ve organized with GPUL.
+              We want talent, companies and research from here to meet, so we put them
+              in the same room with something to make together. One of the events is
+              1hack.
             </p>
             <p className="mt-6"><Out href={community.url}>atlantic.community</Out></p>
           </div>
@@ -285,9 +251,8 @@ export default function Home() {
         <div className="container-wide pt-10 pb-20 md:pt-16 md:pb-28 grid gap-x-8 gap-y-10 md:grid-cols-12">
           <div className="md:col-span-6">
             <p className="text-lead text-primary">
-              A weekend to build a product with AI. We organized it in November 2026,
-              for people who write code and also for people who design, sell or run a
-              business.
+              A weekend to build a product with AI, for people who write code and for
+              people who design, sell or run a business.
             </p>
             <p className="mt-6"><Out href={community.event.url}>1hack.eu</Out></p>
           </div>
@@ -297,13 +262,13 @@ export default function Home() {
               <span className="heading-3 block mt-3">13 and 14 November 2026</span>
             </h4>
             <p className="text-body mt-2">
-              At the Facultade de Informática in A Coruña, with GPUL and AGASOL,
-              Galicia’s association of free software companies. One challenge came from
-              Reforesta, an NGO that plants trees: help it find funding calls in time.
+              At the Facultade de Informática in A Coruña, with two free software
+              associations, GPUL and AGASOL. One challenge came from Reforesta, an NGO
+              that plants trees: help it find funding calls in time.
             </p>
             <p className="text-body mt-4">
-              The next one is 5 to 7 November 2027: 48 hours, planned for more than
-              1,000 people. The place isn’t announced yet.
+              The next one is planned for 5 to 7 November 2027, for more than 1,000
+              people.
             </p>
           </div>
         </div>
@@ -322,14 +287,14 @@ export default function Home() {
             </p>
             <p className="text-body mt-6">
               It offers the slots that are really free and leaves the appointment
-              ready. I’m building it now, and it’s {aurasia.status}.
+              ready for the team to confirm. It’s {aurasia.status}.
             </p>
             <div className="mt-8">
-              <Facts items={['Only for clinics in A Coruña and Ferrol', 'Public comparison against 7 competitors', 'EU-only data, messages deleted after 30 days']} />
+              <Facts items={['Only for clinics in A Coruña and Ferrol', 'Introduces itself as an AI, and a person can take over in one tap', 'Data stays in the EU, messages are deleted after 30 days']} />
             </div>
             <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
               <Out href={aurasia.url}>aurasia.es</Out>
-              <Link href="/work#aurasia" className="link-primary text-body">The case study</Link>
+              <Link href="/work#aurasia" className="link-primary text-body">How it works</Link>
             </p>
           </div>
           <WallTalk {...aurasiaDemo} className="md:col-span-6 md:col-start-7" />

@@ -182,6 +182,7 @@ def whoosh(t, sec, g, lo=300, hi=2600, pan=(-.6, .6), seed=1):
     p = (np.interp(u, [0, 1], pan) + 1) * np.pi / 4; x = x * env[:, None] * np.stack([np.cos(p), np.sin(p)], 1); put("fx", x / np.abs(x).max(), t, g)
 
 tone("A5 D6", T["collar"], .75)
+tone("A5 D6", T["phone"], .5, .1)
 for i, t in enumerate(T["fixes"]): tone(["D5", "E5", "F#5", "A5", "B5", "D6", "E6", "F#6"][i], t, .30, -.6 + 1.2 * i / 8)
 whoosh(T["pullback"], 1.5, .10, 180, 1400, (0, 0), 2); whoosh(T["to_kitchen"], .8, .26, seed=3); whoosh(T["nightfall"], 1.1, .13, 160, 1200, seed=4); whoosh(T["to_ares"], .9, .16, 200, 1500, seed=5); whoosh(T["line_out"], .95, .07, 500, 3200, (.1, .8), 6)
 # shutter: two short clicks
@@ -199,7 +200,7 @@ for i, t in enumerate(T["people"]): tone(["B5", "C#6", "D6"][i], t + .2, .5, .15
 tone("A5 D6 F#6", T["home"], .5, .1)
 # the sea at Ares, and a light switch
 sea = load(drum["sea"][0]); sea = signal.sosfilt(signal.butter(2, 2600, "low", fs=SR, output="sos"), sea[: int(4.6 * SR)], axis=0); u = np.linspace(0, 1, len(sea))
-put("fx", sea / np.abs(sea).max() * (np.minimum(1, u / .22) * np.minimum(1, (1 - u) / .2))[:, None], 25.9, .13)
+put("fx", sea / np.abs(sea).max() * (np.minimum(1, u / .22) * np.minimum(1, (1 - u) / .2))[:, None], T["to_ares"], .13)
 x = noise(.02, 900, 5000, 60) * np.exp(-np.arange(int(.02 * SR)) / (.0035 * SR))[:, None]; put("fx", x / np.abs(x).max(), T["lights_out"], .16, .4)
 # morning air under the first ten seconds
 air = noise(11, 200, 900, 9); u = np.linspace(0, 11, len(air)); air *= (np.minimum(1, u / .5 + .5) * np.clip((10.6 - u) / 1.5, 0, 1) * (.75 + .25 * np.sin(u * 1.7)))[:, None]; put("fx", air / np.abs(air).max(), 0, .035)

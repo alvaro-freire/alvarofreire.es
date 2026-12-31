@@ -21,8 +21,7 @@
   --color-signal-rgb: 232 185 49;       /* ear-tag yellow — constant across themes */
   --color-border-rgb: 220 223 214;      /* grid */
   --color-surface-rgb: 255 255 255;
-  --photo-light: 1;                     /* a photo is daylight too: night takes some of it, */
-  --photo-dusk: 0;                      /* and more of the room than of the face */
+  --photo-light: 1;                     /* a photo is daylight too: night takes some of it */
 
   /* Code panel — always a dark instrument readout, independent of theme */
   --color-code-bg-rgb: 20 23 15;
@@ -61,7 +60,6 @@ body:has(.contact) {
     --color-border-rgb: 42 47 39;
     --color-surface-rgb: 26 30 22;
     --photo-light: 0.88;
-    --photo-dusk: 0.62;
   }
 }
 
@@ -74,7 +72,6 @@ body:has(.contact) {
   --color-border-rgb: 42 47 39;
   --color-surface-rgb: 26 30 22;
   --photo-light: 0.88;
-  --photo-dusk: 0.62;
 }
 
 /* ------------------------------------------------------------------ */
@@ -702,15 +699,15 @@ body:has(.contact) {
     text-underline-offset: 0.14em;
   }
 
-  /* The pasture's five facts, each hanging from its cow's collar */
-  .milestones {
+  /* The pasture’s five facts, each hanging from its cow's collar */
+  .readings {
     @apply container-wide grid grid-cols-2 gap-x-6 gap-y-5 pt-6;
 
     > div { @apply border-l-2 border-signal pl-3; }
   }
 
   @media (min-width: 768px) {
-    .milestones {
+    .readings {
       @apply max-w-none px-0 gap-0 pt-0;
       /* Column lines sit at the collars' x: 13.7, 30.3, 50, 69.6 and 89.6% */
       grid-template-columns: 16.6vw 19.7vw 19.6vw 20vw 0;
@@ -732,7 +729,7 @@ body:has(.contact) {
 
   /* Too narrow for the last two side by side: hers hangs lower, on a longer line */
   @media (min-width: 768px) and (max-width: 1199px) {
-    .milestones {
+    .readings {
       > div:nth-child(4) { @apply max-w-none; }
 
       > div:last-child {
@@ -765,12 +762,6 @@ body:has(.contact) {
   }
 
   .photo { filter: brightness(var(--photo-light)); }
-
-  .photo-room::after {
-    content: '';
-    @apply absolute inset-0;
-    background: radial-gradient(ellipse 62% 58% at 52% 34%, transparent 36%, rgb(16 19 15 / var(--photo-dusk)));
-  }
 
   /* The way so far, on /about: the same line, down the years. Each stop has
      its own place across the lane, and what still goes on is ringed. */
@@ -1005,7 +996,7 @@ body:has(.contact) {
   }
 
   .film-chapters li {
-    @apply absolute top-3;
+    @apply absolute top-3 last:right-0 last:left-auto!;
   }
 
   .film-chapters button {
@@ -1127,7 +1118,7 @@ body:has(.contact) {
     --color-secondary-rgb: 84 90 82;
     @apply relative text-primary px-7 pt-9 pb-10;
     background-color: light-dark(rgb(252 251 246), rgb(222 218 206));
-    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 18px 100% repeat-x;
   }
 
   .ticket-row {

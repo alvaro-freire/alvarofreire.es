@@ -63,11 +63,14 @@ const inFrame = (ox, oy, body) => `<g transform="translate(${-ox} ${-oy})">${bod
 const LIGHTS = { night: '<g fill="#F3C878"><path d="M444 690h9v11h-9zM478 690h9v11h-9zM548 696h7v8h-7z"/></g>' }
 
 // Kind, ground x, ground y, size, facing left, coat. The last five stand
-// under the five milestones of the home page: their collars are the waypoints.
+// over the five readings of the home page: their collars are the waypoints.
 export const HERD = [
   ['stand', 1156, 742, 0.115, 0, 0], ['graze', 800, 752, 0.12, 1, 1], ['stand', 1560, 700, 0.1, 1, 0],
   ['stand', -62, 1040, 0.6, 0, 0], ['lie', 352, 1012, 0.54, 0, 2], ['stand', 846, 962, 0.45, 0, 1], ['graze', 1544, 1088, 0.8, 1, 0], ['stand', 1972, 934, 0.44, 1, 1],
 ]
+// The farmer, among them: where he stands, and the phone in his hand
+const FARMER = [1196, 1016, 0.35]
+export const HIS_PHONE = pe.FIELD_PHONE.map((v, i) => Math.round(FARMER[i] + (v - [210, 748][i]) * FARMER[2]))
 const UNIT = { stand: [508, 190], graze: [494, 296], lie: [508, 322] }
 /** Where a cow's collar sits, in frame space: the live layer lights it. */
 export const collarOf = ([kind, x, y, k, left]) => {
@@ -87,7 +90,7 @@ const moon = '<mask id="cr"><path d="M1700 60h300v240h-300z" fill="#000"/><circl
 const pastureFront = (hour) => sheet({
   box: PASTURE_BOX,
   body: at(hour, inFrame(440, 80, pa.ridgePlate() + pa.rotorPlate() + pa.fog(hour === 'night' ? 0.4 : 0.95) + pa.midPlate()) + HERD.slice(0, 3).map(animal).join('') + inFrame(440, 80, pa.nearPlate() + pa.groundPlate()), LAND)
-    + (LIGHTS[hour] ?? '') + at(hour, HERD.slice(3).map(animal).join(''), COAT),
+    + (LIGHTS[hour] ?? '') + at(hour, HERD.slice(3).map(animal).join('') + g(FARMER[0] - 210 * FARMER[2], FARMER[1] - 748 * FARMER[2], FARMER[2], pe.farmerOut()), COAT),
 })
 
 // ── The same land from above, with what moves on it ───────────────────
@@ -142,7 +145,7 @@ const aresFront = () => sheet({
   box: ARES_BOX,
   body: inFrame(240, 80, ar.shore() + ar.water()) + glints() + inFrame(240, 80, ar.pier())
     + [['#B9503C', '#E4E1DC', 560, 770], ['#3E6C8C', '#D9D3C6', 820, 800], ['#D9D3C6', '#B9503C', 300, 800]].map(([hull, cabin, x, y]) => g(x + 10, y + 40, 1, ar.boat(hull, cabin))).join('')
-    + inFrame(240, 80, ar.village() + ar.lampGlow() + ar.promenade() + ar.rail() + ar.lamp()) + g(331, 346, 0.9, pe.me()),
+    + inFrame(240, 80, ar.village() + ar.lampGlow() + ar.promenade() + ar.rail() + ar.lamp()),
 })
 
 // ── The bench in Abadín ───────────────────────────────────────────────

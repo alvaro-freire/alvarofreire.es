@@ -117,6 +117,6 @@ if __name__ == "__main__":
         for a, b in zip(times, times[1:] + [{"id": "the end", "start": TOTAL - 0.5}]):
             if a["end"] > b["start"] - 0.03: print(f"!! {lang} {a['id']} runs {a['end'] - b['start']:+.2f} s into {b['id']}")
         sf.write(BUILD / f"voice.{lang}.wav", out, SR); timing[lang] = times
-        vtt = "WEBVTT\n\n" + "\n\n".join(f"{stamp(t['start'])} --> {stamp(min(t['end'] + 0.25, n['start'] if n else TOTAL))}\n{t['text']}" for t, n in zip(times, times[1:] + [None]))
+        vtt = "WEBVTT\n\n" + "\n\n".join(f"{stamp(t['start'])} --> {stamp(min(t['end'] + 0.25, n['start'] - 0.05 if n else TOTAL))}\n{t['text']}" for t, n in zip(times, times[1:] + [None]))
         (HERE / f"captions.{lang}.vtt").write_text(vtt + "\n")
     kept.write_text(json.dumps(timing, indent=2, ensure_ascii=False) + "\n")

@@ -198,7 +198,7 @@ export default function Film({ children }) {
   const onTrack = (el) => {
     if (!el) return
     el.track.mode = 'hidden' // the line under the picture shows them, not the picture
-    el.track.oncuechange = () => setCue(el.track.activeCues?.[0]?.text ?? '')
+    el.track.oncuechange = () => setCue([...(el.track.activeCues ?? [])].at(-1)?.text ?? '') // the newest, where two meet
   }
 
   return (
@@ -250,8 +250,8 @@ export default function Film({ children }) {
               {film.chapters.map((c, i) => (
                 <li key={c.at} style={{ left: `${(c.at / film.seconds) * 100}%` }}>
                   <button type="button" aria-current={i === chapter ? 'step' : undefined} onClick={() => play(c.at)}>
-                    <span className="max-lg:hidden">{c.label}</span>
-                    <span className="lg:hidden">{c.short}</span>
+                    <span lang={lang} className="max-lg:hidden">{c[lang][0]}</span>
+                    <span lang={lang} className="lg:hidden">{c[lang][1]}</span>
                     <span className="sr-only">, play from {clock(c.at)}</span>
                   </button>
                 </li>
@@ -265,7 +265,7 @@ export default function Film({ children }) {
             </button>
             <p className="film-time"><span ref={time}>0:00</span> / {clock(film.seconds)}</p>
             <p className="film-line" aria-hidden={open}>
-              <span lang={open ? lang : undefined}>{open ? captions && cue : 'Drawn, scored and animated in code. The voices are synthetic.'}</span>
+              <span lang={open ? lang : undefined}>{open ? captions && cue : 'The voices are synthetic.'}</span>
             </p>
             <div className="film-keys">
               <div role="group" aria-label="Voice" className="flex">
@@ -306,9 +306,9 @@ export default function Film({ children }) {
           <summary className="mono-label cursor-pointer w-fit hover:text-primary py-1">Read the film instead</summary>
           <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
             {film.transcript.map((moment) => (
-              <li key={moment.en}>
-                <p className="text-body-sm">{moment.seen}</p>
-                <p lang={lang} className="text-body text-primary mt-1">“{moment[lang]}”</p>
+              <li key={moment.said.en} lang={lang}>
+                <p className="text-body-sm">{moment.seen[lang]}</p>
+                <p className="text-body text-primary mt-1">“{moment.said[lang]}”</p>
               </li>
             ))}
           </ol>

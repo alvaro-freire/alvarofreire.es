@@ -5,7 +5,7 @@ import { profile, publicChannels, email } from '@/lib/profile'
 
 export const metadata = {
   title: 'Contact',
-  description: `Where to find Álvaro Freire: ${publicChannels.map((c) => c.label).join(', ')}.`,
+  description: `By email, or on ${publicChannels.filter((c) => c !== email).map((c) => c.label).join(', ')}.`,
 }
 
 /**
@@ -23,8 +23,8 @@ export default function Contact() {
       <section className="container-wide pt-10 md:pt-16 grid md:grid-cols-12 gap-x-8 gap-y-10">
         <div className="md:col-span-5">
           <p className="text-lead text-primary max-w-[34ch]">
-            If you’re building something similar, or want to talk about anything on
-            this site, write to me. Email is the reliable channel.
+            If you have a question about anything here, or work on something like
+            it, write to me.
           </p>
           <p className="mono-label mt-6">
             {profile.location.town}, {profile.location.region}, {profile.location.country}. {profile.location.tz}

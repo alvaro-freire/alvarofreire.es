@@ -63,18 +63,14 @@ export const metadata = {
       'application/rss+xml': '/rss.xml',
     },
   },
+  // No title or description here: each page then shares its own
   openGraph: {
-    title: 'Álvaro Freire',
-    description,
-    url: 'https://alvarofreire.es',
     siteName: 'Álvaro Freire',
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Álvaro Freire',
-    description,
   },
   robots: {
     index: true,

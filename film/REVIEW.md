@@ -143,6 +143,24 @@ it, and a narrator who said both. He was right, and it is a better film:
   to the other in the same second.
 - The products are said as they are said in Galicia, in both languages.
 
+## 10. Álvaro watches it again
+"The Spanish should be from Spain. The cow is not the user, the farmer is. The
+engineers do the software and the hardware." Three facts, and a reviewer who
+hadn't seen it before found the rest:
+- **The farmer is in the picture.** He was named at second three and seen at
+  second twenty-one. Now he steps out from behind her when the voice says who
+  the user is, and the yellow line goes from her collar to the phone in his hand.
+- **Hardware and software**, said and written, in both languages.
+- **Another Spanish voice.** The first one was labelled Spanish, and its c and z were
+  often an s. This one was chosen by measuring that (see README, The voice).
+- **Nobody stands in Ares.** The man at the railing was Álvaro, and he had the
+  last three seconds under a street lamp. The three people who use it have
+  them now: they hold until 27 s, and the film ends on the place.
+- The quiet lines at the end were under the music: every line now has at least
+  11 dB over it. The four rows of the ticket are written as they are said.
+- On phones: the kitchen shows the tin and the phone at once, the line is the
+  same between each two people, and the bell isn't cut by the edge.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

@@ -1,161 +1,161 @@
 {
   "en": [
     {
-      "id": "user",
+      "id": "cow",
       "start": 0.85,
-      "end": 2.069,
-      "text": "This is one of our users."
+      "end": 2.71,
+      "text": "This cow wears a GPS collar."
     },
     {
-      "id": "collar",
-      "start": 2.95,
-      "end": 4.332,
-      "text": "She wears a GPS collar."
+      "id": "user",
+      "start": 3.05,
+      "end": 4.308,
+      "text": "The user is the farmer."
     },
     {
       "id": "team",
-      "start": 4.75,
-      "end": 6.701,
-      "text": "More than ten of us write its software."
+      "start": 4.8,
+      "end": 7.387,
+      "text": "More than ten of us build it, hardware and software."
     },
     {
       "id": "where",
-      "start": 7.9,
-      "end": 9.73,
-      "text": "So her farmer knows where she is."
+      "start": 8.05,
+      "end": 10.102,
+      "text": "And the farmer knows where each one is."
     },
     {
       "id": "cooks",
-      "start": 10.75,
-      "end": 12.793,
+      "start": 10.66,
+      "end": 12.621,
       "text": "Trazea is for cooks."
     },
     {
       "id": "label",
-      "start": 12.95,
-      "end": 15.515,
+      "start": 12.9,
+      "end": 15.721,
       "text": "One photo of the label, and the record fills itself."
     },
     {
       "id": "aurasia",
-      "start": 16.1,
-      "end": 17.978,
+      "start": 16.04,
+      "end": 18.037,
       "text": "Aurasia is still being tested."
     },
     {
       "id": "whatsapp",
-      "start": 18.1,
-      "end": 20.932,
+      "start": 18.28,
+      "end": 21.112,
       "text": "It answers a dental clinic’s WhatsApp when nobody can."
     },
     {
       "id": "farmer",
       "start": 21.36,
-      "end": 22.078,
+      "end": 22.088,
       "text": "A farmer."
     },
     {
       "id": "cook",
       "start": 22.3,
-      "end": 22.953,
+      "end": 22.904,
       "text": "A cook."
     },
     {
       "id": "recep",
       "start": 23.2,
-      "end": 24.189,
+      "end": 24.226,
       "text": "A receptionist."
     },
     {
       "id": "tuesday",
-      "start": 24.5,
-      "end": 27.354,
+      "start": 24.6,
+      "end": 27.223,
       "text": "On a busy Tuesday, they shouldn’t even notice it’s there."
     },
     {
       "id": "test",
-      "start": 27.75,
-      "end": 28.754,
+      "start": 28.05,
+      "end": 29.124,
       "text": "That’s the test."
     }
   ],
   "es": [
     {
-      "id": "user",
+      "id": "cow",
       "start": 0.85,
-      "end": 2.505,
-      "text": "Es una de nuestras usuarias."
+      "end": 2.515,
+      "text": "Esta vaca lleva un collar GPS."
     },
     {
-      "id": "collar",
-      "start": 2.95,
-      "end": 4.345,
-      "text": "Lleva un collar GPS."
+      "id": "user",
+      "start": 2.92,
+      "end": 4.425,
+      "text": "El usuario es el ganadero."
     },
     {
       "id": "team",
-      "start": 4.75,
-      "end": 6.902,
-      "text": "Lo programamos más de diez ingenieros."
+      "start": 4.8,
+      "end": 7.729,
+      "text": "Más de diez ingenieros hacemos el hardware y el software."
     },
     {
       "id": "where",
-      "start": 7.9,
-      "end": 10.226,
-      "text": "Así, el ganadero sabe dónde está."
+      "start": 8.05,
+      "end": 9.785,
+      "text": "Y el ganadero sabe dónde está cada una."
     },
     {
       "id": "cooks",
       "start": 10.75,
-      "end": 12.718,
+      "end": 12.282,
       "text": "Trazea es para cocinas."
     },
     {
       "id": "label",
-      "start": 12.95,
-      "end": 15.798,
-      "text": "Una foto, y el registro se rellena solo."
+      "start": 12.9,
+      "end": 15.548,
+      "text": "Una foto de la etiqueta, y el registro se rellena solo."
     },
     {
       "id": "aurasia",
-      "start": 16.0,
-      "end": 18.034,
+      "start": 16.1,
+      "end": 17.707,
       "text": "Aurasia aún está en pruebas."
     },
     {
       "id": "whatsapp",
-      "start": 18.28,
-      "end": 21.198,
+      "start": 18.1,
+      "end": 20.443,
       "text": "Contesta el WhatsApp de la clínica cuando nadie puede."
     },
     {
       "id": "farmer",
       "start": 21.36,
-      "end": 22.197,
+      "end": 22.06,
       "text": "Un ganadero."
     },
     {
       "id": "cook",
-      "start": 22.36,
-      "end": 23.332,
+      "start": 22.3,
+      "end": 23.117,
       "text": "Una cocinera."
     },
     {
       "id": "recep",
-      "start": 23.42,
-      "end": 24.701,
+      "start": 23.3,
+      "end": 24.383,
       "text": "Una recepcionista."
     },
     {
       "id": "tuesday",
-      "start": 24.85,
-      "end": 27.661,
+      "start": 24.8,
+      "end": 26.934,
       "text": "Un martes cualquiera, no deberían ni notarlo."
     },
     {
       "id": "test",
-      "start": 27.85,
-      "end": 28.839,
+      "start": 28.05,
+      "end": 28.807,
       "text": "De eso se trata."
     }
   ]

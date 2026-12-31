@@ -6,7 +6,7 @@
  */
 import { spline } from '@/film/art/lib.mjs'
 import { COWS, collarAt } from '@/film/art/fields.mjs'
-import { boxes, HERD, collarOf, READ, CLINIC_PHONE, COLLARS, READY } from '@/components/scenes/plates.mjs'
+import { boxes, HERD, HIS_PHONE, collarOf, READ, CLINIC_PHONE, COLLARS, READY } from '@/components/scenes/plates.mjs'
 
 const Fix = ({ x, y, k = 1, i = 0, now }) => (
   <g className="live-fix" style={{ '--i': i }}>
@@ -16,20 +16,20 @@ const Fix = ({ x, y, k = 1, i = 0, now }) => (
   </g>
 )
 
-// Five cows, five milestones: the track runs through their collars
+// From collar to collar to the phone in the farmer's hand, and on behind him
 const waypoints = HERD.slice(3).map(collarOf)
 const [first] = waypoints
 const last = waypoints[waypoints.length - 1]
-const track = spline([
-  [boxes.pasture[0] - 20, first[1] + 60], first, [260, 1030], waypoints[1], [700, 900], waypoints[2], [1130, 930], waypoints[3], [1660, 940], last,
-], false, 0.72).replace(/\.\d+/g, '')
+const track = [
+  [[boxes.pasture[0] - 20, first[1] + 60], first, [260, 1030], waypoints[1], [700, 900], waypoints[2], [1010, 930], HIS_PHONE],
+  [[HIS_PHONE[0] + 92, HIS_PHONE[1] + 36], waypoints[3], [1660, 940], last],
+].map((points) => spline(points, false, 0.72).replace(/\.\d+/g, ''))
 
 export const pasture = (
   <>
-    <path d={track} className="live-track" pathLength="100" />
-    {waypoints.map(([x, y], i) => (
-      <Fix key={x} x={Math.round(x)} y={Math.round(y)} i={i} now={i === waypoints.length - 1} />
-    ))}
+    {track.map((d) => <path key={d} d={d} className="live-track" pathLength="100" />)}
+    {waypoints.map(([x, y], i) => <Fix key={x} x={Math.round(x)} y={Math.round(y)} i={i} />)}
+    <Fix x={HIS_PHONE[0]} y={HIS_PHONE[1]} k={0.8} i={5} now />
   </>
 )
 

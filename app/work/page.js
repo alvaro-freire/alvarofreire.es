@@ -10,7 +10,7 @@ import { aurasiaComparison } from '@/lib/evidence'
 export const metadata = {
   title: 'Work',
   description:
-    'What I’ve built: the platform behind RUMI, CoWtrol, Trazea and Aurasia, plus the agents and the automation around them.',
+    'RUMI, CoWtrol, Trazea and Aurasia, and the agents and automation around them: the problem, how each one was built, and where it stands.',
 }
 
 const [aurasia, trazea] = profile.ventures
@@ -29,12 +29,12 @@ function Marks({ title, items }) {
 }
 
 /**
- * One case study: a stage with the name in it, then what was there before
- * and what got built. `aside` is the other column (evidence, what can be
+ * One case study: a stage with the name in it, then what the problem was
+ * and what his part in it is. `aside` is the other column (evidence, what can be
  * said about it today); `below` spans both. The home page shows the same
  * products in use; here the places are seen after the work is done.
  */
-function CaseStudy({ id, name, place, first, meta, context, built, tech, link, aside, below }) {
+function CaseStudy({ id, name, place, first, meta, context, part = 'My part', built, tech, link, aside, below }) {
   return (
     <section id={id} className="scroll-mt-16">
       <Stage place={place} box={boxes[place]} live={live[place]} first={first}>
@@ -47,7 +47,7 @@ function CaseStudy({ id, name, place, first, meta, context, built, tech, link, a
             <p className="text-lead text-primary mt-3">{context}</p>
           </div>
           <div>
-            <h3 className="heading-3">What I built</h3>
+            <h3 className="heading-3">{part}</h3>
             <p className="text-body mt-2">{built}</p>
           </div>
           <p className="mono-label">{tech.join(', ')}</p>
@@ -67,19 +67,19 @@ function CaseStudy({ id, name, place, first, meta, context, built, tech, link, a
 const agents = [
   {
     label: 'Slack agent',
-    body: 'An agent that answers natural-language questions over Innogando’s internal databases, in Slack, built with Hermes. Questions that meant asking an engineer and waiting hours are answered in minutes, with the query visible for auditing.',
+    body: 'Anyone at Innogando can ask the internal databases a question in Slack, in plain language. What used to mean finding an engineer and waiting hours takes minutes, and the query is there to check. Built with Hermes.',
   },
   {
     label: 'WhatsApp agent',
-    body: 'A support agent for Innogando’s customers outside business hours, answering from a knowledge base built out of real tickets and escalating to a human when it is not confident. Live with real customers.',
+    body: 'Answers Innogando’s customers outside business hours, from a knowledge base made out of real tickets. When it isn’t confident, it hands over to a person.',
   },
   {
-    label: 'Team tooling',
-    body: 'A shared Claude Code setup used daily by more than ten engineers at Innogando: shared context files (CLAUDE.md, AGENTS.md), skills, hooks, slash commands and subagents, tuned to the team’s repos and conventions.',
+    label: 'Claude Code, shared',
+    body: 'The engineering team at Innogando works from one setup: context files (CLAUDE.md, AGENTS.md), skills, hooks, commands and subagents, written for its repositories and maintained like the rest of the code.',
   },
   {
     label: 'n8n automation',
-    body: 'A lead-classification chatbot (Chatwoot + n8n) for an insurance brokerage, plus a nightly qualification pipeline running unattended. More than 1,000 qualified leads so far.',
+    body: 'For an insurance brokerage: a chatbot that sorts enquiries (Chatwoot and n8n) and a job that qualifies the leads every night. More than 1,000 so far.',
   },
 ]
 
@@ -90,8 +90,8 @@ export default function Work() {
         <div className="container-wide grid gap-x-8 gap-y-5 md:grid-cols-12 md:items-end">
           <h1 className="heading-1 md:col-span-6">Work</h1>
           <p className="text-lead md:col-span-6 text-primary max-w-[40ch]">
-            What was there before, what I built, and what changed. Numbers where
-            the numbers are real, status where they aren’t yet.
+            What each thing is for, which part of it is mine, and where it stands
+            today.
           </p>
         </div>
       </section>
@@ -103,16 +103,16 @@ export default function Work() {
         name="RUMI"
         place="fields"
         meta="Innogando, 2022 to present"
-        context="GPS collars used by thousands of farmers to monitor their cattle. I joined as an engineer in 2022; today there are more than ten of us across product, data and infrastructure."
-        built="What the product stands on. A database migration in phases (InfluxDB to MongoDB to PostgreSQL) with zero downtime, CI/CD on GitHub Actions across every repo, and the move from SSH deploys to Kubernetes on GKE, with GitOps via ArgoCD and monitoring with Grafana and Prometheus."
-        tech={['PostgreSQL', 'GitHub Actions', 'Kubernetes', 'ArgoCD', 'Grafana', 'Prometheus']}
+        context="A GPS collar that thousands of farmers use to monitor their cattle. More than ten engineers build it, hardware and software."
+        built="The software, and mostly what it runs on: two database migrations without stopping the service, automatic tests and releases in every repository, and the move from deploying by hand over SSH to Kubernetes."
+        tech={['InfluxDB to MongoDB to PostgreSQL', 'GitHub Actions', 'Kubernetes on GKE', 'ArgoCD', 'Grafana', 'Prometheus']}
         aside={
           <p data-reveal>
             <span className="numeral block">
-              <s className="block text-[0.42em] leading-none text-secondary decoration-[0.06em] mb-[0.12em]">weekly</s>
-              daily
+              <s className="block text-[0.42em] leading-none text-secondary decoration-[0.06em] mb-[0.12em]">one a week</s>
+              several<br />a day
             </span>
-            <span className="mono-label block mt-6 text-primary!">deploys: from once a week to<br />several times a day</span>
+            <span className="mono-label block mt-6 text-primary!">releases, in 2022 and now</span>
           </p>
         }
       />
@@ -123,14 +123,15 @@ export default function Work() {
         name="CoWtrol"
         place="bench"
         meta="Innogando, 2022 to present"
-        context="Behind RUMI there are collars to assemble, orders to ship and farmers to answer. All of it ran on five or more disconnected tools: spreadsheets for stock, a CRM nobody updated, chat threads for support."
-        built="An internal platform that covers the whole operation (stock, orders, assembly, support and account management), integrated with RUMI, Holded CRM, WhatsApp Business and Telegram. Real-time stock valuation, low-stock alerts, and order-delay detection."
+        context="Behind RUMI there are collars to assemble, orders to ship and farmers to answer. That ran on five or more separate tools: spreadsheets for the stock, a CRM nobody updated, chats for support."
+        part="What it does"
+        built="The platform that replaced them: stock, orders, assembly, support and accounts in one place. It keeps the value of the stock up to date, and warns when something runs low or an order is late."
         aside={<Marks title="What changed" items={[
-          'Replaced 5+ disconnected tools with one system',
-          'Sales stopped doing manual data entry: the CRM syncs automatically',
-          'Automated inventory tracking ended manual stock counts',
+          'One system instead of five or more',
+          'Nobody in sales copies data by hand: the CRM syncs itself',
+          'No more counting stock by hand',
         ]} />}
-        tech={['Flutter', 'FastAPI', 'PostgreSQL', 'WhatsApp Business API', 'Telegram Bot API', 'Holded CRM']}
+        tech={['Flutter', 'FastAPI', 'PostgreSQL']}
         below={
           <Schematic
             inputs={['RUMI collars', 'Holded CRM', 'WhatsApp Business', 'Telegram']}
@@ -159,19 +160,19 @@ export default function Work() {
         id="trazea"
         name={trazea.name}
         place="service"
-        meta={`${trazea.role}, ${trazea.since} to present`}
+        meta={`${trazea.since} to present`}
         link={{ href: trazea.url, label: 'trazea.es' }}
-        context="Spanish food safety regulation (APPCC) requires restaurants, bars and bakeries to keep traceability records. Most small businesses still do it on paper: slow, error-prone, and painful when an inspector asks for it."
-        built="The whole product, with AI tooling in the loop at every step: a FastAPI + PostgreSQL backend, Expo/React Native apps for iOS and Android, authentication, an OCR pipeline that reads expiry dates and supplier lot numbers from label photos, an Astro marketing site, and billing."
+        context="Food safety rules in Spain (APPCC) ask restaurants, bars and bakeries to keep traceability records. Most small places still do it on paper, and it shows when an inspector asks for them."
+        built="The backend, the iOS and Android apps, the OCR that reads lot numbers and expiry dates from a photo of the label, the site and the billing."
         tech={['Expo', 'React Native', 'FastAPI', 'PostgreSQL', 'OCR', 'Astro', 'Docker']}
         aside={
           <>
             <div>
               <h3 className="heading-3">How the reading is measured</h3>
               <p className="text-body mt-2">
-                Before trusting the OCR with a food safety record I built a benchmark
-                for it. It’s scored against photographs taken in real kitchens, with
-                glare, angles and curved labels, not against clean scans.
+                A wrong lot number in a food safety record is worse than an empty one,
+                so the OCR has its own benchmark: photos taken in real kitchens, with
+                glare, bad angles and curved labels.
               </p>
             </div>
             <Marks
@@ -191,10 +192,11 @@ export default function Work() {
         id="aurasia"
         name={aurasia.name}
         place="reception"
-        meta={`${aurasia.verb} since ${aurasia.since}`}
+        meta={`${aurasia.since} to present`}
+        part="How it works"
         link={{ href: aurasia.url, label: 'aurasia.es' }}
-        context="Dental clinics lose the patients who write at 21:30 or on a Saturday: nobody answers until the clinic opens, and by then many have booked elsewhere."
-        built="An AI receptionist on WhatsApp for dental clinics in A Coruña and Ferrol. It answers outside business hours and when the phone is busy, proposes real slots from the clinic’s calendar, prepares the appointment request and hands it to the staff, who confirm it the next morning in the same chat. It introduces itself as an AI, escalates to a person with one tap, keeps every message on EU-only infrastructure and deletes texts after 30 days. The site publishes a sourced comparison against seven competitors, including what Aurasia does not do yet."
+        context="When a patient writes to a dental clinic at 21:30 or on a Saturday, nobody answers until it opens. By then many have booked somewhere else."
+        built="It answers the clinic’s WhatsApp outside business hours and when the phone is busy. It introduces itself as an AI, offers slots that are free in the clinic’s calendar and prepares the appointment, which the staff confirm the next morning in the same chat. A person can take over in one tap. Messages stay in the EU and are deleted after 30 days."
         tech={['WhatsApp Business API', 'LLM agent', 'Google Calendar', 'GDPR']}
         aside={
           <>
@@ -203,7 +205,7 @@ export default function Work() {
               title="Where it stands"
               items={[
                 `${aurasia.status[0].toUpperCase()}${aurasia.status.slice(1)}`,
-                'Data processing agreement signed before any pilot',
+                'No pilot starts without a signed data processing agreement',
               ]}
             />
           </>
@@ -212,13 +214,12 @@ export default function Work() {
 
       <section id="side" className="after-dark bg-background pt-16 md:pt-24 pb-24 md:pb-36 scroll-mt-16">
         <div className="container-wide">
-          <SectionAxis label="After hours: side projects" />
+          <SectionAxis label="Side projects" />
           <div className="grid md:grid-cols-2 gap-8">
             <article data-reveal>
               <h3 className="heading-3">DevUtil Toolkit</h3>
               <p className="text-body mt-2 max-w-[52ch]">
-                Developer utilities with a CLI and a web app: fuzzy search,
-                categories, one-click copy. Open source.
+                Small utilities for developers, as a CLI and as a web app. Open source.
               </p>
               <div className="mt-3 flex gap-5">
                 <a
@@ -242,8 +243,7 @@ export default function Work() {
             <article data-reveal style={{ '--i': 1 }}>
               <h3 className="heading-3">Wordle League</h3>
               <p className="text-body mt-2 max-w-[52ch]">
-                Wordle leagues with friends, sharing daily results. Built in a
-                weekend at HackUPC 2022.
+                Leagues to play Wordle with friends. Made in a weekend at HackUPC 2022.
               </p>
               <div className="mt-3 flex gap-5">
                 <a

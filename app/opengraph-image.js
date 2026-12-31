@@ -23,7 +23,7 @@ export default async function Image() {
         <div style={{ position: 'absolute', left: 948, top: 475, width: 44, height: 44, borderRadius: 22, background: 'rgba(232, 185, 49, 0.35)' }} />
         <div style={{ position: 'absolute', left: 960, top: 487, width: 20, height: 20, borderRadius: 10, background: ink.signal }} />
         <div style={{ display: 'flex', flexDirection: 'column', padding: '68px 0 0 64px', fontFamily: 'Archivo' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', fontSize: 63, lineHeight: 1.03, letterSpacing: -1 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: 58, lineHeight: 1.05, letterSpacing: -1 }}>
             {profile.headlineLines.map((line) => (
               <span key={line}>{line}</span>
             ))}

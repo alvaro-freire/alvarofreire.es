@@ -14,12 +14,12 @@ export default function Footer({ links }) {
   return (
     <footer className="after-dark after-dark-deep bg-background">
       <Stage place="ares" box={boxes.ares} hour="night" live={ares}>
-        <p>{profile.name}</p>
+        <p translate="no">{profile.location.town}</p>
       </Stage>
       <div className="container-wide pt-10 pb-10 md:pt-14">
         <div className="footer-top grid gap-x-8 gap-y-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
-            <p className="text-body">Write to me. Email is the reliable channel.</p>
+            <p className="text-body">Write to me</p>
             <a href={email.href} className="footer-mail">{email.value}</a>
           </div>
           <p className="mono-label md:col-span-4 md:text-right">

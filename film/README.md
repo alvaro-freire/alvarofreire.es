@@ -49,11 +49,15 @@ written, in both languages), `audio/script.json` (what is said) and
 
 ## The voice
 
-Humble, on purpose: it doesn't say his name or his job. It talks about the
-users and the team, and says "still being tested" where that is the truth.
+Humble, on purpose: it doesn't say his name or his job. The user is the farmer,
+not the cow; the team builds the hardware and the software; and it says "still
+being tested" where that is the truth.
 
-Two men read it, from ElevenLabs' library: **Warren** in English and **Bruno**,
-from Spain, in Spanish. They sit at almost the same pitch. Each reads the whole
+Two men read it, from ElevenLabs' library: **Warren** in English and **Aaron
+Abad**, from Spain, in Spanish. The Spanish has to be peninsular, and a label in
+a voice library is no proof of it: "cocinas", "Aurasia" and "vaca" have to sound
+different. Ten voices labelled Spanish were compared by the sound of their c
+and z against their s; most of them say both the same way. Each reads the whole
 script in one go, so that "A farmer. A cook. A receptionist." sounds like a
 list, and `voice.py` cuts the reading where the service says each line starts.
 The readings in use are in `audio/takes/`: rebuilding the film asks for nothing
@@ -81,18 +85,18 @@ matter more than the microphone. The time is the most each line can take.
 
 | English | Spanish | At most |
 |---|---|---|
-| This is one of our users. | Es una de nuestras usuarias. | 2.0 s |
-| She wears a GPS collar. | Lleva un collar GPS. | 1.7 s |
-| More than ten of us write its software. | Lo programamos más de diez ingenieros. | 3.1 s |
-| So her farmer knows where she is. | Así, el ganadero sabe dónde está. | 2.8 s |
+| This cow wears a GPS collar. | Esta vaca lleva un collar GPS. | 2.0 s |
+| The user is the farmer. | El usuario es el ganadero. | 1.7 s |
+| More than ten of us build it, hardware and software. | Más de diez ingenieros hacemos el hardware y el software. | 3.2 s |
+| And the farmer knows where each one is. | Y el ganadero sabe dónde está cada una. | 2.6 s |
 | Trazea is for cooks. | Trazea es para cocinas. | 2.1 s |
-| One photo of the label, and the record fills itself. | Una foto, y el registro se rellena solo. | 3.0 s |
+| One photo of the label, and the record fills itself. | Una foto de la etiqueta, y el registro se rellena solo. | 3.2 s |
 | Aurasia is still being tested. | Aurasia aún está en pruebas. | 1.9 s |
-| It answers a dental clinic’s WhatsApp when nobody can. | Contesta el WhatsApp de la clínica cuando nadie puede. | 3.0 s |
+| It answers a dental clinic’s WhatsApp when nobody can. | Contesta el WhatsApp de la clínica cuando nadie puede. | 3.2 s |
 | A farmer. | Un ganadero. | 0.9 s |
 | A cook. | Una cocinera. | 0.8 s |
-| A receptionist. | Una recepcionista. | 1.2 s |
-| On a busy Tuesday, they shouldn’t even notice it’s there. | Un martes cualquiera, no deberían ni notarlo. | 2.9 s |
+| A receptionist. | Una recepcionista. | 1.4 s |
+| On a busy Tuesday, they shouldn’t even notice it’s there. | Un martes cualquiera, no deberían ni notarlo. | 3.2 s |
 | That’s the test. | De eso se trata. | 1.5 s |
 
 ```bash
@@ -120,6 +124,6 @@ for the film; `frontend-design` (anthropics/skills), `impeccable`
 ## Credits
 
 Instrument samples: [VCSL](https://github.com/sgossner/VCSL) and VSCO 2 CE by
-Versilian Studios (CC0). Voices: Warren and Bruno, from
+Versilian Studios (CC0). Voices: Warren and Aaron Abad, from
 the library of [ElevenLabs](https://elevenlabs.io). Recognizer:
 [Whisper](https://github.com/openai/whisper) small (MIT) through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0). Typefaces: Archivo, Instrument Sans and Spline Sans Mono (OFL).

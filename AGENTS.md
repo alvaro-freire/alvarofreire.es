@@ -2,7 +2,13 @@
 
 ## Overview
 
-Personal website for Álvaro Freire at `alvarofreire.es`. Tone: first person, sober, build-in-public — it shows who he is and what he builds (Head of Software at Innogando, co-founder of Trazea, building Aurasia), never a value proposition or a job-seeking pitch. Facts, names, dates and numbers over adjectives; no CV buzzwords. **Humble**: his own words are "I don't like to talk about me like too arrogant". Credit the team and the people who use the products before him, never write "I run" or "I lead", state the role once where it is needed, and keep his name and job out of the film. The team is "more than ten engineers", without a more exact number. Fully static site — no backend, no dynamic data fetching. All pages (including blog posts) are rendered at build time. Not a client-acquisition site: there is no services page and no lead-capture CTAs — do not reintroduce them.
+Personal website for Álvaro Freire at `alvarofreire.es`. It says clearly **what he does**: what each product is for, which part of it is his, how it is built and where it stands. It does not sell him: his words are "I want to just clearly show what do I do, not sell my image". So:
+
+- **Products, users and team come first.** The cow is not the user: the farmer is. RUMI is built by "more than ten engineers", without a more exact number, and they build the **hardware and the software**.
+- **Nothing that puts him in the middle.** No "founding member", "I co-founded", "I lead", "I run", "what I bring", no years of experience added up, no title on the home page, no portrait there, nobody standing in the harbour who is him. The title and "co-founder" appear once each, in the work history on `/about`. Shared work is "I work on", "I've helped with", "we".
+- **Facts over adjectives and over principles.** What it does, for whom, a number if it is verified. No "how I work" manifesto, no praise of the site's own honesty, no "real" on everything. A sentence a farmer would understand goes before the one with the tools in it.
+- First person, sober, build-in-public. His name and job stay out of the film.
+Fully static site — no backend, no dynamic data fetching. All pages (including blog posts) are rendered at build time. Not a client-acquisition site: there is no services page and no lead-capture CTAs — do not reintroduce them.
 
 ## Setup & Development Commands
 
@@ -55,12 +61,12 @@ app/
                        init script (theme + html.js), skip link, <Navigation />,
                        <main id="main"> wrapped in <ViewTransition>, <Footer />, <MotionObserver />
   globals.css          Design system: tokens (@theme), base, utilities, components, motion rules
-  page.js              Home (/): the film's day. Cow + player, RUMI, Built and running,
+  page.js              Home (/): the film's day. Cow + player, RUMI (the herd, the farmer), Also running,
                        Trazea, The Atlantic Community + 1hack, Aurasia,
                        the three users, [Writing]
   not-found.js         404: the same cow, collar off
-  about/page.js        /about: photo to the edge of the page, bio, the way so far (work and studies on one line), HackUDC, community, how I work
-  work/page.js         /work: RUMI from above (the team, the platform), CoWtrol, agents and automation, Trazea, Aurasia, side projects
+  about/page.js        /about: a short bio and a small photo, the way so far (work and studies on one line), HackUDC, community
+  work/page.js         /work: what each thing is for, his part and where it stands. RUMI from above, CoWtrol, agents and automation, Trazea, Aurasia, side projects
   blog/page.js         /blog: post listing (minimal placeholder while there are no posts)
   blog/[slug]/page.js  Blog post: generateStaticParams + MDXRemote + JSON-LD BlogPosting
   contact/page.js      /contact: Ares itself, the address in its sky, then the channels from lib/profile.js (no form)
@@ -72,7 +78,7 @@ app/
 components/
   Film.js              The player ('use client'): the hero drawing and the video share one frame
   Navigation.js        Fixed top nav with mobile hamburger + <ThemeToggle /> ('use client'; receives `links`)
-  Footer.js            Every page ends in Ares at night: stage, email, links (Server Component; receives `links`)
+  Footer.js            Every page ends in Ares at night: the place and its name, email, links (Server Component; receives `links`)
   SectionAxis.js       Section heading on a tick-marked axis; the ticks draw in on reveal
   ThemeToggle.js       Light/dark toggle ('use client'); icon swap is pure CSS, no render state
   MotionObserver.js    The only scroll JS: marks [data-reveal] elements revealed, counts [data-count] up,
@@ -94,7 +100,7 @@ content/
 lib/
   posts.js             getAllPosts / getPostBySlug / formatDate (fs + gray-matter, build-time only)
   profile.js           Single source of truth for role, ventures, location, age, contact channels,
-                       hero headline (`headlineLines`), the last milestone and the closing line (`why`)
+                       hero headline (`headlineLines`) and the closing line (`why`)
   film.js              Title, chapters and transcript of the film (player, transcript, VideoObject JSON-LD)
   evidence.js          Verbatim content shown as evidence, copied from the public product sites, never invented
 app/fonts/             Self-hosted font subsets (woff2), `subset.py` that cuts them, OG-only ttf, OFL licenses
@@ -124,20 +130,19 @@ Everything that asserts the current job, ventures, location and contact channels
 | Field | Consumed by |
 |---|---|
 | `headlineLines` | Home hero `<h1>`, one line per entry from `md` up (break where the thought breaks); OG image. `profile.headline` is the joined string |
-| `role`, `roleSince`, `company` | Hero identity line, `identityLine` (metadata, OG, about metadata), JSON-LD `jobTitle`/`worksFor`, about experience (first entry) |
-| `ventures[]` (`name`, `url`, `role`, `verb`, `since`, `status`, `summary`) | Hero identity line (`verb name`), home Selected work, about experience, /work case-study metas. `role: null` means no title is claimed — the `verb` is used ("Building Aurasia"). `profile.venture` is a compatibility alias for Trazea. |
-| `location` (`town`, `region`, `coords`, `tz`) | Hero kicker, footer, contact, about, JSON-LD address |
-| `community` (`name`, `url`, `role`, `event`) | The Atlantic Community: home section, about (list and bio), JSON-LD `memberOf` |
+| `role`, `roleSince`, `company` | The title: about experience (first entry) and JSON-LD `jobTitle`, nowhere else. The company: hero line, RUMI, JSON-LD `worksFor` |
+| `ventures[]` (`name`, `url`, `role`, `since`, `status`) | Hero line (names), home and /work links and dates, about experience. `role: null` means no title is claimed: /about says "On my own time" |
+| `location` (`town`, `region`, `coords`, `tz`) | Footer (the town is the name standing in its sky), contact, about, JSON-LD address |
+| `community` (`name`, `url`, `event`) | The Atlantic Community: home section, about (list), JSON-LD `memberOf`. No role in it is claimed |
 | `age` | About bio |
 | `channels[]` (`public` flag) | `/contact` and footer show `public: true` only; JSON-LD `sameAs` lists every http channel (Instagram is `public: false` on purpose: entity identity for machines, not a human contact channel) |
-| `nowMilestone` | The last milestone under the herd on the home page |
-| `why` | The closing statement on the home page: the sentence, then "That's the test." |
+| `why` | The closing statement on the home page: the sentence, then "That’s when it works." |
 
 When the role changes:
 
-1. **`lib/profile.js`** — update `role`, `roleSince`, `company`, `ventures`, `nowMilestone`.
+1. **`lib/profile.js`** — update `role`, `roleSince`, `company`, `ventures`.
 2. **`app/about/page.js`** — `way` is built from `profile` for the current role and ventures. One stop per place, with every role held there in `dates` (newest first); `now: true` rings what still goes on. A new job goes on top, and the old one loses `now` and gets an end date. The bio prose is role-independent by design — verify it stays that way.
-3. **`app/page.js`** — there are five `milestones`, one under each cow's collar (`HERD` in `components/scenes/plates.mjs`; the column widths of `.milestones` are the collars' x). To add a fact, replace the oldest one; the last entry is "Now". `lib/film.js` and the film itself also state the role: if it changes, the film has to be re-rendered (`film/README.md`).
+3. **`app/page.js`** — the five `readings` under the herd are facts about RUMI, not about him: one under each cow's collar (`HERD` in `components/scenes/plates.mjs`; the column widths of `.readings` are the collars' x). The film doesn't state the role, so it stays as it is.
 4. **`app/work/page.js`** — close the CoWtrol period (`2022 to present`) if applicable. Case studies are already written as historical facts; the Aurasia entry is a *status* (in testing), not a result.
 5. Rebuild and regenerate: `npm run build` (the OG image is rebuilt automatically).
 
@@ -203,7 +208,7 @@ Always run `npm run lint` before considering a change complete. Fix any errors y
 
 ## Design System — "Field telemetry"
 
-The film is the art direction. It follows one day through the places the software runs (dawn on a farm in Abadín, midday in a kitchen, 23:47 in a clinic, night in Ares) with one yellow line through all of them, and the home page is that same day scrolled: a cow looking at you, then each name standing full-bleed in its place and in the order of the light: RUMI at dawn, Trazea at midday, the Torre de Hércules at sunset (the community he helps run), Aurasia at 23:47; then the people who use the products, then the harbour. Between places the page is paper: big Archivo, plain text, one instrument detail (ticks on an axis). Light theme is each place by day and dark theme is its night; the clinic and Ares are night in both. The coast is not in the film: it was drawn for the site, in the same hand.
+The film is the art direction. It follows one day through the places the software runs (dawn on a farm in Abadín, midday in a kitchen, 23:47 in a clinic, night in Ares) with one yellow line through all of them, and the home page is that same day scrolled: a cow with a collar looking at you, then each name standing full-bleed in its place and in the order of the light: RUMI at dawn, Trazea at midday, the Torre de Hércules at sunset (The Atlantic Community), Aurasia at 23:47; then the people who use the products, then the harbour. Between places the page is paper: big Archivo, plain text, one instrument detail (ticks on an axis). Light theme is each place by day and dark theme is its night; the clinic and Ares are night in both. The coast is not in the film: it was drawn for the site, in the same hand.
 
 ### Colors (`app/globals.css`)
 
@@ -270,12 +275,12 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 | `stage`, `stage-<place>`, `stage-art`, `stage-name` | component | The full-bleed places: ratio, phone crop (`--focus`), name size and position |
 | `art`, `art-auto` | component | Art layers: `<picture>` by system preference; the lazy day and night images after it take over under an explicit `data-theme` |
 | `live-*`                  | component | Data marks inside a scene: track, fix, halo, ring, read, screen |
-| `shelf`, `shelf-*`        | component | The four things on the shelf; `shelf-value` is the figure size, also used by 1hack |
+| `shelf`, `shelf-*`        | component | The four things on the shelf; `shelf-value` is the figure size of 1hack |
 | `crowd`                   | component | 1hack: its hundred places as people, full-bleed, in front of the name (`.stage-crowd`) |
 | `way`, `way-lane`         | component | /about: one line down through every job and the degree, a stop per place, ringed while it goes on |
-| `photo`, `photo-room`     | component | Photographs lose some light in the dark theme (`--photo-light`, set with the color tokens); on /about the room loses more than the face (`--photo-dusk`) |
+| `photo`                   | component | A photograph loses some light in the dark theme (`--photo-light`, set with the color tokens) |
 | `three`, `three-*`        | component | The three users side by side with one line through them     |
-| `milestones`              | component | The five facts under the five collars                       |
+| `readings`                | component | The five facts about RUMI under the five collars            |
 | `film`, `film-*`, `hero-*` | component | Player and hero (one frame, two layers)                    |
 | `ticket`, `wall-*`, `readout-row`, `schematic*` | component | Evidence figures                    |
 | `settle`                  | component | A row that appears after the previous one when its figure is revealed (`--i`) |
@@ -288,7 +293,7 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 
 ### Signature element
 
-**The cow, and the line that leaves her collar.** The first thing on the site is one of its users looking straight at you; press play and the drawing becomes the film's first frame, in place. The same yellow track then runs through the herd (five collars, five milestones), up the hill to the lighthouse, through the three people who use the products, and stops next to someone looking at the ría in the footer. It is the only place where the layout is loud. Everything around it stays quiet: no cards, no panels, no decorative labels.
+**The cow, and the line that leaves her collar.** The first thing on the site is the cow that wears it, looking straight at you; press play and the drawing becomes the film's first frame, in place. She isn't the user: the line is for the farmer. It goes from collar to collar to the phone in his hand, up the hill to the lighthouse, through the three people who use the products, and comes to rest in the harbour of Ares, in the footer, with nobody there. It is the only place where the layout is loud. Everything around it stays quiet: no cards, no panels, no decorative labels.
 
 ### The film and its player
 
@@ -298,7 +303,7 @@ Type and layout roles are `@utility` (so they take variants and can be `@apply`'
 - The axis under the frame is the film's day: chapters are buttons, the bar is a real range input. Captions are the `.vtt`, shown under the frame instead of over the picture. Escape or the end returns to the still. Every step can be interrupted: her place is measured from the layout, never from a box that is mid-transition, and a pending return is cancelled by the next play. In full screen the picture fills the screen and the controls lie over its foot; they leave when the pointer rests (`data-awake`), the captions stay, in the picture's right corner because the film writes in the left one. From 1536×960 the picture and its axis outgrow the text column (`--wide`): the film should never get small because someone pressed play. At rest the axis stands on that column, under the headline, and it changes place while it is faded out. A click anywhere on the controls leaves the focus on play, so space always pauses.
 - The transcript (`<details>`, rendered by `Film.js` so that it follows the voice and isn't in the document twice) and the VideoObject JSON-LD come from `lib/film.js`. Keep them in step with the narration (`film/audio/script.json`).
 - EN / ES beside the controls changes the voice, at rest or halfway through, and turning a phone changes the cut: `load()` puts the other file on at the same second, over the frame the first one stopped at.
-- The page says the voices are synthetic. Keep saying it as long as they are.
+- Chapters, transcript and captions are in the language of the voice (`lib/film.js`). The page says the voices are synthetic. Keep saying it as long as they are.
 
 ### Scenes — the film's places on the page
 
@@ -309,7 +314,7 @@ The film's drawings are the site's illustrations, so there is one source for bot
 | Place (`plates.mjs`) | Day (light theme) | Night (dark theme) | Data marks | Used on |
 |---|---|---|---|---|
 | `cow` + `valley` | dawn | stars | her collar's fix | home hero, 404 (collar off), OG |
-| `pasture` — Abadín, Lugo, Rubia Galega cows | dawn | stars, lit houses | five collars + the track | home, RUMI |
+| `pasture` — Abadín, Lugo, Rubia Galega cows and the farmer (`farmerOut`) | dawn | stars, lit houses | five collars + the track, which lands on his phone | home, RUMI |
 | `fields` — the same farm from above: plots, walls, lane, the herd | early sun, long shadows | the light in the yard | where five of them have been today, and the fix | `/work`, RUMI (its opening) |
 | `kitchen` | midday | hood light only | OCR brackets | home, Trazea |
 | `service` — the cook and the filled ticket | midday | hood light only | the row the scan filled | `/work`, Trazea |
@@ -319,9 +324,9 @@ The film's drawings are the site's illustrations, so there is one source for bot
 | `farmer`, `cook`, `receptionist` | day | night | the line at hand height | home |
 | `hall` — a hackathon from the back row | working lights | screens and lamps | — | `/about`, HackUDC |
 | `coast` — Torre de Hércules, A Coruña | sunset | the lighthouse is lit | people come up as three tracks and leave as one | home, The Atlantic Community |
-| `shelf-*` — mugs, leads, clock, phone | day | night | — | home, "Built and running" |
+| `shelf-*` — mugs, leads, clock, phone | day | night | — | home, "Also running" |
 | `crowd-wide`, `crowd-tall` | the hundred places of 1hack, 25 or 10 to a row; no ground, they stand on the page, the name behind the last row | same people, less light | — | home, 1hack |
-| `ares` | — | night, in both themes | the track stops here | footer; `/contact`, as its opening |
+| `ares` | — | night, in both themes | the track stops here, under the lamp | footer; `/contact`, as its opening |
 
 How they are built (`components/scenes/`):
 
@@ -331,7 +336,7 @@ How they are built (`components/scenes/`):
 - **Ids in the drawings come from `id()` in `film/art/lib.mjs`** and contain an underscore on purpose, so `night()` can never mistake one for a hex color.
 - **Live layers** (`live.js`) are JSX inlined as one string by `markup()`, in the same viewBox as the art (`boxes`), and animated by page CSS.
 - **Phones** get the stage taller than wide; `--focus` (0–1) is the x of the drawing that stays in the crop. **The name always stands in the place, never on a band above it**: the rooms (`kitchen`, `clinic`, `service`, `reception`) and `fields` are drawn with more wall or land on top, which phones see and wide screens crop (`preserveAspectRatio="xMidYMax slice"` in the art and the live layer, `--ratio` per breakpoint). In the clinic the phone also moves in front of the window and grows (`PORTRAIT` in `plates.mjs`, `.stage-clinic .live-screen` in the CSS: change both).
-- **`<Stage first>`** is for a stage on the first screen: no reveal, art loaded eagerly. Every page opens with a picture: the cow, the farm from above, the photo, the harbour.
+- **`<Stage first>`** is for a stage on the first screen: no reveal, art loaded eagerly. Three pages open with a picture (the cow, the farm from above, the harbour); /about opens with what he does and a small photo beside it.
 - **Drawings are illustration, not evidence.** No product UI beyond the abstract shapes in the film, no real logos, no faces. Times and values drawn in a scene come from the site's own copy.
 - The hour swaps instantly on toggle (the live layer and the page do crossfade).
 
@@ -358,7 +363,7 @@ An instrument doesn't fade in decoratively: it powers on, acquires signal and se
 | The place's data acquires: collars one by one (260ms), the track draws (1500ms), OCR brackets close (640ms), the clinic phone lights (520ms) | Live layer of the stage | after the name, 400–700ms delay |
 | Reveal: opacity 0.001 → 1, `translateY(8px)` → 0, staggered by `--i` (50ms, capped at 6) | Any `[data-reveal]` element below the fold | 320ms, `cubic-bezier(.2,.7,.2,1)` |
 | Section axis ticks draw left → right (`clip-path`) | `<SectionAxis />` | 520ms |
-| Numerals count up to the SSR value (`[data-count]`) | Home "Built and running" | 600ms, ease-out, `tabular-nums` |
+| Numerals count up to the SSR value (`[data-count]`) | Home, the hundred places of 1hack | 600ms, ease-out, `tabular-nums` |
 | Ticket, conversation and readout rows settle one by one (`.settle`); schematic lines come in, then go out (`clip-path`) | Inside a revealed figure | 260ms staggered / 640ms |
 | 1hack: the hall stands up in front of the name | `.crowd` | 1000ms |
 | The way so far: the line goes on to the next stop (`clip-path`) | `.way` | 640ms |

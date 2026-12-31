@@ -100,12 +100,21 @@
     f.style.transform = `translate(${flip ? 720 - u[0] : u[0]}px,${u[1]}px)`
     return { n, f, D, x: x - 360 * k, y: y - 470 * k, k, at: i }
   })
+  // Whose herd it is: out in the field behind them, with the phone in his hand
+  const OK = 0.37, OUT = [1050, 938], HAND = [OUT[0] - (210 - 44) * OK, OUT[1] - (748 - 330) * OK]
+  const farmer = { n: el('div', '', valley), D: 1.3, x: OUT[0] - 210 * OK, y: OUT[1] - 748 * OK, k: OK }
+  farmer.head = img('pe-out-head', 420, farmer.n); farmer.head.style.transformOrigin = '210px 196px'; img('pe-out', 420, farmer.n)
+  const screen = el('div', '', farmer.n); screen.style.cssText = 'left:25px;top:294px;width:38px;height:72px;border-radius:5px;background:linear-gradient(#EEF4EA,#C9DDCB);transform:rotate(-12deg);transform-origin:50% 50%'
+  farmer.f = fix(farmer.n); farmer.f.style.transform = 'translate(44px,330px)'
   // The one who looks at you
   const HK = 0.34, hero = { n: el('div', '', valley), D: 1, x: 800 - 600 * HK, y: 1056 - 1690 * HK, k: HK }
   const cow = {}
   for (const part of ['body', 'collar', 'ear', 'tag', 'ear2', 'horns', 'head', 'muzzle', 'jaw', 'lids']) cow[part] = img(`cow-${part.replace('2', '')}`, 1200, part === 'body' || part === 'collar' ? hero.n : (cow.top ??= el('div', '', hero.n)))
   cow.led = fix(hero.n); cow.led.style.transform = 'translate(600px,884px)'
-  const trail = { n: line(valley, 2800, 1240, 'M1240 862C1330 930 1440 1012 1600 994C1780 974 1810 862 1940 844C2070 826 2150 852 2260 846C2370 840 2400 786 2490 782C2600 778 2700 830 2800 806', 8), D: 1.12, x: PA[0], y: PA[1] }
+  // From her collar to his hand, and on behind him to the next one
+  const [hx, hy] = [HAND[0] - PA[0], HAND[1] - PA[1]], trail = { n: line(valley, 2800, 1240, `M1240 862C1284 950 1392 ${hy + 96} ${hx} ${hy}`, 8), D: 1.12, x: PA[0], y: PA[1] }
+  const onward = { n: line(valley, 2800, 1240, `M${hx} ${hy}C${hx + 60} ${hy + 120} 1700 1010 1813 910C1862 866 1890 850 1940 844C2070 826 2150 852 2260 846C2370 840 2400 786 2490 782C2600 778 2700 830 2800 806`, 8), D: 1.2, x: PA[0], y: PA[1] }
+  herd[6].n.before(onward.n, farmer.n)
 
   const valleyCam = flight([[0, 3.25, 736, 640], [1.7, 3.4, 742, 642, linear], [2.6, 3.5, 756, 690, soft], [5.05, 1, 960, 540, move], [7.1, 1.025, 966, 540, linear], [8.3, 1.03, 966, 512, soft], [10.2, 1.05, 990, 508, linear], [30, 1.05, 990, 508]].map(([t, w, x, y, e]) => (TALL ? [t, w * (t < 3 ? 0.8 : 1), t < 3 ? 806 : 960, t < 3 ? y - 12 : 604, e] : [t, w, x, y, e])))
 
@@ -131,7 +140,7 @@
   const PANE = [490, 140], WP = 7.8
   const kitchenCam = flight(pick(
     [[9.9, WP, ...PANE], [11.15, 1, 1010, 540, pull], [13.2, 1.38, 1412, 604, soft], [13.56, 1.4, 1412, 604, linear], [14.2, 1.84, 1062, 556, move], [15.2, 1.88, 1058, 556, linear], [15.84, WP, ...PANE, dive], [16, WP * 1.06, ...PANE, linear]],
-    [[9.9, WP, ...PANE], [11.15, 1, 980, 540, pull], [13.2, 1.2, 1580, 600, soft], [13.56, 1.21, 1580, 600, linear], [14.2, 1.72, 1010, 590, move], [15.2, 1.76, 1008, 590, linear], [15.84, WP, ...PANE, dive], [16, WP * 1.06, ...PANE, linear]]))
+    [[9.9, WP, ...PANE], [11.15, 1, 1160, 540, pull], [13.2, 1.2, 1580, 600, soft], [13.56, 1.21, 1580, 600, linear], [14.2, 1.72, 1010, 590, move], [15.2, 1.76, 1008, 590, linear], [15.84, WP, ...PANE, dive], [16, WP * 1.06, ...PANE, linear]]))
   // The room's own dark, with the four panes left out of it, and the last sun: the window's shape crossing the wall
   const shade = { n: el('div', '', kitchen), D: 1, x: -240, y: -80 }
   shade.n.style.cssText = 'width:2400px;height:1240px;mix-blend-mode:multiply;clip-path:path(evenodd,"M0 0H2400V1240H0ZM310 120H583V313H310ZM597 120H870V313H597ZM310 327H583V520H310ZM597 327H870V520H597Z")'
@@ -164,14 +173,14 @@
   // The bar grows past the answer, turns under it and leaves: the farmer's shot has it next
   const booked = { n: line(clinic, 2400, 1240, pick('M1342 480V640C1342 724 1392 769 1476 769H2400', 'M1120 600V752C1120 826 1160 858 1232 858H2400'), 8), D: 1, x: 0, y: 0 }
   const chairs = L('cl-chairs', 0.8)
-  const clinicCam = flight([[15.97, 5.4, 640, 330], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.2, 1.05), pick(1346, 1316), pick(504, 548), bez(0.35, 0, 0.75, 0.8)]])
+  const clinicCam = flight([[15.97, pick(5.4, 3.6), pick(640, 560), pick(330, 420)], [17.1, 1, pick(1176, 1312), 540, pull], [21.3, pick(1.2, 1.05), pick(1346, 1316), pick(504, 548), bez(0.35, 0, 0.75, 0.8)]])
 
   // ══ From the wall into Ares ════════════════════════════════════════════
   // The panel slides in at the size of the others and becomes the frame. The line crosses its edge in one stroke:
   // where Ares has it on that edge, this frame, is where the wall's end goes.
-  const GATE = pick(1884, 1480), GATE_AT = 25.9
+  const GATE = pick(1884, 1480), GATE_AT = 27
   const aresRect = (t) => { const e = seg(t, GATE_AT, 1.0, move); return TALL ? { x: lerp(GATE, 0, e), y: -80, w: 1920, h: 1240, s: 1 } : { x: lerp(GATE, 0, e), y: lerp(150, 0, e), w: lerp(584, 1920, e), h: lerp(670, 1080, e), s: Math.exp(lerp(Math.log(0.62), 0, e)) } }
-  const aresCam = flight(pick([[25.9, 1, 960, 566], [30, 1.04, 952, 588, linear]], [[26.5, 1.002, 720, 540], [27.5, 1.01, 668, 542, move], [30, 1.04, 660, 548, linear]]))
+  const aresCam = flight(pick([[27, 1, 960, 560], [30, 1.03, 956, 578, linear]], [[27, 1.002, 652, 540], [30, 1.03, 646, 546, linear]]))
   // Along the railing and down to the ground; on a phone it comes along the ground
   const HOME = pick('M-160 834C-100 828 -50 828 0 830C120 834 250 836 338 880C430 926 420 1088 540 1120C650 1146 800 1140 940 1130', 'M-160 1160C60 1158 240 1160 400 1146C560 1132 760 1140 940 1130')
   const homePath = document.createElementNS(NS, 'path'); homePath.setAttribute('d', HOME)
@@ -213,7 +222,7 @@
     tail(0),
   ], [
     `M440 ${f0[1] + 24}C640 ${f0[1] + 44} ${f0[0] - 40} ${f0[1] + 60} ${f0}`,
-    `C${f0[0] + 60} ${f0[1] + 120} ${f0[0] + 260} ${f0[1] + 150} ${f0[0] + 110} ${f0[1] + 210}C${f1[0] - 110} ${f1[1] - 90} ${f1[0] - 170} ${f1[1] - 70} ${f1}`,
+    `C${f0[0] + 230} ${f0[1] + 190} ${f1[0] - 210} ${f1[1] - 200} ${f1}`,
     `C${f1[0] + 230} ${f1[1] + 190} ${f2[0] - 210} ${f2[1] - 200} ${f2}`,
     tail(0),
   ])
@@ -248,7 +257,7 @@
   const reached = (p, t) => {
     const c = CUT[p.i]
     if (t < c + 0.42) return p.mark * seg(t, c, 0.24, bez(0.3, 0, 0.6, 1))
-    if (p.i === 2) return lerp(p.mark, 1, seg(t, 24.95, 0.9, bez(0.5, 0, 0.7, 1)))
+    if (p.i === 2) return lerp(p.mark, 1, seg(t, 26.05, 0.9, bez(0.5, 0, 0.7, 1)))
     return t >= CUT[p.i + 1] ? p.next : lerp(p.mark, p.next, pick(0.6, [0.36, 0.75][p.i]) * seg(t, c + 0.42, 0.5, soft))
   }
 
@@ -263,8 +272,6 @@
   const lampOff = { n: svgEl(aIn, 200, 100, '<path d="M0 34h88l-14 16h-60z" fill="#3A4468"/>'), D: 1, x: 256, y: 380 }
   const night = el('div', '', aIn) // under the track: the light goes out, the track does not
   const home = { n: line(aIn, 2400, 1240, HOME, 8), D: 1, x: -240, y: -80 }
-  const ME = [520, 1044], me = { n: el('div', '', aIn), D: 0.96, x: ME[0] - 189, y: ME[1] - 684 * 1.02, k: 0.9 }
-  const myHead = img('pe-me-head', 420, me.n); img('pe-me', 420, me.n); myHead.style.transformOrigin = '210px 196px'
   const homeFixAt = [700, 1050]
   const homeFix = { n: fix(aIn), D: 1, x: homeFixAt[0], y: homeFixAt[1] }
   night.style.cssText = 'left:-300px;top:-200px;width:2600px;height:1600px;background:radial-gradient(circle at 780px 740px,rgba(10,15,34,.72),rgba(10,15,34,.5) 420px,rgba(10,15,34,0) 1050px)'
@@ -274,10 +281,10 @@
   const tag = (name, sub, from, to, cls = 'light') => ({ n: el('div', `tag ${cls}`, type, `<div class="d">${name}</div><div class="m">${sub}</div>`), from, to })
   const tags = [
     tag('Innogando', say('GPS collars for cattle', 'collares GPS para vacas'), 8.3, 9.98, 'light narrow'),
-    tag('Trazea', say('food traceability', 'trazabilidad alimentaria'), 11.0, 13.75, ''), tag('Aurasia', say('in tests with dental clinics', 'en pruebas con clínicas dentales'), 16.5, 21.25),
+    tag('Trazea', say('food traceability', 'trazabilidad alimentaria'), 11.0, 13.75, ''), tag('Aurasia', say('being tested with dental clinics', 'en pruebas con clínicas dentales'), 16.5, 21.25),
   ]
   const place = el('div', 'place', type, '<div class="m">43.36° N · 7.47° W\nAbadín, Lugo</div>')
-  const count = el('div', '', type, '10+'), countL = el('div', 'm', type, say('engineers write\nthe software', 'ingenieros programan\nel software'))
+  const count = el('div', '', type, '10+'), countL = el('div', 'm', type, say('engineers build it,\nhardware and software', 'ingenieros hacen\nel hardware y el software'))
   count.id = 'count'; countL.id = 'countl'
   const CORNER = TALL ? [64, 1202] : [96, 896]
 
@@ -290,7 +297,7 @@
 
   // ═══════════════════════════════════════════════════════════════════════
   const FIXES = [4.896, 5, 5.104, 5.208, 5.313, 5.417, 5.521, 5.625]
-  const ROWS = [13.72, 13.98, 14.24, 14.5]
+  const ROWS = [13.56, 13.8, 14.04, 14.28]
 
   function drawValley(t) {
     const on = t < 16; show(valley, on); if (!on) return
@@ -332,8 +339,14 @@
       cow.ear2.style.transformOrigin = '600px 290px'; cow.ear2.style.transform = `scaleX(-1) rotate(${(e2 * 9).toFixed(3)}deg)`
     }
     ping(cow.led, t, 2.5, t < 4 ? 1.35 : lerp(1.35, 1.6, seg(t, 4, 1)))
-    put(cam, trail); draw(trail.n, seg(t, 6.05, 3.2, soft))
-    if (t > 10.6) op(trail.n, 1 - seg(t, 10.6, 0.3, linear)); else op(trail.n, 1)
+    // Where she is, in his hand: he looks at it, and the line goes on to the rest
+    const got = 7.95; put(cam, trail); draw(trail.n, seg(t, 6.5, got - 6.5, soft)); put(cam, onward); draw(onward.n, seg(t, 8.35, 1.6, soft))
+    for (const l of [trail, onward]) op(l.n, t > 10.6 ? 1 - seg(t, 10.6, 0.3, linear) : 1)
+    // He steps out from behind her, into focus, as he is named
+    const step = seg(t, 2.7, 1.45, soft), soften = 7 * (1 - seg(t, 2.9, 1.1, soft))
+    put(cam, farmer, (step - 1) * pick(112, 150), -Math.abs(Math.sin(step * Math.PI * 2)) * 5); farmer.n.style.filter = soften > 0.2 ? `blur(${soften.toFixed(2)}px)` : ''; if (step <= 0) show(farmer.n, false)
+    show(screen, t >= got); op(screen, seg(t, got, 0.25, soft)); ping(farmer.f, t, got, 1.5)
+    const look = seg(t, got - 0.1, 0.5, move); farmer.head.style.transform = `translate(${(look * -5).toFixed(2)}px,${(look * 7).toFixed(2)}px) rotate(${(look * -9 + Math.sin(t * 0.8) * 1.2 * (1 - look)).toFixed(3)}deg)`
   }
 
   function drawKitchen(t) {
@@ -368,7 +381,7 @@
   }
 
   function drawWall(t) {
-    const on = between(t, 21.25, 26.95); show(wall, on); if (!on) return
+    const on = between(t, 21.25, 28.05); show(wall, on); if (!on) return
     const ink = (p, n, width) => { p.style.strokeDashoffset = (1000 * (1 - n)).toFixed(2); p.style.strokeWidth = width.toFixed(3) }
     const e = seg(t, CUT[3], 0.85, move), gx = aresRect(t).x - GATE
     follow(t)
@@ -385,9 +398,9 @@
       ink(p.reach.p, reached(p, t), 8 / s) // eight pixels on screen, near or far
       if (i === 2) { tf(thread, last[0] - REST(2)[0] * m, last[1] - REST(2)[1] * m, m); ink(thread.p, lerp(marks[2] / ALL, 1, (reached(p, t) - p.mark) / (1 - p.mark)), 8 / m) } // it moves with the plates
       // Each looks up at the thing, and by the time they are side by side is back at work
-      const look = seg(t, CUT[i] + 0.1, 0.46, move) - seg(t, 24.98 + i * 0.16, 0.6, move), pose = Math.round(look * 7)
+      const look = seg(t, CUT[i] + 0.1, 0.46, move) - seg(t, 25.3 + i * 0.3, 0.7, move), pose = Math.round(look * 7)
       p.heads.forEach((h, j) => { show(h, j === pose); if (j === pose) h.style.transform = `translate(${(look * 9).toFixed(2)}px,${(look * 5).toFixed(2)}px) rotate(${(look * 5.5).toFixed(3)}deg)` })
-      const push = out(age / 0.9); tf(p.who, (1 - push) * -26, (1 - push) * 14); tf(p.obj.n, p.obj.x, p.obj.y, p.obj.k)
+      const push = out(age / 0.9); tf(p.who, i === 2 ? 0 : (1 - push) * -26, (1 - push) * 14); tf(p.obj.n, p.obj.x, p.obj.y, p.obj.k)
       ping(p.f, t, CUT[i] + 0.2, 1.25)
       const c0 = [24.72, 24.98, 25.24][i]; if (t >= c0) { rise(p.cap, r[0], r[1] + r[3] + pick(30, 14), 70, t, c0, 99) }
     })
@@ -395,19 +408,17 @@
   }
 
   function drawAres(t) {
-    const on = t >= 25.9; show(ares, on); if (!on) return
+    const on = t >= GATE_AT; show(ares, on); if (!on) return
     const r = aresRect(t); ares.style.cssText = `position:absolute;left:0;top:0;overflow:hidden;width:${r.w}px;height:${r.h}px;transform:translate(${r.x}px,${r.y}px)`
     tf(aIn, 0, pick(0, 80), r.s)
-    const cam = aresCam(t), dark = seg(t, 29.35, 0.09, linear)
+    const cam = aresCam(t), dark = seg(t, 29.45, 0.09, linear)
     put(cam, aSky); put(cam, aShore); put(cam, aWater); put(cam, glints); put(cam, aPier)
     for (const g of glints.n.children) g.setAttribute('opacity', (0.12 + 0.5 * Math.max(0, Math.sin(t * 1.9 + +g.dataset.p * 3)) ** 2).toFixed(3))
     boats.forEach((b, i) => put(cam, b, Math.sin(t * 0.5 + i) * 3, Math.sin(t * 1.5 + i * 2) * 4, 1, Math.sin(t * 1.2 + i * 1.7) * 0.9))
     put(cam, aVillage); put(cam, aGlow); op(aGlow.n, 1 - dark); put(cam, aProm); put(cam, aRail); put(cam, aLamp); put(cam, lampOff); show(lampOff.n, dark > 0.5)
-    // He looks down at the line coming; when it stops by him, up and out
-    const look = 1 - seg(t, 27.56, 0.9, move); myHead.style.transform = `translate(${(look * 5).toFixed(2)}px,${(look * 12).toFixed(2)}px) rotate(${(look * 10 - (1 - look) * 1.5).toFixed(3)}deg)`
-    put(cam, me); me.n.style.filter = dark ? `brightness(${1 - 0.52 * dark})` : ''; op(night, dark); show(night, dark > 0)
-    put(cam, home); draw(home.n, lerp(gate(t).k, 1, seg(t, GATE_AT, 1.58, bez(0.35, 0.1, 0.3, 1)))); put(cam, homeFix); ping(homeFix.n, t, 27.48, 1.2); if (t < 27.48) show(homeFix.n, false)
-    rise(endAt, ...pick([722, 1022], [545, 1088]), 60, t, 27.95, 99)
+    op(night, dark); show(night, dark > 0)
+    put(cam, home); draw(home.n, lerp(gate(t).k, 1, seg(t, GATE_AT, 1.72, bez(0.35, 0.1, 0.3, 1)))); put(cam, homeFix); ping(homeFix.n, t, 28.7, 1.2)
+    rise(endAt, ...pick([722, 1022], [545, 1106]), 60, t, 28, 99)
   }
 
   function drawType(t) {
