@@ -5,7 +5,7 @@ import { profile, publicChannels, email } from '@/lib/profile'
 
 export const metadata = {
   title: 'Contact',
-  description: `By email, or on ${publicChannels.filter((c) => c !== email).map((c) => c.label).join(', ')}.`,
+  description: 'By email, or on GitHub, LinkedIn or X.',
 }
 
 /**

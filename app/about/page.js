@@ -33,7 +33,7 @@ const way = [
     at: 26,
     dates: [['On my own time', `${aurasia.since} to present`]],
     body: [
-      `An AI receptionist on WhatsApp for dental clinics in A Coruña and Ferrol. It’s ${aurasia.status}.`,
+      'It answers the WhatsApp of dental clinics in A Coruña and Ferrol when nobody there can. It’s still being tested.',
     ],
   },
   {
@@ -69,13 +69,13 @@ const community = [
     body: (
       <>
         An association in A Coruña that organizes tech events, like 1hack in
-        November 2026. <Link href="/#community" className="link-primary">What we do</Link>
+        November 2026. I’m a member. <Link href="/#community" className="link-primary">What we do</Link>
       </>
     ),
   },
   {
     label: 'Xuventude Mentoring Galicia',
-    body: 'Galicia’s youth mentoring programme. I take part as a mentor.',
+    body: 'Galicia’s youth mentoring program. I take part as a mentor.',
   },
   {
     label: 'Xeración',
@@ -83,7 +83,7 @@ const community = [
   },
   {
     label: 'HackUPC and FOSDEM',
-    body: 'As one more participant. Wordle League came out of a weekend at HackUPC 2022.',
+    body: 'Participant. Wordle League came out of a weekend at HackUPC 2022.',
   },
 ]
 

@@ -6,9 +6,9 @@
   },
   "lines": [
     {"id": "cow", "at": 0.85, "en": "This cow wears a GPS collar.", "es": "Esta vaca lleva un collar GPS."},
-    {"id": "user", "at": 3.05, "at_es": 2.92, "en": "The user is the farmer.", "es": "El usuario es el ganadero."},
-    {"id": "team", "at": 4.8, "en": "More than ten of us build it, hardware and software.", "es": "Más de diez ingenieros hacemos el hardware y el software."},
-    {"id": "where", "at": 8.05, "en": "And the farmer knows where each one is.", "es": "Y el ganadero sabe dónde está cada una."},
+    {"id": "user", "at": 3.05, "at_es": 2.9, "en": "The farmer uses it.", "es": "Lo usa el ganadero."},
+    {"id": "team", "at": 4.8, "at_es": 4.72, "en": "More than ten of us build it, hardware and software.", "es": "Más de diez ingenieros hacemos el hardware y el software."},
+    {"id": "where", "at": 8.05, "en": "And the farmer knows where each cow is.", "es": "Y el ganadero sabe dónde está cada vaca."},
     {"id": "cooks", "at": 10.66, "at_es": 10.75, "en": "Trazea is for cooks.", "say_en": "Tra-THAY-ah is for cooks.", "es": "Trazea es para cocinas."},
     {"id": "label", "at": 12.9, "en": "One photo of the label, and the record fills itself.", "es": "Una foto de la etiqueta, y el registro se rellena solo."},
     {"id": "aurasia", "at": 16.04, "at_es": 16.1, "en": "Aurasia is still being tested.", "say_en": "Aurahssia is still being tested.", "es": "Aurasia aún está en pruebas."},

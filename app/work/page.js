@@ -79,7 +79,7 @@ const agents = [
   },
   {
     label: 'n8n automation',
-    body: 'For an insurance brokerage: a chatbot that sorts enquiries (Chatwoot and n8n) and a job that qualifies the leads every night. More than 1,000 so far.',
+    body: 'For an insurance brokerage: a chatbot that sorts inquiries (Chatwoot and n8n) and a process that qualifies the new ones every night. More than 1,000 so far.',
   },
 ]
 
@@ -90,8 +90,7 @@ export default function Work() {
         <div className="container-wide grid gap-x-8 gap-y-5 md:grid-cols-12 md:items-end">
           <h1 className="heading-1 md:col-span-6">Work</h1>
           <p className="text-lead md:col-span-6 text-primary max-w-[40ch]">
-            What each thing is for, which part of it is mine, and where it stands
-            today.
+            What each thing is for, what I work on in it, and where it stands today.
           </p>
         </div>
       </section>
@@ -104,7 +103,7 @@ export default function Work() {
         place="fields"
         meta="Innogando, 2022 to present"
         context="A GPS collar that thousands of farmers use to monitor their cattle. More than ten engineers build it, hardware and software."
-        built="The software, and mostly what it runs on: two database migrations without stopping the service, automatic tests and releases in every repository, and the move from deploying by hand over SSH to Kubernetes."
+        built="Mostly what the software runs on: two database migrations without stopping the service, automatic tests and releases in every repository, and the move from deploying by hand over SSH to Kubernetes."
         tech={['InfluxDB to MongoDB to PostgreSQL', 'GitHub Actions', 'Kubernetes on GKE', 'ArgoCD', 'Grafana', 'Prometheus']}
         aside={
           <p data-reveal>

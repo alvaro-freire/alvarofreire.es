@@ -86,13 +86,13 @@ matter more than the microphone. The time is the most each line can take.
 | English | Spanish | At most |
 |---|---|---|
 | This cow wears a GPS collar. | Esta vaca lleva un collar GPS. | 2.0 s |
-| The user is the farmer. | El usuario es el ganadero. | 1.7 s |
+| The farmer uses it. | Lo usa el ganadero. | 1.7 s |
 | More than ten of us build it, hardware and software. | Más de diez ingenieros hacemos el hardware y el software. | 3.2 s |
-| And the farmer knows where each one is. | Y el ganadero sabe dónde está cada una. | 2.6 s |
+| And the farmer knows where each cow is. | Y el ganadero sabe dónde está cada vaca. | 2.6 s |
 | Trazea is for cooks. | Trazea es para cocinas. | 2.1 s |
-| One photo of the label, and the record fills itself. | Una foto de la etiqueta, y el registro se rellena solo. | 3.2 s |
+| One photo of the label, and the record fills itself. | Una foto de la etiqueta, y el registro se rellena solo. | 3.1 s |
 | Aurasia is still being tested. | Aurasia aún está en pruebas. | 1.9 s |
-| It answers a dental clinic’s WhatsApp when nobody can. | Contesta el WhatsApp de la clínica cuando nadie puede. | 3.2 s |
+| It answers a dental clinic’s WhatsApp when nobody can. | Contesta el WhatsApp de la clínica cuando nadie puede. | 3.0 s |
 | A farmer. | Un ganadero. | 0.9 s |
 | A cook. | Una cocinera. | 0.8 s |
 | A receptionist. | Una recepcionista. | 1.4 s |

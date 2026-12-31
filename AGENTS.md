@@ -7,7 +7,8 @@ Personal website for Álvaro Freire at `alvarofreire.es`. It says clearly **what
 - **Products, users and team come first.** The cow is not the user: the farmer is. RUMI is built by "more than ten engineers", without a more exact number, and they build the **hardware and the software**.
 - **Nothing that puts him in the middle.** No "founding member", "I co-founded", "I lead", "I run", "what I bring", no years of experience added up, no title on the home page, no portrait there, nobody standing in the harbour who is him. The title and "co-founder" appear once each, in the work history on `/about`. Shared work is "I work on", "I've helped with", "we".
 - **Facts over adjectives and over principles.** What it does, for whom, a number if it is verified. No "how I work" manifesto, no praise of the site's own honesty, no "real" on everything. A sentence a farmer would understand goes before the one with the tools in it.
-- First person, sober, build-in-public. His name and job stay out of the film.
+- He is "a member" of The Atlantic Community: once on the home page, once on `/about`, no more than that.
+- American spelling. First person, sober, build-in-public. His name and job stay out of the film.
 Fully static site — no backend, no dynamic data fetching. All pages (including blog posts) are rendered at build time. Not a client-acquisition site: there is no services page and no lead-capture CTAs — do not reintroduce them.
 
 ## Setup & Development Commands
@@ -136,7 +137,7 @@ Everything that asserts the current job, ventures, location and contact channels
 | `community` (`name`, `url`, `event`) | The Atlantic Community: home section, about (list), JSON-LD `memberOf`. No role in it is claimed |
 | `age` | About bio |
 | `channels[]` (`public` flag) | `/contact` and footer show `public: true` only; JSON-LD `sameAs` lists every http channel (Instagram is `public: false` on purpose: entity identity for machines, not a human contact channel) |
-| `why` | The closing statement on the home page: the sentence, then "That’s when it works." |
+| `why` | The closing statement on the home page: the sentence, then the film's last line, "That’s the test." |
 
 When the role changes:
 

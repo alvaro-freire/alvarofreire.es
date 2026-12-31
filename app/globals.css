@@ -1000,7 +1000,7 @@ body:has(.contact) {
   }
 
   .film-chapters button {
-    @apply font-mono text-annotation text-secondary hover:text-primary aria-[current=step]:text-primary cursor-pointer py-2 whitespace-nowrap;
+    @apply font-mono text-annotation text-secondary hover:text-primary aria-[current=step]:text-primary cursor-pointer py-2 whitespace-nowrap max-[359px]:text-[11px];
     transition: color 200ms;
   }
 
@@ -1118,7 +1118,7 @@ body:has(.contact) {
     --color-secondary-rgb: 84 90 82;
     @apply relative text-primary px-7 pt-9 pb-10;
     background-color: light-dark(rgb(252 251 246), rgb(222 218 206));
-    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 18px 100% repeat-x;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 18px calc(100% + 1px) repeat-x; /* a tile that ends on the edge leaves a hairline there */
   }
 
   .ticket-row {

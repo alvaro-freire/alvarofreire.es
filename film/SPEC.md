@@ -18,7 +18,7 @@ MOTION:  camera cubic-bezier(.6,0,.2,1); arrivals expo.out 18-26 frames;
 SHOTS:   (s)
   00.00  Cow, full frame. Chews, blinks, one ear. "This cow wears a GPS collar."
   02.50  Collar fixes. Pull back 4x in one move: field, herd, valley. The farmer
-         steps out from behind her as he is named: "The user is the farmer."
+         steps out from behind her as he is named: "The farmer uses it."
          "10+ engineers build it, hardware and software" while eight more
          collars light, 0.1 s apart.
   06.50  The line leaves her collar and lands on the phone in his hand (7.95).

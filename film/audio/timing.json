@@ -3,43 +3,43 @@
     {
       "id": "cow",
       "start": 0.85,
-      "end": 2.71,
+      "end": 2.667,
       "text": "This cow wears a GPS collar."
     },
     {
       "id": "user",
       "start": 3.05,
-      "end": 4.308,
-      "text": "The user is the farmer."
+      "end": 4.273,
+      "text": "The farmer uses it."
     },
     {
       "id": "team",
       "start": 4.8,
-      "end": 7.387,
+      "end": 7.651,
       "text": "More than ten of us build it, hardware and software."
     },
     {
       "id": "where",
       "start": 8.05,
-      "end": 10.102,
-      "text": "And the farmer knows where each one is."
+      "end": 10.285,
+      "text": "And the farmer knows where each cow is."
     },
     {
       "id": "cooks",
       "start": 10.66,
-      "end": 12.621,
+      "end": 12.727,
       "text": "Trazea is for cooks."
     },
     {
       "id": "label",
       "start": 12.9,
-      "end": 15.721,
+      "end": 15.68,
       "text": "One photo of the label, and the record fills itself."
     },
     {
       "id": "aurasia",
       "start": 16.04,
-      "end": 18.037,
+      "end": 18.103,
       "text": "Aurasia is still being tested."
     },
     {
@@ -51,31 +51,31 @@
     {
       "id": "farmer",
       "start": 21.36,
-      "end": 22.088,
+      "end": 22.077,
       "text": "A farmer."
     },
     {
       "id": "cook",
       "start": 22.3,
-      "end": 22.904,
+      "end": 22.916,
       "text": "A cook."
     },
     {
       "id": "recep",
       "start": 23.2,
-      "end": 24.226,
+      "end": 24.245,
       "text": "A receptionist."
     },
     {
       "id": "tuesday",
       "start": 24.6,
-      "end": 27.223,
+      "end": 27.245,
       "text": "On a busy Tuesday, they shouldn’t even notice it’s there."
     },
     {
       "id": "test",
       "start": 28.05,
-      "end": 29.124,
+      "end": 29.183,
       "text": "That’s the test."
     }
   ],
@@ -83,79 +83,79 @@
     {
       "id": "cow",
       "start": 0.85,
-      "end": 2.515,
+      "end": 2.539,
       "text": "Esta vaca lleva un collar GPS."
     },
     {
       "id": "user",
-      "start": 2.92,
-      "end": 4.425,
-      "text": "El usuario es el ganadero."
+      "start": 2.9,
+      "end": 3.864,
+      "text": "Lo usa el ganadero."
     },
     {
       "id": "team",
-      "start": 4.8,
-      "end": 7.729,
+      "start": 4.72,
+      "end": 7.157,
       "text": "Más de diez ingenieros hacemos el hardware y el software."
     },
     {
       "id": "where",
       "start": 8.05,
-      "end": 9.785,
-      "text": "Y el ganadero sabe dónde está cada una."
+      "end": 9.744,
+      "text": "Y el ganadero sabe dónde está cada vaca."
     },
     {
       "id": "cooks",
       "start": 10.75,
-      "end": 12.282,
+      "end": 12.258,
       "text": "Trazea es para cocinas."
     },
     {
       "id": "label",
       "start": 12.9,
-      "end": 15.548,
+      "end": 15.554,
       "text": "Una foto de la etiqueta, y el registro se rellena solo."
     },
     {
       "id": "aurasia",
       "start": 16.1,
-      "end": 17.707,
+      "end": 17.692,
       "text": "Aurasia aún está en pruebas."
     },
     {
       "id": "whatsapp",
       "start": 18.1,
-      "end": 20.443,
+      "end": 20.408,
       "text": "Contesta el WhatsApp de la clínica cuando nadie puede."
     },
     {
       "id": "farmer",
       "start": 21.36,
-      "end": 22.06,
+      "end": 21.969,
       "text": "Un ganadero."
     },
     {
       "id": "cook",
       "start": 22.3,
-      "end": 23.117,
+      "end": 22.995,
       "text": "Una cocinera."
     },
     {
       "id": "recep",
       "start": 23.3,
-      "end": 24.383,
+      "end": 24.142,
       "text": "Una recepcionista."
     },
     {
       "id": "tuesday",
       "start": 24.8,
-      "end": 26.934,
+      "end": 27.225,
       "text": "Un martes cualquiera, no deberían ni notarlo."
     },
     {
       "id": "test",
       "start": 28.05,
-      "end": 28.807,
+      "end": 28.759,
       "text": "De eso se trata."
     }
   ]

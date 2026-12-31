@@ -112,7 +112,7 @@
   for (const part of ['body', 'collar', 'ear', 'tag', 'ear2', 'horns', 'head', 'muzzle', 'jaw', 'lids']) cow[part] = img(`cow-${part.replace('2', '')}`, 1200, part === 'body' || part === 'collar' ? hero.n : (cow.top ??= el('div', '', hero.n)))
   cow.led = fix(hero.n); cow.led.style.transform = 'translate(600px,884px)'
   // From her collar to his hand, and on behind him to the next one
-  const [hx, hy] = [HAND[0] - PA[0], HAND[1] - PA[1]], trail = { n: line(valley, 2800, 1240, `M1240 862C1284 950 1392 ${hy + 96} ${hx} ${hy}`, 8), D: 1.12, x: PA[0], y: PA[1] }
+  const [hx, hy] = [HAND[0] - PA[0], HAND[1] - PA[1]], trail = { n: line(valley, 2800, 1240, `M1240 862C1330 862 1330 ${hy - 66} ${hx - 62} ${hy - 72}C${hx - 18} ${hy - 74} ${hx} ${hy - 44} ${hx} ${hy}`, 8), D: 1.12, x: PA[0], y: PA[1] }
   const onward = { n: line(valley, 2800, 1240, `M${hx} ${hy}C${hx + 60} ${hy + 120} 1700 1010 1813 910C1862 866 1890 850 1940 844C2070 826 2150 852 2260 846C2370 840 2400 786 2490 782C2600 778 2700 830 2800 806`, 8), D: 1.2, x: PA[0], y: PA[1] }
   herd[6].n.before(onward.n, farmer.n)
 
@@ -264,11 +264,11 @@
   // ══ World 4 · Ares ═════════════════════════════════════════════════════
   const ares = group(stage, 'ares'), aIn = el('div', '', ares)
   const A = (n, D) => ({ n: img(n, 2400, aIn), D, x: -240, y: -80 })
-  const aSky = A('ar-sky', 1e6), aShore = A('ar-shore', 9), aWater = A('ar-water', 4)
+  const aSky = { ...A('ar-sky', 1e6), x: pick(-240, -940) }, aShore = A('ar-shore', 9), aWater = A('ar-water', 4)
   const glints = { n: svgEl(aIn, 2400, 1240, Array.from({ length: 46 }, (_, i) => { const a = Math.sin(i * 127.1) * 43758.5453, u = a - Math.floor(a), b = Math.sin(i * 311.7) * 24634.6345, v = b - Math.floor(b); return `<path data-p="${(u * 6.28).toFixed(2)}" d="M${(300 + u * 1350).toFixed(0)} ${(752 + v * 150).toFixed(0)}h${(26 + v * 66).toFixed(0)}" stroke="#A8B4DC" stroke-width="${(2 + v * 1.8).toFixed(1)}" stroke-linecap="round"/>` }).join('')), D: 4, x: -240, y: -80 }
   const aPier = A('ar-pier', 2.4)
-  const boats = [['ar-boat1', 560, 770], ['ar-boat2', 820, 800], ['ar-boat3', 300, 800]].map(([n, x, y]) => ({ n: img(n, 280, aIn), D: 1.7, x, y }))
-  const aVillage = A('ar-village', 1.9), aGlow = A('ar-lampglow', 1), aProm = A('ar-promenade', 1), aRail = A('ar-rail', 1), aLamp = A('ar-lamp', 1)
+  const boats = [['ar-boat1', 560, 770], ['ar-boat3', 300, 800], ...pick([['ar-boat2', 820, 800]], [])].map(([n, x, y]) => ({ n: img(n, 280, aIn), D: 1.7, x, y }))
+  const aVillage = { ...A('ar-village', 1.9), x: pick(-240, -400) }, aGlow = A('ar-lampglow', 1), aProm = { ...A('ar-promenade', 1), x: pick(-240, -330) }, aRail = { ...A('ar-rail', 1), x: pick(-240, -330) }, aLamp = A('ar-lamp', 1)
   const lampOff = { n: svgEl(aIn, 200, 100, '<path d="M0 34h88l-14 16h-60z" fill="#3A4468"/>'), D: 1, x: 256, y: 380 }
   const night = el('div', '', aIn) // under the track: the light goes out, the track does not
   const home = { n: line(aIn, 2400, 1240, HOME, 8), D: 1, x: -240, y: -80 }
@@ -392,11 +392,13 @@
       // The third plate shrinks off the frame, and the other two hang beside it at the same scale
       const FULL = pick([0, 0, 1920, 1080], [0, -80, 1920, 1240])
       const s = pulling ? Math.exp(lerp(Math.log(base * 1.034), Math.log(SC), e)) : drift, m = s / SC, last = FULL.map((v, j) => lerp(v, REST(2)[j], e))
+      // What is in the third plate hasn't got to its place yet: the line outside it and the other two are off by as much
+      const lag = !pulling ? [0, 0] : [0, 1].map((j) => lerp(FX[j], at(2)[j], e) - last[j] - (at(2)[j] - REST(2)[j]) * m)
       const r = !pulling ? FULL : i === 2 ? last : pick([last[0] - (2 - i) * (584 + GAP) * m, last[1], 584 * m, last[3]], [last[0], last[1] - (2 - i) * (306 + GAP) * m, last[2], 306 * m])
-      const own = [r[0] + (FX[0] - CROP[0]) * s, r[1] + (FX[1] - CROP[1]) * s], F2 = [0, 1].map((j) => (!pulling ? FX[j] : i === 2 ? lerp(FX[j], at(2)[j], e) : own[j]))
+      const own = [r[0] + (FX[0] - CROP[0]) * s + lag[0], r[1] + (FX[1] - CROP[1]) * s + lag[1]], F2 = [0, 1].map((j) => (!pulling ? FX[j] : i === 2 ? lerp(FX[j], at(2)[j], e) : own[j]))
       p.n.style.width = r[2] + 'px'; p.n.style.height = r[3] + 'px'; tf(p.n, r[0], r[1]); tf(p.inner, F2[0] - r[0] - FX[0] * s, F2[1] - r[1] - FX[1] * s, s)
       ink(p.reach.p, reached(p, t), 8 / s) // eight pixels on screen, near or far
-      if (i === 2) { tf(thread, last[0] - REST(2)[0] * m, last[1] - REST(2)[1] * m, m); ink(thread.p, lerp(marks[2] / ALL, 1, (reached(p, t) - p.mark) / (1 - p.mark)), 8 / m) } // it moves with the plates
+      if (i === 2) { tf(thread, last[0] - REST(2)[0] * m + lag[0], last[1] - REST(2)[1] * m + lag[1], m); ink(thread.p, lerp(marks[2] / ALL, 1, (reached(p, t) - p.mark) / (1 - p.mark)), 8 / m) } // it moves with the plates
       // Each looks up at the thing, and by the time they are side by side is back at work
       const look = seg(t, CUT[i] + 0.1, 0.46, move) - seg(t, 25.3 + i * 0.3, 0.7, move), pose = Math.round(look * 7)
       p.heads.forEach((h, j) => { show(h, j === pose); if (j === pose) h.style.transform = `translate(${(look * 9).toFixed(2)}px,${(look * 5).toFixed(2)}px) rotate(${(look * 5.5).toFixed(3)}deg)` })
@@ -425,7 +427,7 @@
     for (const g of tags) rise(g.n, ...CORNER, 184, t, g.from, g.to)
     rise(place, ...(TALL ? [64, 64] : [96, 84]), 110, t, -1, pick(2.55, 1.98))
     const c0 = 4.7 // whole by the word "ten", while the collars light one by one
-    rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.15); rise(countL, TALL ? 520 : 556, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.15)
+    rise(count, TALL ? 64 : 96, TALL ? 90 : 96, 290, t, c0, 7.32); rise(countL, TALL ? 520 : 556, TALL ? 256 : 262, 100, t, c0 + 0.1, 7.32)
   }
 
   function renderAt(t) {

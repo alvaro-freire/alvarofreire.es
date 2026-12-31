@@ -156,10 +156,25 @@ hadn't seen it before found the rest:
 - **Nobody stands in Ares.** The man at the railing was Álvaro, and he had the
   last three seconds under a street lamp. The three people who use it have
   them now: they hold until 27 s, and the film ends on the place.
-- The quiet lines at the end were under the music: every line now has at least
-  11 dB over it. The four rows of the ticket are written as they are said.
+- The quiet lines at the end were under the music: every line now gets it out of
+  its way. The four rows of the ticket are written as they are said.
 - On phones: the kitchen shows the tin and the phone at once, the line is the
   same between each two people, and the bell isn't cut by the edge.
+
+The same reviewer, on the new render: 8.7, "release as it is: yes", and seven
+smaller things. Six are done, and one from whoever reviewed the site:
+- The line sagged from the collar to his hand like a halter rope, the opposite
+  of a GPS collar. It arcs over now and lands on the phone from above.
+- "Where each one is" came right after "more than ten of us", so it could be the
+  engineers. It says "each cow".
+- Without the man, the end on phones was a lamp under half a frame of empty sky.
+  The moon and the village are in it.
+- When the wall opens, the line broke for half a second at the edge of the third
+  plate. What hangs beside it is now off by as much as what is in it.
+- "The user is the farmer" sounded like a correction. She wears it, he uses it,
+  more than ten people build it.
+- "10+" stays until the voice has said it, and there is less music under the
+  quieter lines. The last Spanish line stays quick.
 
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket

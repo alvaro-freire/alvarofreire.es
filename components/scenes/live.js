@@ -21,15 +21,20 @@ const waypoints = HERD.slice(3).map(collarOf)
 const [first] = waypoints
 const last = waypoints[waypoints.length - 1]
 const track = [
-  [[boxes.pasture[0] - 20, first[1] + 60], first, [260, 1030], waypoints[1], [700, 900], waypoints[2], [1010, 930], HIS_PHONE],
-  [[HIS_PHONE[0] + 92, HIS_PHONE[1] + 36], waypoints[3], [1660, 940], last],
+  [[boxes.pasture[0] - 20, first[1] + 60], first, [260, 1030], waypoints[1], [700, 900], waypoints[2], [1058, 778], [HIS_PHONE[0] - 14, HIS_PHONE[1] - 60], [HIS_PHONE[0] + 3, HIS_PHONE[1] - 16]],
+  [[HIS_PHONE[0] + 50, HIS_PHONE[1] + 44], waypoints[3], [1660, 940], last],
 ].map((points) => spline(points, false, 0.72).replace(/\.\d+/g, ''))
 
 export const pasture = (
   <>
-    {track.map((d) => <path key={d} d={d} className="live-track" pathLength="100" />)}
+    <clipPath id="past-him"><path d={`M${HIS_PHONE[0] + 86} 0h1600v1300h-1600z`} /></clipPath>
+    <path d={track[0]} className="live-track" pathLength="100" />
+    <g clipPath="url(#past-him)"><path d={track[1]} className="live-track" pathLength="100" /></g>
     {waypoints.map(([x, y], i) => <Fix key={x} x={Math.round(x)} y={Math.round(y)} i={i} />)}
-    <Fix x={HIS_PHONE[0]} y={HIS_PHONE[1]} k={0.8} i={5} now />
+    <g className="live-fix" style={{ '--i': 5 }}>
+      <circle cx={HIS_PHONE[0]} cy={HIS_PHONE[1]} r="34" className="live-ring" />
+      <rect x={HIS_PHONE[0] - 6} y={HIS_PHONE[1] - 12} width="12" height="24" rx="2" transform={`rotate(-12 ${HIS_PHONE[0]} ${HIS_PHONE[1]})`} fill="rgb(238 244 234)" />
+    </g>
   </>
 )
 

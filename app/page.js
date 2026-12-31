@@ -35,7 +35,7 @@ const running = [
   {
     art: 'clock',
     label: 'Questions to the data, from Slack',
-    body: 'Anyone at Innogando asks in plain language and has an answer in minutes, with the query it ran. It used to take hours.',
+    body: 'Anyone at Innogando can ask in plain language and gets an answer in minutes, with the query it ran. It used to take hours.',
   },
   {
     art: 'phone',
@@ -44,8 +44,8 @@ const running = [
   },
   {
     art: 'leads',
-    label: 'Enquiries at an insurance brokerage',
-    body: 'A chatbot sorts them as they arrive and a job qualifies them every night. More than 1,000 so far.',
+    label: 'Inquiries at an insurance brokerage',
+    body: 'A chatbot sorts them as they come in, and every night another process qualifies the new ones. More than 1,000 inquiries so far.',
   },
 ]
 
@@ -104,7 +104,7 @@ export default function Home() {
             ))}
           </h1>
           <p className="hero-role">
-            GPS collars for cattle at {profile.company.name}. On my own time, {trazea.name} and {aurasia.name}.
+            At {profile.company.name}, GPS collars for cattle. On my own time, {trazea.name} and {aurasia.name}.
           </p>
           <a href="/film/wide.mp4" data-film-play className="hero-play">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
@@ -156,7 +156,7 @@ export default function Home() {
           <p className="text-body md:col-span-5 md:col-start-8">
             I work on the software: what it runs on, and the tools Innogando uses
             around it.{' '}
-            <Link href="/work#rumi" className="link-primary">How it was built</Link>
+            <Link href="/work#rumi" className="link-primary">More about RUMI</Link>
           </p>
         </div>
       </section>
@@ -179,7 +179,7 @@ export default function Home() {
           <p className="text-lead text-primary mt-16 md:mt-20 max-w-[44ch]" data-reveal>
             And CoWtrol, since 2022: the platform Innogando runs its stock, orders,
             assembly and support on. It replaced five or more separate tools.{' '}
-            <Link href="/work#cowtrol" className="link-primary">How it was built</Link>
+            <Link href="/work#cowtrol" className="link-primary">More about CoWtrol</Link>
           </p>
         </div>
       </section>
@@ -202,7 +202,6 @@ export default function Home() {
             <div className="mt-8">
               <Facts
                 items={[
-                  'The reading is measured against photos of real labels',
                   'Favorable technical report from the Food Safety Service of the Xunta de Galicia',
                   'In both app stores, with a pilot running in real venues',
                 ]}
@@ -210,7 +209,7 @@ export default function Home() {
             </div>
             <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
               <Out href={trazea.url}>trazea.es</Out>
-              <Link href="/work#trazea" className="link-primary text-body">How it was built</Link>
+              <Link href="/work#trazea" className="link-primary text-body">How Trazea is built</Link>
             </p>
           </div>
           <Ticket title="Registro" {...trazeaScan} className="md:col-span-5 lg:col-span-4 lg:col-start-9 md:-mt-[7vw] relative" />
@@ -232,9 +231,8 @@ export default function Home() {
           </p>
           <div className="md:col-span-5 md:col-start-8">
             <p className="text-body">
-              We want talent, companies and research from here to meet, so we put them
-              in the same room with something to make together. One of the events is
-              1hack.
+              I’m a member. We put people who study, work and do research here in the
+              same room, with something to make together. One of the events is 1hack.
             </p>
             <p className="mt-6"><Out href={community.url}>atlantic.community</Out></p>
           </div>
@@ -267,8 +265,7 @@ export default function Home() {
               that plants trees: help it find funding calls in time.
             </p>
             <p className="text-body mt-4">
-              The next one is planned for 5 to 7 November 2027, for more than 1,000
-              people.
+              The next one is planned for 5 to 7 November 2027.
             </p>
           </div>
         </div>
@@ -294,7 +291,7 @@ export default function Home() {
             </div>
             <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
               <Out href={aurasia.url}>aurasia.es</Out>
-              <Link href="/work#aurasia" className="link-primary text-body">How it works</Link>
+              <Link href="/work#aurasia" className="link-primary text-body">How Aurasia works</Link>
             </p>
           </div>
           <WallTalk {...aurasiaDemo} className="md:col-span-6 md:col-start-7" />
