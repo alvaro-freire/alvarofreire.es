@@ -194,7 +194,7 @@ tone("A5 D6", T["rows"][-1] + .18, .5, -.2)
 # the phone, twice, on a wooden desk
 for t0 in T["buzz"]:
     n = int(.26 * SR); t = np.arange(n) / SR; x = np.tanh(3 * np.sin(2 * np.pi * 158 * t)) * (0.7 + 0.3 * np.sin(2 * np.pi * 29 * t)) * np.minimum(1, np.minimum(t / .015, (.26 - t) / .03))
-    x = signal.sosfilt(signal.butter(2, [110, 1500], "band", fs=SR, output="sos"), x); put("fx", np.repeat(x[:, None], 2, 1), t0, .13, .35)
+    x = signal.sosfilt(signal.butter(2, [110, 1500], "band", fs=SR, output="sos"), x); put("fx", np.repeat(x[:, None], 2, 1), t0, .08, .35)
 tone("F#5", T["ask"], .32, .3); tone("A5 D6", T["answer"], .5, .2); tone("F#5", T["reply"], .28, .3)
 for i, t in enumerate(T["people"]): tone(["B5", "C#6", "D6"][i], t + .2, .5, .15)
 tone("A5 D6 F#6", T["home"], .5, .1)

@@ -176,6 +176,15 @@ smaller things. Six are done, and one from whoever reviewed the site:
 - "10+" stays until the voice has said it, and there is less music under the
   quieter lines. The last Spanish line stays quick.
 
+Third time: 8.9, "release: yes". Two leftovers, both put right:
+- In the wide cut the line in the gap ran ahead of the plates while the wall
+  opened. It waits now until they are nearly in place.
+- On phones the moon went grey when the street lamp went out. Only what the lamp
+  was lighting gets darker.
+The phone buzzes more quietly under "Aurasia is still being tested", and in
+English the sentence about the team starts a little earlier, so it ends as its
+"10+" leaves.
+
 ## Kept on purpose
 `hyperframes check` still warns about four 12 px texts: they are the ticket
 inside the small plates, texture by then, read large eight seconds before.

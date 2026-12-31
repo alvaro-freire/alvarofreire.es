@@ -86,8 +86,8 @@ matter more than the microphone. The time is the most each line can take.
 | English | Spanish | At most |
 |---|---|---|
 | This cow wears a GPS collar. | Esta vaca lleva un collar GPS. | 2.0 s |
-| The farmer uses it. | Lo usa el ganadero. | 1.7 s |
-| More than ten of us build it, hardware and software. | Más de diez ingenieros hacemos el hardware y el software. | 3.2 s |
+| The farmer uses it. | Lo usa el ganadero. | 1.5 s |
+| More than ten of us build it, hardware and software. | Más de diez ingenieros hacemos el hardware y el software. | 3.3 s |
 | And the farmer knows where each cow is. | Y el ganadero sabe dónde está cada vaca. | 2.6 s |
 | Trazea is for cooks. | Trazea es para cocinas. | 2.1 s |
 | One photo of the label, and the record fills itself. | Una foto de la etiqueta, y el registro se rellena solo. | 3.1 s |

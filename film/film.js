@@ -274,7 +274,7 @@
   const home = { n: line(aIn, 2400, 1240, HOME, 8), D: 1, x: -240, y: -80 }
   const homeFixAt = [700, 1050]
   const homeFix = { n: fix(aIn), D: 1, x: homeFixAt[0], y: homeFixAt[1] }
-  night.style.cssText = 'left:-300px;top:-200px;width:2600px;height:1600px;background:radial-gradient(circle at 780px 740px,rgba(10,15,34,.72),rgba(10,15,34,.5) 420px,rgba(10,15,34,0) 1050px)'
+  night.style.cssText = 'left:-300px;top:-200px;width:2600px;height:1600px;background:' + pick('radial-gradient(circle at 780px 740px,rgba(10,15,34,.72),rgba(10,15,34,.5) 420px,rgba(10,15,34,0) 1050px)', 'radial-gradient(1050px 560px at 780px 900px,rgba(10,15,34,.72),rgba(10,15,34,.5) 40%,rgba(10,15,34,0))') // and so does the moon, which on phones is over the lamp
   const endAt = el('div', 'm light', aIn, '43.43° N · 8.24° W · Ares'); endAt.id = 'endat'
 
   // ══ Type in the corner ═════════════════════════════════════════════════
@@ -406,7 +406,8 @@
       ping(p.f, t, CUT[i] + 0.2, 1.25)
       const c0 = [24.72, 24.98, 25.24][i]; if (t >= c0) { rise(p.cap, r[0], r[1] + r[3] + pick(30, 14), 70, t, c0, 99) }
     })
-    show(thread, t >= CUT[3])
+    // Side by side, the line in the gap waits until the edges it joins are nearly in place
+    const joined = pick(seg(t, CUT[3] + 0.34, 0.14, linear), 1); show(thread, t >= CUT[3] && joined > 0); op(thread, joined)
   }
 
   function drawAres(t) {
