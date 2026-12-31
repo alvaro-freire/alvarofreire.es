@@ -252,7 +252,7 @@ export default function Film({ children }) {
                   <button type="button" aria-current={i === chapter ? 'step' : undefined} onClick={() => play(c.at)}>
                     <span lang={lang} className="max-lg:hidden">{c[lang][0]}</span>
                     <span lang={lang} className="lg:hidden">{c[lang][1]}</span>
-                    <span className="sr-only">, play from {clock(c.at)}</span>
+                    <span lang={lang} className="sr-only">, {film.words[lang].from} {clock(c.at)}</span>
                   </button>
                 </li>
               ))}
@@ -265,7 +265,7 @@ export default function Film({ children }) {
             </button>
             <p className="film-time"><span ref={time}>0:00</span> / {clock(film.seconds)}</p>
             <p className="film-line" aria-hidden={open}>
-              <span lang={open ? lang : undefined}>{open ? captions && cue : 'The voices are synthetic.'}</span>
+              <span lang={lang}>{open ? captions && cue : film.words[lang].voices}</span>
             </p>
             <div className="film-keys">
               <div role="group" aria-label="Voice" className="flex">
@@ -303,7 +303,7 @@ export default function Film({ children }) {
       {/* Here and not on the page: it follows the voice, and it is sent once instead of twice */}
       <div className="container-wide pb-14 md:pb-20">
         <details className="transcript border-t border-border pt-3">
-          <summary className="mono-label cursor-pointer w-fit hover:text-primary py-1">Read the film instead</summary>
+          <summary lang={lang} className="mono-label cursor-pointer w-fit hover:text-primary py-1">{film.words[lang].read}</summary>
           <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
             {film.transcript.map((moment) => (
               <li key={moment.said.en} lang={lang}>

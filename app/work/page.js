@@ -79,7 +79,7 @@ const agents = [
   },
   {
     label: 'n8n automation',
-    body: 'For an insurance brokerage: a chatbot that sorts inquiries (Chatwoot and n8n) and a process that qualifies the new ones every night. More than 1,000 so far.',
+    body: 'For an insurance brokerage: a chatbot that sorts inquiries (Chatwoot and n8n) and a process that qualifies the new ones every night. More than 1,000 inquiries so far.',
   },
 ]
 
@@ -162,7 +162,7 @@ export default function Work() {
         meta={`${trazea.since} to present`}
         link={{ href: trazea.url, label: 'trazea.es' }}
         context="Food safety rules in Spain (APPCC) ask restaurants, bars and bakeries to keep traceability records. Most small places still do it on paper, and it shows when an inspector asks for them."
-        built="The backend, the iOS and Android apps, the OCR that reads lot numbers and expiry dates from a photo of the label, the site and the billing."
+        built="The backend, the iOS and Android apps, the OCR that reads lot numbers and expiration dates from a photo of the label, the site and the billing."
         tech={['Expo', 'React Native', 'FastAPI', 'PostgreSQL', 'OCR', 'Astro', 'Docker']}
         aside={
           <>
